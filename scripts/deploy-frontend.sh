@@ -9,7 +9,9 @@ DEPLOY_HOST="${DEPLOY_HOST:-180.149.198.229}"
 DEPLOY_USER="${DEPLOY_USER:-ousmane}"
 DEPLOY_BASE="${DEPLOY_BASE:-/var/www/projects/sunuvet-pro}"
 DEPLOY_STATIC="${DEPLOY_STATIC:-${DEPLOY_BASE}/static}"
-BASE_HREF="${BASE_HREF:-/}"
+# La préproduction LWS est servie derrière Caddy sous /pro/.
+# La valeur peut être remplacée par BASE_HREF=/ lors de la migration du domaine.
+BASE_HREF="${BASE_HREF:-/pro/}"
 BUILD_CONFIG="${BUILD_CONFIG:-vps-pro}"
 SSH_KEY="${SSH_KEY:-$HOME/.ssh/id_ed25519}"
 PUBLIC_URL="https://www.sunuvet.com"
