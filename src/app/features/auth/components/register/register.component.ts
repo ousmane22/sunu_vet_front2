@@ -25,6 +25,11 @@ export class RegisterComponent implements OnDestroy {
   name = signal('');
   businessName = signal('');
   businessAddress = signal('');
+  businessCountry = signal('Sénégal');
+  readonly countries = [
+    'Sénégal', "Côte d'Ivoire", 'Mali', 'Guinée', 'Mauritanie', 'Gambie', 'Guinée-Bissau',
+    'Burkina Faso', 'Niger', 'Togo', 'Bénin', 'Cameroun', 'Maroc', 'France',
+  ];
   businessPhone = signal('');
   code = signal('');
   resendCountdown = signal(0);
@@ -36,6 +41,7 @@ export class RegisterComponent implements OnDestroy {
   step1Form: FormGroup = this.fb.group({
     business_name: ['', [Validators.required, Validators.maxLength(255)]],
     business_address: ['', [Validators.required, Validators.maxLength(500)]],
+    business_country: ['Sénégal', [Validators.required, Validators.maxLength(100)]],
     business_phone: ['', [Validators.required, Validators.maxLength(35)]],
     name: ['', [Validators.required, Validators.maxLength(255)]],
     email: ['', [Validators.required, Validators.email]],
@@ -82,6 +88,7 @@ export class RegisterComponent implements OnDestroy {
     this.name.set(v.name);
     this.businessName.set(v.business_name);
     this.businessAddress.set(v.business_address);
+    this.businessCountry.set(v.business_country);
     this.businessPhone.set(v.business_phone);
     this.isLoading.set(true);
     this.errorMessage.set(null);
@@ -116,6 +123,7 @@ export class RegisterComponent implements OnDestroy {
       name: this.name(),
       business_name: this.businessName(),
       business_address: this.businessAddress(),
+      business_country: this.businessCountry(),
       business_phone: this.businessPhone(),
       password: this.step2Form.value.password,
       password_confirmation: this.step2Form.value.password_confirmation,

@@ -4,10 +4,10 @@
     <div class="absolute inset-0 bg-gray-900/60 backdrop-blur-sm" (click)="cancel()"></div>
 
     <!-- Modal Panel -->
-    <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden">
+    <div class="relative bg-white rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[92vh]">
 
         <!-- Header -->
-        <div class="bg-gradient-to-r from-primary-600 to-primary-800 px-8 py-6">
+        <div class="bg-gradient-to-r from-primary-600 to-primary-800 px-4 py-4 sm:px-8 sm:py-6 shrink-0">
             <div class="flex items-center justify-between mb-4">
                 <div>
                     <h2 class="text-xl font-bold text-white">
@@ -37,12 +37,12 @@
             </ng-container>
         </div>
 
-        <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="min-h-0 overflow-y-auto">
 
             <!-- ===== STEP 1 / EDIT: Business Info ===== -->
-            <div *ngIf="currentStep === 1" class="p-8 space-y-5">
+            <div *ngIf="currentStep === 1" class="p-4 sm:p-8 space-y-4 sm:space-y-5">
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                     <!-- Name -->
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-1.5">
@@ -94,7 +94,7 @@
                 </div>
 
                 <!-- City + Country -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-1.5">
                             Ville <span class="text-red-500">*</span>
@@ -124,7 +124,7 @@
                     <label class="block text-sm font-semibold text-gray-700 mb-1.5">
                         Type de Business <span class="text-red-500">*</span>
                     </label>
-                    <div class="grid grid-cols-3 gap-3">
+                    <div class="grid grid-cols-3 gap-2 sm:gap-3">
                         <label class="relative flex cursor-pointer rounded-xl border p-3 shadow-sm focus:outline-none transition"
                             [class.border-primary-600]="f.business_type.value === 'veterinary'"
                             [class.bg-primary-50]="f.business_type.value === 'veterinary'"
@@ -171,14 +171,14 @@
                 </div>
 
                 <!-- Actions -->
-                <div class="flex justify-between pt-2">
+                <div class="flex flex-col-reverse sm:flex-row sm:justify-between gap-3 pt-2">
                     <button type="button" (click)="cancel()"
-                        class="border border-gray-300 text-gray-600 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition">
+                        class="border border-gray-300 text-gray-600 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition w-full sm:w-auto">
                         Annuler
                     </button>
                     <!-- Edit mode → submit directly; Create mode → next step -->
                     <button *ngIf="isEditMode" type="submit" [disabled]="isSubmitting"
-                        class="bg-primary-600 hover:bg-primary-700 disabled:opacity-60 text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center space-x-2">
+                        class="bg-primary-600 hover:bg-primary-700 disabled:opacity-60 text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center space-x-2 w-full sm:w-auto">
                         <svg *ngIf="isSubmitting" class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
                             </circle>
@@ -188,7 +188,7 @@
                         <span>{{ isSubmitting ? 'Sauvegarde...' : 'Enregistrer les modifications' }}</span>
                     </button>
                     <button *ngIf="!isEditMode" type="button" (click)="nextStep()"
-                        class="bg-primary-600 hover:bg-primary-700 text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center space-x-2">
+                        class="bg-primary-600 hover:bg-primary-700 text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center space-x-2 w-full sm:w-auto">
                         <span>Suivant</span>
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -198,7 +198,7 @@
             </div>
 
             <!-- ===== STEP 2 (Create only): Admin Account ===== -->
-            <div *ngIf="currentStep === 2 && !isEditMode" class="p-8 space-y-5">
+            <div *ngIf="currentStep === 2 && !isEditMode" class="p-4 sm:p-8 space-y-4 sm:space-y-5">
                 <div class="p-4 bg-blue-50 border border-blue-200 rounded-xl flex items-start space-x-3">
                     <svg class="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
@@ -253,16 +253,16 @@
                 </div>
 
                 <!-- Actions -->
-                <div class="flex justify-between pt-2">
+                <div class="flex flex-col-reverse sm:flex-row sm:justify-between gap-3 pt-2">
                     <button type="button" (click)="prevStep()"
-                        class="border border-gray-300 text-gray-700 px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition flex items-center space-x-2">
+                        class="border border-gray-300 text-gray-700 px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition flex items-center justify-center space-x-2 w-full sm:w-auto">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                         </svg>
                         <span>Retour</span>
                     </button>
                     <button type="submit" [disabled]="isSubmitting"
-                        class="bg-primary-600 hover:bg-primary-700 disabled:opacity-60 text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center space-x-2">
+                        class="bg-primary-600 hover:bg-primary-700 disabled:opacity-60 text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center space-x-2 w-full sm:w-auto">
                         <svg *ngIf="isSubmitting" class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
                             </circle>

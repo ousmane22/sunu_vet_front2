@@ -89,6 +89,7 @@ export class AuthService {
     name: string;
     business_name: string;
     business_address: string;
+    business_country: string;
     business_phone: string;
     password: string;
     password_confirmation: string;

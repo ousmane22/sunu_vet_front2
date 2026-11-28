@@ -42,15 +42,24 @@ const DEFAULT_COUNTRY = FALLBACK_COUNTRIES[0];
         <div class="flex rounded-xl border border-slate-200 bg-slate-50 overflow-visible focus-within:ring-2 focus-within:ring-primary-500 focus-within:border-primary-500 transition-all relative" [class.border-red-300]="hasError">
             <button
                 type="button"
-                (click)="dropdownOpen.set(!dropdownOpen())"
+                (click)="toggleDropdown()"
                 class="flex items-center gap-2 bg-slate-100 border-r border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 outline-none cursor-pointer min-w-[100px] hover:bg-slate-200 transition-colors"
                 [title]="selectedCountry().name">
                 <img [src]="selectedCountry().flagUrl" [alt]="selectedCountry().name" class="w-6 h-4 object-cover rounded shrink-0" loading="lazy" />
                 <span>{{ selectedCountry().dialCode }}</span>
             </button>
             @if (dropdownOpen()) {
-                <div class="absolute left-0 top-full z-50 mt-1 max-h-56 w-72 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg py-1">
-                    @for (c of getCountriesList(); track c.code) {
+                <div class="absolute left-0 top-full z-50 mt-1 max-h-72 w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg pb-1">
+                    <div class="sticky top-0 bg-white p-2 border-b border-slate-100">
+                        <input
+                            type="search"
+                            [value]="search()"
+                            (input)="onSearch($event)"
+                            placeholder="Rechercher un pays ou un indicatif"
+                            autocomplete="off"
+                            class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none focus:ring-2 focus:ring-primary-500" />
+                    </div>
+                    @for (c of filteredCountries(); track c.code) {
                         <button
                             type="button"
                             (click)="selectCountry(c)"
@@ -59,6 +68,8 @@ const DEFAULT_COUNTRY = FALLBACK_COUNTRIES[0];
                             <span class="font-medium text-slate-700">{{ c.dialCode }}</span>
                             <span class="text-slate-500 truncate">{{ c.name }}</span>
                         </button>
+                    } @empty {
+                        <p class="px-3 py-3 text-sm text-slate-500">Aucun pays trouvé.</p>
                     }
                 </div>
             }
@@ -81,6 +92,7 @@ export class PhoneCountryInputComponent implements ControlValueAccessor, OnInit 
     private el = inject(ElementRef);
 
     dropdownOpen = signal(false);
+    search = signal('');
     countries = signal<PhoneCountry[]>(FALLBACK_COUNTRIES);
     selectedCountry = signal<PhoneCountry>(DEFAULT_COUNTRY);
     nationalNumber = signal('');
@@ -108,6 +120,31 @@ export class PhoneCountryInputComponent implements ControlValueAccessor, OnInit 
 
     getCountriesList(): PhoneCountry[] {
         return this.countries().length > 0 ? this.countries() : FALLBACK_COUNTRIES;
+    }
+
+    private normalize(s: string): string {
+        return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+    }
+
+    filteredCountries(): PhoneCountry[] {
+        const q = this.normalize(this.search());
+        const list = this.getCountriesList();
+        if (!q) return list;
+        const digits = q.replace(/^\+/, '');
+        return list.filter(c =>
+            this.normalize(c.name).includes(q) ||
+            c.code.toLowerCase().includes(q) ||
+            c.dialCode.replace('+', '').startsWith(digits),
+        );
+    }
+
+    toggleDropdown(): void {
+        this.search.set('');
+        this.dropdownOpen.set(!this.dropdownOpen());
+    }
+
+    onSearch(event: Event): void {
+        this.search.set((event.target as HTMLInputElement).value);
     }
 
     static parseFullNumber(full: string | null | undefined, countriesList: PhoneCountry[] = FALLBACK_COUNTRIES): { dialCode: string; national: string } {
