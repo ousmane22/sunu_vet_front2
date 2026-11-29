@@ -88,7 +88,8 @@ export class InventoryListComponent implements OnInit {
       error: (err) => {
         this.error.set(this.extractErrorMessage(err) ?? this.t.translate('stock.inventory.start_error'));
         this.isStarting.set(false);
-        if (err.error?.message?.includes('déjà en cours')) {
+        const message = String(err.error?.message ?? '');
+        if (message.includes('déjà en cours') || message.includes('already in progress')) {
           this.statusFilter.set('');
           this.load(1);
         }

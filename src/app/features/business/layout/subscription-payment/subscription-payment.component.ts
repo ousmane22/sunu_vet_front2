@@ -1,3 +1,4 @@
+import { getActiveLocale } from '../../../../core/utils/format.util';
 import { Component, DestroyRef, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -44,7 +45,7 @@ import type { SubscriptionPlanProfile } from '../../models/business.model';
             class="w-full flex items-center gap-3 rounded-xl border border-gray-300 bg-white px-4 py-3 text-left text-gray-900 hover:border-primary-400 focus:border-primary-600 focus:ring-1 focus:ring-primary-600">
             @if (country(); as c) {
               <app-flag [code]="c.code" [width]="28" />
-              <span class="flex-1 font-semibold">{{ c.name }}</span>
+              <span class="flex-1 font-semibold">{{ countryName(c) }}</span>
               <span class="text-sm text-gray-600 tabular-nums">{{ c.dial }}</span>
             }
             <svg class="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
@@ -58,7 +59,7 @@ import type { SubscriptionPlanProfile } from '../../models/business.model';
                     class="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-gray-50"
                     [class.bg-primary-50]="c.code === countryCode()">
                     <app-flag [code]="c.code" [width]="28" />
-                    <span class="flex-1 font-medium text-gray-900">{{ c.name }}</span>
+                    <span class="flex-1 font-medium text-gray-900">{{ countryName(c) }}</span>
                     <span class="text-sm text-gray-600 tabular-nums">{{ c.dial }}</span>
                   </button>
                 </li>
@@ -173,6 +174,15 @@ export class SubscriptionPaymentComponent implements OnInit {
   cancelled = output<void>();
 
   /** Pays et modes de paiement pour CE plan (montant converti si la monnaie locale diffère). */
+  /** Nom du pays dans la langue active (les noms renvoyés par l'API sont en français). */
+  countryName(country: { code: string; name: string }): string {
+    try {
+      return new Intl.DisplayNames([getActiveLocale()], { type: 'region' }).of(country.code) ?? country.name;
+    } catch {
+      return country.name;
+    }
+  }
+
   methods = signal<CheckoutMethods>({ enabled: true, countries: [] });
   loading = signal(true);
   countryCode = signal<string>('');
