@@ -1,25 +1,19 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { refreshNumberFormat } from '../utils/format.util';
+import {
+  AppLang,
+  AVAILABLE_LANGS,
+  DEFAULT_LANG,
+  getActiveLang,
+  getActiveLocale,
+  setActiveLang,
+} from './locale';
 
-export type AppLang = 'fr' | 'en';
-export const AVAILABLE_LANGS: readonly AppLang[] = ['fr', 'en'];
-export const DEFAULT_LANG: AppLang = 'fr';
+export type { AppLang };
+export { AVAILABLE_LANGS, DEFAULT_LANG, getActiveLang, getActiveLocale };
+
 const STORAGE_KEY = 'sv.lang';
-
-/** Locale BCP-47 pour les dates, nombres et devises selon la langue de l'interface. */
-const LOCALES: Record<AppLang, string> = { fr: 'fr-FR', en: 'en-GB' };
-
-let currentLang: AppLang = DEFAULT_LANG;
-
-/** Langue active, lisible hors Angular (utilitaires de format, intercepteurs). */
-export function getActiveLang(): AppLang {
-  return currentLang;
-}
-
-export function getActiveLocale(): string {
-  return LOCALES[currentLang];
-}
 
 function read(): AppLang {
   try {
@@ -57,7 +51,7 @@ export class LanguageService {
   }
 
   private apply(lang: AppLang): void {
-    currentLang = lang;
+    setActiveLang(lang);
     this.lang.set(lang);
     this.transloco.setActiveLang(lang);
     document.documentElement.lang = lang;

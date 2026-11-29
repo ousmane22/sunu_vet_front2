@@ -2,7 +2,7 @@
  * Formatage centralisé (DRY) — utilisé par les pipes et le code TS.
  * Les dates et nombres suivent la langue de l'interface (voir core/i18n/language.service).
  */
-import { getActiveLocale } from '../i18n/language.service';
+import { getActiveLocale } from '../i18n/locale';
 
 export { getActiveLocale };
 
