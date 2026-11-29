@@ -2,17 +2,28 @@ import { Component, inject, signal, OnInit, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { FormatPricePipe } from '../../../../core/pipes';
-import { PaymentService } from '../../services/payment.service';
+import { PaymentService, type PaymentStats } from '../../services/payment.service';
 import { ClientService } from '../../services/client.service';
+import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 import type { Payment, Client } from '../../models';
+
+import { PaymentMethodsService } from '../../services/payment-methods.service';
 
 @Component({
     selector: 'app-payments-list',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, FormatPricePipe],
+    imports: [CommonModule, ReactiveFormsModule, FormatPricePipe, PaginationComponent],
     templateUrl: './payments-list.component.html',
 })
 export class PaymentsListComponent implements OnInit {
+    paymentMethodsService = inject(PaymentMethodsService);
+
+    /** Filtre : tous les modes configurés, même désactivés (pour retrouver d'anciens paiements). */
+    paymentMethodFilterOptions = computed(() => {
+        const all = this.paymentMethodsService.all();
+        return all.length ? all : this.paymentMethodsService.enabled();
+    });
+
     private paymentService = inject(PaymentService);
     private clientService = inject(ClientService);
     private fb = inject(FormBuilder);
@@ -21,6 +32,10 @@ export class PaymentsListComponent implements OnInit {
     clients = signal<Client[]>([]);
     isLoading = signal(true);
     totalCount = signal(0);
+    currentPage = signal(1);
+    lastPage = signal(1);
+    perPage = signal(15);
+    stats = signal<PaymentStats | null>(null);
 
     readonly today = new Date().toISOString().slice(0, 10);
 
@@ -30,30 +45,52 @@ export class PaymentsListComponent implements OnInit {
         client_id: [''],
     });
 
-    /** Total des paiements affichés (filtre courant). */
+    periodLabel = computed(() => {
+        const d = this.filterForm.value.date;
+        if (!d) return 'Toutes dates';
+        return d === this.today ? "Aujourd'hui" : d;
+    });
+
+    /** Total des paiements (depuis les stats backend ou la somme locale de repli). */
     filteredTotal = computed(() =>
-        this.payments().reduce((acc, p) => acc + Number(p.amount), 0)
+        this.stats()?.total_amount ?? this.payments().reduce((acc, p) => acc + Number(p.amount), 0)
     );
 
     ngOnInit(): void {
         this.loadInitialData();
-        this.loadPayments();
-        this.filterForm.valueChanges.subscribe(() => this.loadPayments());
+        this.loadPayments(1);
+        this.filterForm.valueChanges.subscribe(() => this.loadPayments(1));
     }
 
     loadInitialData(): void {
         this.clientService.getAll().subscribe((res) => this.clients.set(res.data));
     }
 
-    loadPayments(): void {
+    loadPayments(page = 1): void {
         this.isLoading.set(true);
-        const val = this.filterForm.value;
+        const val = {
+            ...this.filterForm.value,
+            page,
+            per_page: this.perPage(),
+        };
 
         this.paymentService.getAll(val).subscribe({
             next: (res) => {
                 const list = Array.isArray(res?.data) ? res.data : [];
                 this.payments.set(list);
-                this.totalCount.set(res?.meta?.total ?? list.length);
+                if (res?.meta) {
+                    this.currentPage.set(res.meta.current_page);
+                    this.lastPage.set(res.meta.last_page);
+                    this.totalCount.set(res.meta.total);
+                } else {
+                    this.currentPage.set(page);
+                    this.lastPage.set(1);
+                    this.totalCount.set(list.length);
+                }
+                const summary = res?.stats || res?.summary;
+                if (summary) {
+                    this.stats.set(summary);
+                }
                 this.isLoading.set(false);
             },
             error: () => {
@@ -64,30 +101,26 @@ export class PaymentsListComponent implements OnInit {
         });
     }
 
+    changePage(page: number): void {
+        if (page >= 1 && page <= this.lastPage()) {
+            this.loadPayments(page);
+        }
+    }
+
     resetFilters(): void {
         this.filterForm.reset(
             { date: this.today, payment_method: '', client_id: '' },
             { emitEvent: false }
         );
-        this.loadPayments();
+        this.loadPayments(1);
     }
 
     getPaymentMethodLabel(method: string): string {
-        switch (method) {
-            case 'cash': return 'Espèces';
-            case 'card': return 'Carte';
-            case 'mobile_money': return 'Mobile Money';
-            default: return method;
-        }
+        return this.paymentMethodsService.label(method);
     }
 
     getPaymentMethodClass(method: string): string {
-        switch (method) {
-            case 'cash': return 'bg-emerald-100 text-emerald-900 border-emerald-300';
-            case 'card': return 'bg-blue-100 text-blue-900 border-blue-300';
-            case 'mobile_money': return 'bg-amber-100 text-amber-900 border-amber-300';
-            default: return 'bg-gray-100 text-black border-gray-300';
-        }
+        return this.paymentMethodsService.badgeClass(method);
     }
 
     getPayableTypeLabel(payableType: string | null | undefined): string {

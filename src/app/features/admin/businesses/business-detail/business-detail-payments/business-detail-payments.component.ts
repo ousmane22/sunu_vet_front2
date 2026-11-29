@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { BusinessService } from '../../../services/business.service';
 import { ModalService } from '../../../../../core/services/modal.service';
 import { Business, SubscriptionPayment } from '../../../models';
+import { subscriptionPaymentLabel } from '../../../../../core/utils/payment-labels.util';
 import { PaymentModalComponent } from '../../payment-modal/payment-modal.component';
 import { SunuDialogService } from '../../../../../shared/services/sunu-dialog.service';
 
@@ -16,6 +17,7 @@ const M_PAY_EDIT = 'business-pay-edit';
   templateUrl: './business-detail-payments.component.html',
 })
 export class BusinessDetailPaymentsComponent {
+  methodLabel = subscriptionPaymentLabel;
   private businessService = inject(BusinessService);
   modalService = inject(ModalService);
   private dialog = inject(SunuDialogService);

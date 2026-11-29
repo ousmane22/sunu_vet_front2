@@ -3,6 +3,8 @@ import {
     forwardRef,
     signal,
     Input,
+    Output,
+    EventEmitter,
     ChangeDetectorRef,
     OnInit,
     inject,
@@ -86,6 +88,8 @@ const DEFAULT_COUNTRY = FALLBACK_COUNTRIES[0];
 export class PhoneCountryInputComponent implements ControlValueAccessor, OnInit {
     @Input() placeholder = '33 123 45 67';
     @Input() hasError = false;
+    /** Émis quand l'utilisateur choisit un autre pays dans la liste (drapeau / indicatif). */
+    @Output() countryChange = new EventEmitter<PhoneCountry>();
 
     private restCountries = inject(RestCountriesService);
     private cdr = inject(ChangeDetectorRef);
@@ -178,6 +182,7 @@ export class PhoneCountryInputComponent implements ControlValueAccessor, OnInit 
         this.selectedCountry.set(c);
         this.dropdownOpen.set(false);
         this.emitValue();
+        this.countryChange.emit(c);
         this.cdr.markForCheck();
     }
 

@@ -1,5 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { FormatPricePipe } from '../../../../../../core/pipes';
 
 export type SalesPeriod = 'today' | 'week' | 'month' | 'custom';
@@ -7,7 +8,7 @@ export type SalesPeriod = 'today' | 'week' | 'month' | 'custom';
 @Component({
     selector: 'app-sales-stats',
     standalone: true,
-    imports: [CommonModule, FormatPricePipe],
+    imports: [CommonModule, FormatPricePipe, TranslocoPipe],
     templateUrl: './sales-stats.component.html',
 })
 export class SalesStatsComponent {

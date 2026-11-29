@@ -6,21 +6,21 @@
   <div class="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
     <div class="reveal mx-auto mb-12 sm:mb-16 md:mb-20 max-w-3xl text-center">
       <p class="mb-4 text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-primary-700">
-        Fonctionnalités
+        {{ 'landing.features.eyebrow' | transloco }}
       </p>
       <h2 class="font-serif text-3xl sm:text-4xl md:text-[2.75rem] font-bold text-gray-900 tracking-tight leading-tight mb-4 sm:mb-5">
-        Toutes les fonctionnalités
+        {{ 'landing.features.title' | transloco }}
         <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-primary-400">
-          dont vous avez besoin
+          {{ 'landing.features.title_accent' | transloco }}
         </span>
       </h2>
       <p class="text-base sm:text-lg md:text-xl text-gray-600 leading-relaxed max-w-2xl mx-auto">
-        Une solution complète pour gérer efficacement votre clinique vétérinaire au quotidien
+        {{ 'landing.features.lead' | transloco }}
       </p>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
-      @for (feature of features; track feature.title; let i = $index) {
+      @for (feature of features; track feature.key; let i = $index) {
       <article
         class="reveal feature-card group relative p-6 sm:p-8 bg-white rounded-2xl sm:rounded-3xl min-w-0 border border-gray-100 shadow-sm ring-1 ring-gray-900/[0.04] hover:shadow-xl hover:border-primary-100"
         [ngClass]="[delayClass(i), feature.ring]"
@@ -45,15 +45,15 @@
             @case ('reports') {
               <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
             }
-            @case ('inventory') {
-              <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            @case ('vaccination') {
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
             }
           }
         </div>
         <h3 class="text-lg sm:text-xl font-bold text-gray-900 mb-2.5 group-hover:text-primary-800 transition-colors">
-          {{ feature.title }}
+          {{ 'landing.features.items.' + feature.key + '.title' | transloco }}
         </h3>
-        <p class="text-gray-600 text-sm sm:text-base leading-relaxed">{{ feature.description }}</p>
+        <p class="text-gray-600 text-sm sm:text-base leading-relaxed">{{ 'landing.features.items.' + feature.key + '.description' | transloco }}</p>
       </article>
       }
     </div>

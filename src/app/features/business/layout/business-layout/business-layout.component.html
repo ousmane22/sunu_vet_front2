@@ -1,4 +1,5 @@
-<div class="h-dvh max-h-dvh bg-gray-50 flex flex-col md:flex-row font-sans relative overflow-hidden">
+<div class="h-dvh max-h-dvh bg-gray-50 flex flex-col md:flex-row font-sans relative overflow-hidden"
+  [attr.inert]="subscriptionGate.expired() ? '' : null" [attr.aria-hidden]="subscriptionGate.expired() ? 'true' : null">
   <!-- Backdrop for mobile when sidebar is open -->
   @if (isMobile() && sidebarOpen()) {
     <div 
@@ -30,14 +31,14 @@
       <a routerLink="/business" routerLinkActive="bg-primary-800 text-white" [routerLinkActiveOptions]="{exact: true}"
         class="nav-item flex items-center text-sm text-primary-200 hover:bg-primary-800 hover:text-white rounded-lg font-medium transition-all duration-300 whitespace-nowrap"
         [ngClass]="sidebarOpen() ? 'px-3 py-2' : 'px-0 py-2 justify-center'"
-        [title]="!sidebarOpen() ? 'Tableau de bord' : ''">
+        [title]="!sidebarOpen() ? ('shell.menu.dashboard' | transloco) : ''">
         <svg class="h-5 w-5 shrink-0" [ngClass]="sidebarOpen() ? 'mr-3' : 'mx-auto'" fill="none" viewBox="0 0 24 24"
           stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
             d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
         </svg>
         <span class="transition-opacity duration-300"
-          [ngClass]="sidebarOpen() ? 'opacity-100' : 'opacity-0 w-0 hidden'">Tableau de bord</span>
+          [ngClass]="sidebarOpen() ? 'opacity-100' : 'opacity-0 w-0 hidden'">{{ 'shell.menu.dashboard' | transloco }}</span>
       </a>
 
       <!-- Groupes dynamiques -->
@@ -45,19 +46,19 @@
       <nav class="space-y-0.5">
         <p class="text-[10px] font-bold text-primary-400 uppercase tracking-widest px-3 mb-1 transition-all duration-300"
           [class.opacity-0]="!sidebarOpen()" [class.h-0]="!sidebarOpen()" [class.mb-0]="!sidebarOpen()">
-          {{ group.title }}
+          {{ 'shell.menu.' + group.titleKey | transloco }}
         </p>
         @for (item of group.items; track item.label) {
         <a [routerLink]="item.route" routerLinkActive="bg-primary-800 text-white"
           class="nav-item flex items-center text-sm text-primary-200 hover:bg-primary-800 hover:text-white rounded-lg font-medium transition-all duration-300 whitespace-nowrap"
           [ngClass]="sidebarOpen() ? 'px-3 py-2' : 'px-0 py-2 justify-center'"
-          [title]="!sidebarOpen() ? item.label : ''">
+          [title]="!sidebarOpen() ? (('shell.menu.' + item.key) | transloco) : ''">
           <svg class="w-5 h-5 shrink-0" [ngClass]="sidebarOpen() ? 'mr-3' : 'mx-auto'" fill="none" viewBox="0 0 24 24"
             stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="item.icon" />
           </svg>
           <span class="transition-opacity duration-300"
-            [ngClass]="sidebarOpen() ? 'opacity-100' : 'opacity-0 w-0 hidden'">{{ item.label }}</span>
+            [ngClass]="sidebarOpen() ? 'opacity-100' : 'opacity-0 w-0 hidden'">{{ 'shell.menu.' + item.key | transloco }}</span>
         </a>
         }
       </nav>
@@ -81,14 +82,14 @@
       <button (click)="logout()"
         class="w-full flex items-center justify-center px-3 py-1.5 border border-primary-700 rounded-lg text-xs font-medium text-white hover:bg-primary-800 transition-colors"
         [ngClass]="!sidebarOpen() ? 'p-2' : ''"
-        [title]="!sidebarOpen() ? 'Déconnexion' : ''">
+        [title]="!sidebarOpen() ? ('shell.layout.logout' | transloco) : ''">
         <svg class="h-4 w-4 shrink-0 transition-all duration-300" [ngClass]="sidebarOpen() ? 'mr-2' : 'm-0'" fill="none"
           viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
             d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
         </svg>
         <span class="transition-opacity duration-300 whitespace-nowrap"
-          [ngClass]="sidebarOpen() ? 'opacity-100' : 'opacity-0 w-0 hidden'">Déconnexion</span>
+          [ngClass]="sidebarOpen() ? 'opacity-100' : 'opacity-0 w-0 hidden'">{{ 'shell.layout.logout' | transloco }}</span>
       </button>
     </div>
   </aside>
@@ -98,20 +99,20 @@
     @if (authService.isImpersonating()) {
     <div class="bg-amber-500 text-white px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm z-30 shrink-0">
       <span class="font-medium">
-        Mode Super Admin — connecté en tant que <strong>{{ user()?.business_name }}</strong>
+        {{ 'shell.layout.impersonation_before' | transloco }} <strong>{{ user()?.business_name }}</strong>
       </span>
       <button type="button" (click)="authService.stopImpersonation()"
         class="inline-flex items-center justify-center rounded-lg bg-white/15 hover:bg-white/25 px-3 py-1.5 text-xs font-bold uppercase tracking-wide transition-colors">
-        Retour Super Admin
+        {{ 'shell.layout.back_to_super_admin' | transloco }}
       </button>
     </div>
     }
     <!-- Topbar -->
-    <header class="h-16 md:h-20 bg-white shadow-sm flex items-center justify-between px-4 md:px-8 z-20 sticky top-0 transition-shadow">
+    <header class="h-16 md:h-20 bg-white shadow-sm flex items-center justify-between px-4 md:px-8 sticky top-0 transition-shadow" [ngClass]="notifs.panelOpen() ? 'z-[60]' : 'z-20'">
       <div class="flex items-center gap-2 md:gap-4">
         <button type="button" (click)="toggleSidebar()"
           class="p-2 -ml-2 text-gray-500 hover:bg-gray-100 hover:text-primary-600 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500"
-          aria-label="Toggle Navigation">
+          [attr.aria-label]="'shell.layout.toggle_nav' | transloco">
           <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
@@ -121,22 +122,21 @@
                 {{ user()?.business_name || 'Sunu Vet' }}
             </h1>
             <span class="flex sm:hidden px-2 py-0.5 bg-green-100 text-green-700 text-[10px] font-bold rounded-full w-fit">
-                Actif
+                {{ 'shell.layout.active' | transloco }}
               </span>
         </div>
         <span class="hidden sm:inline-block px-3 py-1 bg-green-100 text-green-700 text-xs font-semibold rounded-full ">
-          Actif
+          {{ 'shell.layout.active' | transloco }}
+        </span>
+        <span class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 bg-gray-100 text-gray-900 text-xs font-bold rounded-full"
+          [title]="'shell.layout.currency_title' | transloco: { name: currencyService.currency().name }">
+          {{ currencyService.currency().code }} · {{ currencyService.currency().symbol }}
         </span>
       </div>
 
       <div class="flex items-center gap-1 md:gap-3">
-        <button type="button" class="p-2 text-gray-400 hover:text-gray-500 relative" aria-label="Notifications">
-          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-          </svg>
-          <span class="absolute top-1 right-2 block h-2 w-2 rounded-full bg-red-400 ring-2 ring-white"></span>
-        </button>
+        <app-language-switcher />
+        <app-notification-bell />
         
         <div class="relative">
           <button type="button" (click)="toggleUserMenu()"
@@ -163,8 +163,19 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
-              Profil
+              {{ 'shell.layout.profile' | transloco }}
             </a>
+            <button type="button" (click)="openOnboardingGuide()"
+              class="w-full flex items-center justify-between px-4 py-2.5 text-sm text-primary-700 hover:bg-primary-50 text-left transition-colors font-medium group"
+              role="menuitem">
+              <span class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-primary-600 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                {{ 'shell.layout.onboarding_guide' | transloco }}
+              </span>
+              <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-primary-100 text-primary-700">{{ 'shell.layout.help_badge' | transloco }}</span>
+            </button>
             <button type="button" (click)="refreshProfile()"
               class="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 text-left transition-colors"
               [disabled]="isRefreshing()"
@@ -173,7 +184,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
-              {{ isRefreshing() ? 'Mise à jour...' : 'Actualiser les droits' }}
+              {{ (isRefreshing() ? 'shell.layout.updating' : 'shell.layout.refresh_permissions') | transloco }}
             </button>
             <button type="button" (click)="logout()"
               class="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 text-left transition-colors"
@@ -182,7 +193,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
               </svg>
-              Déconnexion
+              {{ 'shell.layout.logout' | transloco }}
             </button>
           </div>
           }
@@ -206,4 +217,8 @@
     [subscriptionEndLabel]="subscriptionEndLabel()" />
 
   <app-dashboard-pwa-prompt />
+  <app-welcome-onboarding-modal />
 </div>
+
+<!-- Abonnement expiré : popup bloquant hors de la zone rendue inerte -->
+<app-subscription-expired-modal />

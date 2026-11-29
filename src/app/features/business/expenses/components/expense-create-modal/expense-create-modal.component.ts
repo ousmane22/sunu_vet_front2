@@ -1,18 +1,23 @@
 import { Component, inject, signal, output, input, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ExpenseService } from '../../../services/expense.service';
+import { PaymentMethodsService } from '../../../services/payment-methods.service';
 import type { CreateExpensePayload, Expense } from '../../../models';
+
+import { CurrencySymbolPipe } from '../../../../../core/pipes/currency-symbol.pipe';
 
 @Component({
     selector: 'app-expense-create-modal',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule],
+    imports: [TranslocoPipe, CurrencySymbolPipe, CommonModule, ReactiveFormsModule],
     templateUrl: './expense-create-modal.component.html',
 })
 export class ExpenseCreateModalComponent {
     private expenseService = inject(ExpenseService);
     private fb = inject(FormBuilder);
+    private t = inject(TranslocoService);
 
     open    = input<boolean>(false);
     expense = input<Expense | null>(null);
@@ -22,31 +27,36 @@ export class ExpenseCreateModalComponent {
     expenseUpdated  = output<Expense>();
 
     isEditMode  = computed(() => !!this.expense());
-    modalTitle  = computed(() => this.isEditMode() ? 'Modifier la dépense' : 'Nouvelle dépense');
-    submitLabel = computed(() => this.isEditMode() ? 'Enregistrer les modifications' : 'Enregistrer la dépense');
+    modalTitle  = computed(() => this.t.translate(this.isEditMode() ? 'ops.expenses.modal.title_edit' : 'ops.expenses.modal.title_new'));
+    submitLabel = computed(() => this.t.translate(this.isEditMode() ? 'ops.expenses.modal.submit_edit' : 'ops.expenses.modal.submit_new'));
 
     isSubmitting = signal(false);
     errorMessage = signal<string | null>(null);
 
-    readonly categories = [
-        { value: 'achats', label: 'Achats (Fournitures, Médicaments)' },
-        { value: 'salaires', label: 'Salaires / Avances' },
-        { value: 'factures', label: 'Factures (Élec, Eau, Internet)' },
-        { value: 'entretien', label: 'Entretien / Maintenance' },
-        { value: 'remboursements', label: 'Remboursements Clients' },
-        { value: 'autres', label: 'Autres' }
-    ];
+    /** Catégories : le libellé est la clé `ops.expenses.categories.<value>` (et `_short` pour la version courte). */
+    readonly categories = ['achats', 'salaires', 'factures', 'entretien', 'remboursements', 'autres']
+        .map((value) => ({ value }));
 
-    readonly paymentMethods = [
-        { value: 'cash', label: 'Espèces (Caisse)' },
-        { value: 'card', label: 'Carte Bancaire' },
-        { value: 'mobile_money', label: 'Mobile Money' }
-    ];
+    private paymentMethodsService = inject(PaymentMethodsService);
+
+    /** Modes de paiement activés pour la clinique (« Espèces » sort du tiroir-caisse). */
+    readonly paymentMethods = computed(() => {
+        const list = this.paymentMethodsService.enabled().map((m) => ({
+            value: m.code,
+            label: m.code === 'cash' ? this.t.translate('ops.expenses.modal.method_cash_register', { label: m.label }) : m.label,
+        }));
+        // Dépense existante payée avec un mode désactivé depuis : on le garde visible.
+        const current = this.form.get('payment_method')?.value;
+        if (current && !list.some((m) => m.value === current)) {
+            list.push({ value: current, label: this.t.translate('ops.expenses.modal.method_disabled', { label: this.paymentMethodsService.label(current) }) });
+        }
+        return list;
+    });
 
     form = this.fb.group({
         category:           ['', Validators.required],
         amount:             [0 as number, [Validators.required, Validators.min(0.01)]],
-        payment_method:     ['cash' as 'cash' | 'card' | 'mobile_money', Validators.required],
+        payment_method:     ['cash' as string, Validators.required],
         description:        [''],
         reference_document: [''],
         expense_date:       [new Date().toISOString().split('T')[0], Validators.required],
@@ -59,7 +69,7 @@ export class ExpenseCreateModalComponent {
                 this.form.patchValue({
                     category:           e.category ?? '',
                     amount:             Number(e.amount),
-                    payment_method:     (e.payment_method as 'cash' | 'card' | 'mobile_money') ?? 'cash',
+                    payment_method:     (e.payment_method as string) ?? 'cash',
                     description:        e.description ?? '',
                     reference_document: e.reference_document ?? '',
                     expense_date:       e.expense_date
@@ -102,7 +112,7 @@ export class ExpenseCreateModalComponent {
 
         this.expenseService.create(payload).subscribe({
             next: (res) => { this.isSubmitting.set(false); this.expenseCreated.emit(res.data); this.onClose(); },
-            error: (err) => { this.errorMessage.set(err.error?.message ?? 'Erreur.'); this.isSubmitting.set(false); }
+            error: (err) => { this.errorMessage.set(err.error?.message ?? this.t.translate('ops.expenses.modal.error')); this.isSubmitting.set(false); }
         });
     }
 
@@ -123,7 +133,7 @@ export class ExpenseCreateModalComponent {
 
         this.expenseService.update(e.id, payload).subscribe({
             next: (res) => { this.isSubmitting.set(false); this.expenseUpdated.emit(res.data); this.onClose(); },
-            error: (err) => { this.errorMessage.set(err.error?.message ?? 'Erreur.'); this.isSubmitting.set(false); }
+            error: (err) => { this.errorMessage.set(err.error?.message ?? this.t.translate('ops.expenses.modal.error')); this.isSubmitting.set(false); }
         });
     }
 }

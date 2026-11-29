@@ -1,31 +1,31 @@
-<div class="space-y-6">
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+<div class="space-y-8">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <app-report-kpi-card
             accent="primary"
             icon="fas fa-stethoscope"
-            [label]="strategyService.isVet() ? 'Consultations' : 'Activités'"
+            [label]="strategyService.isVet() ? ('ops.reports.medical.consultations' | transloco) : ('ops.reports.medical.activities' | transloco)"
             [value]="'' + data.total_consultations"
-            [hint]="strategyService.isVet() ? 'Actes enregistrés sur la période' : 'Opérations sur la période'"
-            [badge]="data.partial_consultations_count ? data.partial_consultations_count + ' partielle(s)' : ''"
+            [hint]="strategyService.isVet() ? ('ops.reports.medical.acts_hint' | transloco) : ('ops.reports.medical.ops_hint' | transloco)"
+            [badge]="data.partial_consultations_count ? ('ops.reports.medical.partial' | transloco: { count: data.partial_consultations_count }) : ''"
         />
         <app-report-kpi-card
             accent="emerald"
             icon="fas fa-hand-holding-medical"
-            label="Encaissé soins"
+            [label]="'ops.reports.medical.collected_care' | transloco"
             [value]="(data.total_consultations_collected ?? 0) | formatPrice"
-            hint="Paiements reçus sur la période"
+            [hint]="'ops.reports.medical.collected_hint' | transloco"
         />
         <app-report-kpi-card
             accent="slate"
             icon="fas fa-file-invoice-dollar"
-            label="Facturé soins"
+            [label]="'ops.reports.medical.billed_care' | transloco"
             [value]="data.total_consultations_net | formatPrice"
-            hint="Montant net facturé sur la période"
+            [hint]="'ops.reports.medical.billed_hint' | transloco"
         />
     </div>
 
-    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <app-report-panel title="Par espèce animale" subtitle="Volume de consultations" icon="fas fa-paw">
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+        <app-report-panel [title]="'ops.reports.medical.species_title' | transloco" [subtitle]="'ops.reports.medical.species_subtitle' | transloco" icon="fas fa-paw">
             @if (data.by_species.length) {
             <div class="h-52 mb-5">
                 <canvas baseChart [type]="'doughnut'" [data]="speciesChartData" [options]="speciesChartOptions"></canvas>
@@ -33,10 +33,10 @@
             <div class="space-y-2">
                 @for (sp of data.by_species; track sp.animal_species) {
                 <div class="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-3 ring-1 ring-slate-100">
-                    <span class="text-sm font-bold text-slate-700 capitalize">{{ sp.animal_species || 'Non renseigné' }}</span>
+                    <span class="text-sm font-bold text-black capitalize">{{ sp.animal_species || ('ops.reports.medical.unspecified' | transloco) }}</span>
                     <div class="flex items-center gap-2 shrink-0">
                         @if (sp.total_net != null) {
-                        <span class="text-xs font-semibold text-slate-500">{{ sp.total_net | formatPrice }}</span>
+                        <span class="text-xs font-semibold text-black">{{ sp.total_net | formatPrice }}</span>
                         }
                         <span class="rounded-lg bg-white px-2.5 py-1 text-xs font-black text-primary-700 ring-1 ring-slate-200">{{ sp.count }}</span>
                     </div>
@@ -44,17 +44,17 @@
                 }
             </div>
             } @else {
-            <app-report-empty-state [message]="'Aucune donnée ' + (strategyService.isVet() ? 'médicale' : 'd\'activité') + '.'" icon="fas fa-paw" />
+            <app-report-empty-state [message]="strategyService.isVet() ? ('ops.reports.medical.no_data_medical' | transloco) : ('ops.reports.medical.no_data_activity' | transloco)" icon="fas fa-paw" />
             }
         </app-report-panel>
 
-        <app-report-panel title="Tendance mensuelle" subtitle="6 derniers mois" icon="fas fa-chart-line">
+        <app-report-panel [title]="'ops.reports.medical.trend_title' | transloco" [subtitle]="'ops.reports.medical.trend_subtitle' | transloco" icon="fas fa-chart-line">
             @if (data.monthly_volume.length) {
             <div class="h-72">
                 <canvas baseChart [type]="'line'" [data]="monthlyChartData" [options]="monthlyChartOptions"></canvas>
             </div>
             } @else {
-            <app-report-empty-state message="Aucune donnée historique disponible." icon="fas fa-chart-line" />
+            <app-report-empty-state [message]="'ops.reports.medical.no_history' | transloco" icon="fas fa-chart-line" />
             }
         </app-report-panel>
     </div>

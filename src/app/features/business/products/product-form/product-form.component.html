@@ -20,7 +20,7 @@
           }
         </div>
         <h2 class="text-base font-semibold text-gray-900">
-          {{ product() ? 'Modifier ' + strategyService.getLabel('products').toLowerCase() : 'Nouveau ' + strategyService.getLabel('products').toLowerCase() }}
+          {{ (product() ? 'stock.products.form.edit_title' : 'stock.products.form.new_title') | transloco: { item: strategyService.getLabel('products').toLowerCase() } }}
         </h2>
       </div>
       <button type="button" (click)="onCancel()"
@@ -47,12 +47,12 @@
       <div class="space-y-4">
         <div>
           <label for="name" class="block text-xs font-semibold text-gray-700 uppercase tracking-widest mb-1.5">
-            Nom <span class="text-red-500">*</span>
+            {{ 'stock.products.form.name' | transloco }} <span class="text-red-500">*</span>
           </label>
-          <input type="text" id="name" formControlName="name" placeholder="Ex : Amoxicilline 500mg"
+          <input type="text" id="name" formControlName="name" [placeholder]="'stock.products.form.name_ph' | transloco"
             class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-400 focus:ring-2 focus:ring-primary-300/20 outline-none transition-all" />
           @if (form.get('name')?.invalid && form.get('name')?.touched) {
-          <p class="mt-1 text-xs text-red-600">Ce champ est requis.</p>
+          <p class="mt-1 text-xs text-red-600">{{ 'stock.products.form.required' | transloco }}</p>
           }
         </div>
 
@@ -67,9 +67,9 @@
               class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:border-primary-400 focus:ring-2 focus:ring-primary-300/20 outline-none transition-all appearance-none disabled:bg-gray-100 disabled:text-gray-500"
               style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2210%27 height=%276%27 fill=%27none%27%3E%3Cpath d=%27M1 1l4 4 4-4%27 stroke=%27%236B7280%27 stroke-width=%271.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 14px center;">
               @if (typesLoading()) {
-              <option value="" disabled>Chargement des types…</option>
+              <option value="" disabled>{{ 'stock.products.form.types_loading' | transloco }}</option>
               } @else if (typesLoadError()) {
-              <option value="" disabled>Impossible de charger les types</option>
+              <option value="" disabled>{{ 'stock.products.form.types_error' | transloco }}</option>
               } @else {
               @for (pt of productTypes(); track pt.id) {
               <option [value]="pt.slug">{{ pt.label }}</option>
@@ -77,7 +77,7 @@
               }
             </select>
             @if (typesLoadError()) {
-            <p class="mt-1 text-xs text-amber-700">Vérifiez la connexion ou rechargez la page.</p>
+            <p class="mt-1 text-xs text-amber-700">{{ 'stock.products.form.types_error_hint' | transloco }}</p>
             }
           </div>
           }
@@ -90,7 +90,7 @@
             <select id="category_id" formControlName="category_id"
               class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:border-primary-400 focus:ring-2 focus:ring-primary-300/20 outline-none transition-all appearance-none"
               style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2210%27 height=%276%27 fill=%27none%27%3E%3Cpath d=%27M1 1l4 4 4-4%27 stroke=%27%236B7280%27 stroke-width=%271.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 14px center;">
-              <option [ngValue]="null">— Sélectionner —</option>
+              <option [ngValue]="null">{{ 'stock.products.form.select' | transloco }}</option>
               @for (cat of categories(); track cat.id) {
               <option [value]="cat.id">{{ cat.name }}</option>
               }
@@ -98,16 +98,16 @@
           </div>
           <div>
             <label for="category" class="block text-xs font-semibold text-gray-700 uppercase tracking-widest mb-1.5">
-              Ou saisir manuellement
+              {{ 'stock.products.form.manual' | transloco }}
             </label>
-            <input type="text" id="category" formControlName="category" placeholder="Nom de la catégorie"
+            <input type="text" id="category" formControlName="category" [placeholder]="'stock.products.form.category_ph' | transloco"
               class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-400 focus:ring-2 focus:ring-primary-300/20 outline-none transition-all" />
           </div>
           }
 
           <div>
             <label for="expiry_date" class="block text-xs font-semibold text-gray-700 uppercase tracking-widest mb-1.5">
-              Date d'expiration
+              {{ 'stock.products.form.expiry' | transloco }}
             </label>
             <input type="date" id="expiry_date" formControlName="expiry_date"
               class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:border-primary-400 focus:ring-2 focus:ring-primary-300/20 outline-none transition-all" />
@@ -116,53 +116,53 @@
 
         <div>
           <label for="description" class="block text-xs font-semibold text-gray-700 uppercase tracking-widest mb-1.5">
-            Description
+            {{ 'stock.products.form.description' | transloco }}
           </label>
-          <textarea id="description" formControlName="description" rows="2" placeholder="Description du produit (optionnel)"
+          <textarea id="description" formControlName="description" rows="2" [placeholder]="'stock.products.form.description_ph' | transloco"
             class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-400 focus:ring-2 focus:ring-primary-300/20 outline-none resize-none transition-all"></textarea>
         </div>
       </div>
 
       <!-- ── Prix & Stock ──────────────────────────────────────────────── -->
       <div class="border-t border-gray-200 pt-5 space-y-4">
-        <p class="text-xs font-semibold text-gray-700 uppercase tracking-widest">Prix &amp; Stock</p>
+        <p class="text-xs font-semibold text-gray-700 uppercase tracking-widest">{{ 'stock.products.form.price_stock' | transloco }}</p>
 
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label for="purchase_price" class="block text-xs font-semibold text-gray-700 uppercase tracking-widest mb-1.5">
-              Prix d'achat
+              {{ 'stock.products.form.purchase_price' | transloco }}
             </label>
             <div class="relative">
               <input type="number" id="purchase_price" formControlName="purchase_price" min="0" step="1" placeholder="0"
                 class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 pr-14 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-400 focus:ring-2 focus:ring-primary-300/20 outline-none transition-all" />
-              <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-gray-500 pointer-events-none">FCFA</span>
+              <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-gray-500 pointer-events-none">{{ '' | currencySymbol }}</span>
             </div>
           </div>
 
           <div>
             <label for="selling_price" class="block text-xs font-semibold text-gray-700 uppercase tracking-widest mb-1.5">
-              Prix de vente
+              {{ 'stock.products.form.selling_price' | transloco }}
             </label>
             <div class="relative">
               <input type="number" id="selling_price" formControlName="selling_price" min="0" step="1" placeholder="0"
                 class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 pr-14 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-400 focus:ring-2 focus:ring-primary-300/20 outline-none transition-all" />
-              <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-gray-500 pointer-events-none">FCFA</span>
+              <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-gray-500 pointer-events-none">{{ '' | currencySymbol }}</span>
             </div>
           </div>
 
           @if (isEditMode()) {
           <div>
             <label class="block text-xs font-semibold text-gray-700 uppercase tracking-widest mb-1.5">
-              Quantité en stock
+              {{ 'stock.products.form.qty' | transloco }}
             </label>
             <div class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-500">
-              {{ product()!.stock_quantity }} — utilisez « Ajuster le stock » pour modifier
+              {{ 'stock.products.form.qty_hint' | transloco: { qty: product()!.stock_quantity } }}
             </div>
           </div>
           } @else {
           <div>
             <label for="stock_quantity" class="block text-xs font-semibold text-gray-700 uppercase tracking-widest mb-1.5">
-              Quantité initiale
+              {{ 'stock.products.form.initial_qty' | transloco }}
             </label>
             <input type="number" id="stock_quantity" formControlName="stock_quantity" step="0.001" min="0" placeholder="0"
               class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-400 focus:ring-2 focus:ring-primary-300/20 outline-none transition-all" />
@@ -171,7 +171,7 @@
 
           <div>
             <label for="low_stock_threshold" class="block text-xs font-semibold text-gray-700 uppercase tracking-widest mb-1.5">
-              Seuil d'alerte
+              {{ 'stock.products.form.threshold' | transloco }}
             </label>
             <input type="number" id="low_stock_threshold" formControlName="low_stock_threshold" step="0.001" min="0" placeholder="0"
               class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-400 focus:ring-2 focus:ring-primary-300/20 outline-none transition-all" />
@@ -180,18 +180,18 @@
           @if (strategyService.isFieldVisible('unit')) {
           <div>
             <label for="unit" class="block text-xs font-semibold text-gray-700 uppercase tracking-widest mb-1.5">
-              Unité
+              {{ 'stock.products.form.unit' | transloco }}
             </label>
             <select id="unit" formControlName="unit"
               class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:border-primary-400 focus:ring-2 focus:ring-primary-300/20 outline-none transition-all appearance-none"
               style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2210%27 height=%276%27 fill=%27none%27%3E%3Cpath d=%27M1 1l4 4 4-4%27 stroke=%27%236B7280%27 stroke-width=%271.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 14px center;">
-              <option value="unité">Unité</option>
-              <option value="kg">Kilogramme (kg)</option>
-              <option value="g">Gramme (g)</option>
-              <option value="l">Litre (l)</option>
-              <option value="sac">Sac</option>
-              <option value="boîte">Boîte</option>
-              <option value="paquet">Paquet</option>
+              <option value="unité">{{ 'stock.products.form.unit_unit' | transloco }}</option>
+              <option value="kg">{{ 'stock.products.form.unit_kg' | transloco }}</option>
+              <option value="g">{{ 'stock.products.form.unit_g' | transloco }}</option>
+              <option value="l">{{ 'stock.products.form.unit_l' | transloco }}</option>
+              <option value="sac">{{ 'stock.products.form.unit_bag' | transloco }}</option>
+              <option value="boîte">{{ 'stock.products.form.unit_box' | transloco }}</option>
+              <option value="paquet">{{ 'stock.products.form.unit_pack' | transloco }}</option>
             </select>
           </div>
 
@@ -199,7 +199,7 @@
             <input type="checkbox" id="allow_fractional" formControlName="allow_fractional_quantity"
               class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-400" />
             <label for="allow_fractional" class="text-sm text-gray-700">
-              Autoriser la vente au détail <span class="text-gray-500">(ex : 0.5 kg)</span>
+              {{ 'stock.products.form.fractional' | transloco }} <span class="text-gray-500">{{ 'stock.products.form.fractional_ex' | transloco }}</span>
             </label>
           </div>
           }
@@ -212,7 +212,7 @@
     <div class="shrink-0 px-6 py-4 border-t border-gray-200 bg-white flex justify-end gap-3">
       <button type="button" (click)="onCancel()"
         class="px-5 py-2.5 rounded-xl border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-all">
-        Annuler
+        {{ 'stock.products.form.cancel' | transloco }}
       </button>
       <button type="submit" (click)="form.valid && onSubmit()" [disabled]="form.invalid || isSaving() || typesLoading() || typesLoadError()"
         class="px-6 py-2.5 rounded-xl text-sm font-medium text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all"
@@ -223,10 +223,10 @@
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
           </svg>
-          Enregistrement…
+          {{ 'stock.products.form.saving' | transloco }}
         </span>
         } @else {
-          {{ product() ? 'Enregistrer les modifications' : 'Enregistrer' }}
+          {{ (product() ? 'stock.products.form.save_changes' : 'stock.products.form.save') | transloco }}
         }
       </button>
     </div>

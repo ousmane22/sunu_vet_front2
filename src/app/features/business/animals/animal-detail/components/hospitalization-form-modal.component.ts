@@ -1,20 +1,29 @@
 import { Component, inject, signal, input, output, effect, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators, FormControl } from '@angular/forms';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 import { HospitalizationService } from '../../../services/hospitalization.service';
 import { ClientService } from '../../../services/client.service';
 import type { Client } from '../../../models';
 
-type PaymentMethod = 'cash' | 'card' | 'mobile_money';
+type PaymentMethod = string;
+
+import { PaymentMethodRadiosComponent } from '../../../../../shared/components/payment-method-radios/payment-method-radios.component';
+
+import { CurrencySymbolPipe } from '../../../../../core/pipes/currency-symbol.pipe';
 
 @Component({
   selector: 'app-hospitalization-form-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CurrencySymbolPipe, PaymentMethodRadiosComponent, CommonModule, ReactiveFormsModule],
   templateUrl: './hospitalization-form-modal.component.html',
 })
 export class HospitalizationFormModalComponent implements OnDestroy {
+  /** Contrôle du mode de paiement, partagé avec le composant de choix. */
+  get paymentMethodControl(): FormControl<any> {
+    return this.form.get('payment_method') as FormControl<any>;
+  }
+
   private hospitalizationService = inject(HospitalizationService);
   private clientService = inject(ClientService);
   private fb = inject(FormBuilder);

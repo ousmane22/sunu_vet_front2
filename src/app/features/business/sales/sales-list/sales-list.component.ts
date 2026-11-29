@@ -1,4 +1,5 @@
 import { Component, inject, signal, OnInit, computed } from '@angular/core';
+import { persistSignal, persistControl } from '../../../../core/utils/view-state.util';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { FormatPricePipe } from '../../../../core/pipes';
@@ -11,6 +12,11 @@ import { SaleDetailComponent } from './components/sale-detail/sale-detail.compon
 import { SalesStatsComponent, type SalesPeriod } from './components/sales-stats/sales-stats.component';
 import type { Sale, SaleListItem } from '../../models';
 import { SunuDialogService } from '../../../../shared/services/sunu-dialog.service';
+import { PaginationComponent } from '../../../../shared/components';
+
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { LanguageService } from '../../../../core/i18n/language.service';
+import { PaymentMethodsService } from '../../services/payment-methods.service';
 
 @Component({
     selector: 'app-sales-list',
@@ -20,17 +26,22 @@ import { SunuDialogService } from '../../../../shared/services/sunu-dialog.servi
         ReactiveFormsModule,
         FormatPricePipe,
         AddPaymentModalComponent,
-        SalesStatsComponent,
         SaleDetailComponent,
+        PaginationComponent,
+        TranslocoPipe,
     ],
     templateUrl: './sales-list.component.html',
 })
 export class SalesListComponent implements OnInit {
+    paymentMethodsService = inject(PaymentMethodsService);
+
     private saleService = inject(SaleService);
     private fb = inject(FormBuilder);
     private authService = inject(AuthService);
     private printService = inject(PrintService);
     private dialog = inject(SunuDialogService);
+    private t = inject(TranslocoService);
+    i18n = inject(LanguageService);
 
     can(perm: string): boolean {
         return this.authService.hasPermission(perm);
@@ -40,12 +51,12 @@ export class SalesListComponent implements OnInit {
     isLoading = signal(true);
 
     /** Période active — défaut : aujourd'hui */
-    selectedPeriod = signal<SalesPeriod>('today');
+    selectedPeriod = persistSignal('sales.period', signal<SalesPeriod>('today'));
 
-    filterForm = this.fb.group({
+    filterForm = persistControl('sales.filters', this.fb.group({
         date_from: [''],
         date_to: [''],
-    });
+    }));
 
     selectedSaleForDetails = signal<Sale | null>(null);
     isLoadingDetails = signal(false);
@@ -53,9 +64,9 @@ export class SalesListComponent implements OnInit {
     selectedSaleForPayment = signal<Sale | null>(null);
     isSubmittingPayment = signal(false);
 
-    currentPage = signal(1);
+    currentPage = persistSignal('sales.page', signal(1));
     lastPage = signal(1);
-    perPage = signal(50);
+    perPage = signal(15);
 
     statsToday = signal({ amount: 0, billed: 0, count: 0 });
     statsWeek = signal({ amount: 0, billed: 0 });
@@ -64,20 +75,17 @@ export class SalesListComponent implements OnInit {
     filteredTotalAmount = signal(0);
     filteredTotalCollected = signal(0);
     filteredTotalBilled = signal(0);
+    filteredTotalDue = signal(0);
     filteredSalesCount = signal(0);
 
     periodLabel = computed(() => {
-        switch (this.selectedPeriod()) {
-            case 'today': return "Aujourd'hui";
-            case 'week': return 'Cette semaine';
-            case 'month': return 'Ce mois';
-            case 'custom': return 'Période sélectionnée';
-        }
+        this.i18n.lang();
+        return this.t.translate('ops.sales.period_' + this.selectedPeriod());
     });
 
     ngOnInit(): void {
         this.loadStats();
-        this.loadSales(1);
+        this.loadSales(this.currentPage());
         this.filterForm.valueChanges.subscribe(() => this.loadSales(1));
     }
 
@@ -153,15 +161,21 @@ export class SalesListComponent implements OnInit {
                 if (m) {
                     this.currentPage.set(m.current_page);
                     this.lastPage.set(m.last_page);
+                    this.filteredSalesCount.set(m.total);
                 } else {
                     this.currentPage.set(page);
                     this.lastPage.set(1);
+                    this.filteredSalesCount.set(res?.summary?.count ?? list.length);
                 }
 
-                this.filteredTotalAmount.set(res?.summary?.total_amount ?? 0);
-                this.filteredTotalCollected.set(res?.summary?.total_collected ?? res?.summary?.total_amount ?? 0);
-                this.filteredTotalBilled.set(res?.summary?.total_amount ?? 0);
-                this.filteredSalesCount.set(res?.summary?.count ?? 0);
+                const totalBilled = Number(res?.summary?.total_amount ?? 0);
+                const totalCollected = Number(res?.summary?.total_collected ?? totalBilled);
+                const totalDue = Number((res?.summary as any)?.total_due ?? Math.max(0, totalBilled - totalCollected));
+
+                this.filteredTotalAmount.set(totalBilled);
+                this.filteredTotalCollected.set(totalCollected);
+                this.filteredTotalBilled.set(totalBilled);
+                this.filteredTotalDue.set(totalDue);
                 this.isLoading.set(false);
             },
             error: () => {
@@ -169,6 +183,7 @@ export class SalesListComponent implements OnInit {
                 this.filteredTotalAmount.set(0);
                 this.filteredTotalCollected.set(0);
                 this.filteredTotalBilled.set(0);
+                this.filteredTotalDue.set(0);
                 this.filteredSalesCount.set(0);
                 this.isLoading.set(false);
             }
@@ -213,9 +228,9 @@ export class SalesListComponent implements OnInit {
             },
             error: async (err) => {
                 this.isLoadingDetails.set(false);
-                await this.dialog.alert(err.error?.message || 'Impossible de charger le détail de la vente', {
+                await this.dialog.alert(err.error?.message || this.t.translate('ops.sales.load_detail_error'), {
                     type: 'danger',
-                    title: 'Erreur',
+                    title: this.t.translate('ops.sales.error_title'),
                 });
             },
         });
@@ -253,9 +268,9 @@ export class SalesListComponent implements OnInit {
                 this.closeDetails();
             },
             error: async (err) => {
-                await this.dialog.alert(err.error?.message || 'Erreur lors du paiement', {
+                await this.dialog.alert(err.error?.message || this.t.translate('ops.sales.payment_error'), {
                     type: 'danger',
-                    title: 'Erreur',
+                    title: this.t.translate('ops.sales.error_title'),
                 });
                 this.isSubmittingPayment.set(false);
             },
@@ -265,8 +280,8 @@ export class SalesListComponent implements OnInit {
     async cancelSale(sale: Sale): Promise<void> {
         if (sale.status === 'cancelled') return;
         const confirmed = await this.dialog.confirm(
-            'Êtes-vous sûr de vouloir annuler cette vente ? Les stocks seront restaurés.',
-            { title: 'Annuler la vente', destructive: true },
+            this.t.translate('ops.sales.cancel_confirm'),
+            { title: this.t.translate('ops.sales.cancel_title'), destructive: true },
         );
         if (!confirmed) return;
 
@@ -277,9 +292,9 @@ export class SalesListComponent implements OnInit {
                 this.closeDetails();
             },
             error: async (err) => {
-                await this.dialog.alert(err.error?.message || 'Erreur lors de l\'annulation', {
+                await this.dialog.alert(err.error?.message || this.t.translate('ops.sales.cancel_error'), {
                     type: 'danger',
-                    title: 'Erreur',
+                    title: this.t.translate('ops.sales.error_title'),
                 });
             }
         });

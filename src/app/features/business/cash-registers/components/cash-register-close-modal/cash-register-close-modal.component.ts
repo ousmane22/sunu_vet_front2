@@ -1,16 +1,20 @@
 import { Component, inject, input, output, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormatPricePipe } from '../../../../../core/pipes';
+
+import { CurrencySymbolPipe } from '../../../../../core/pipes/currency-symbol.pipe';
 
 @Component({
     selector: 'app-cash-register-close-modal',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, FormatPricePipe],
+    imports: [TranslocoPipe, CurrencySymbolPipe, CommonModule, ReactiveFormsModule, FormatPricePipe],
     templateUrl: './cash-register-close-modal.component.html',
 })
 export class CashRegisterCloseModalComponent {
     private fb = inject(FormBuilder);
+    private t = inject(TranslocoService);
 
     open               = input<boolean>(false);
     theoreticalBalance = input<number>(0);
@@ -25,11 +29,11 @@ export class CashRegisterCloseModalComponent {
         closing_balance: [0 as number, [Validators.required, Validators.min(0)]],
     });
 
-    modalTitle    = computed(() => this.isCorrection() ? 'Corriger le montant de fermeture' : 'Fermer la caisse');
-    modalSubtitle = computed(() => this.isCorrection()
-        ? 'Saisissez le montant réel compté lors de la fermeture'
-        : 'Comptez physiquement le montant en caisse');
-    submitLabel   = computed(() => this.isCorrection() ? 'Enregistrer la correction' : 'Valider & Fermer');
+    modalTitle    = computed(() => this.t.translate(this.isCorrection() ? 'ops.cash.close.title_correction' : 'ops.cash.close.title'));
+    modalSubtitle = computed(() => this.t.translate(this.isCorrection()
+        ? 'ops.cash.close.subtitle_correction'
+        : 'ops.cash.close.subtitle'));
+    submitLabel   = computed(() => this.t.translate(this.isCorrection() ? 'ops.cash.close.submit_correction' : 'ops.cash.close.submit'));
 
     constructor() {
         effect(() => {

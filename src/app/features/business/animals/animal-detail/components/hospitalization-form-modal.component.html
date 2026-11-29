@@ -140,29 +140,7 @@
           <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">
             <i class="fa-solid fa-credit-card mr-1"></i> Mode de paiement *
           </h3>
-          <div class="grid grid-cols-3 gap-2">
-            <label class="cursor-pointer">
-              <input type="radio" formControlName="payment_method" value="cash" class="sr-only peer" />
-              <div class="flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl border border-gray-300 bg-white text-sm text-gray-900 font-bold transition-all peer-checked:bg-emerald-100 peer-checked:border-emerald-400 peer-checked:text-emerald-900 hover:bg-gray-50">
-                <i class="fa-solid fa-money-bill-wave text-lg"></i>
-                Espèces
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" formControlName="payment_method" value="card" class="sr-only peer" />
-              <div class="flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl border border-gray-300 bg-white text-sm text-gray-900 font-bold transition-all peer-checked:bg-blue-100 peer-checked:border-blue-400 peer-checked:text-blue-900 hover:bg-gray-50">
-                <i class="fa-solid fa-credit-card text-lg"></i>
-                Carte
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" formControlName="payment_method" value="mobile_money" class="sr-only peer" />
-              <div class="flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl border border-gray-300 bg-white text-sm text-gray-900 font-bold transition-all peer-checked:bg-amber-100 peer-checked:border-amber-400 peer-checked:text-amber-900 hover:bg-gray-50">
-                <i class="fa-solid fa-mobile-screen-button text-lg"></i>
-                Mobile
-              </div>
-            </label>
-          </div>
+          <app-payment-method-radios [control]="paymentMethodControl" [autoDefault]="true" />
         </div>
 
         <!-- ── Montants ── -->
@@ -196,7 +174,7 @@
           <div class="grid grid-cols-2 gap-3 mt-2">
             <select formControlName="discount_type"
               class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm font-semibold outline-none focus:ring-2 focus:ring-primary-500">
-              <option value="amount">Montant (FCFA)</option>
+              <option value="amount">Montant ({{ '' | currencySymbol }})</option>
               <option value="percent">Pourcentage (%)</option>
             </select>
             <input type="number" step="1" min="0" formControlName="discount_value"

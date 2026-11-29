@@ -1,8 +1,8 @@
 <div class="space-y-6">
     <div class="flex items-center justify-between">
         <div>
-            <h2 class="text-xl font-bold text-gray-900">Plans d'abonnement</h2>
-            <p class="text-sm text-gray-500 mt-1">Gérez les plans disponibles pour les entreprises</p>
+            <h2 class="text-xl font-bold text-black">Plans d'abonnement</h2>
+            <p class="text-sm text-black mt-1">Gérez les plans disponibles pour les entreprises</p>
         </div>
         <button (click)="openCreate()"
             class="flex items-center gap-2 px-4 py-2.5 bg-primary-600 text-white text-sm font-semibold rounded-xl hover:bg-primary-700 transition">
@@ -26,7 +26,7 @@
                 <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition">
                     <div class="flex items-start justify-between mb-4">
                         <div class="flex items-center gap-2">
-                            <h3 class="text-lg font-bold text-gray-900">{{ plan.name }}</h3>
+                            <h3 class="text-lg font-bold text-black">{{ plan.name }}</h3>
                             @if (plan.is_popular) {
                                 <span class="px-2 py-0.5 bg-yellow-100 text-yellow-800 text-xs font-semibold rounded-full">★ Populaire</span>
                             }
@@ -34,26 +34,26 @@
                         @if (plan.is_active) {
                             <span class="px-2 py-1 bg-green-100 text-green-800 text-xs font-semibold rounded-full">Actif</span>
                         } @else {
-                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-semibold rounded-full">Inactif</span>
+                            <span class="px-2 py-1 bg-gray-100 text-black text-xs font-semibold rounded-full">Inactif</span>
                         }
                     </div>
                     
                     <div class="mb-4">
                         <div class="flex items-baseline gap-1">
                             <span class="text-3xl font-extrabold text-primary-700">{{ plan.price | number:'1.0-0' }}</span>
-                            <span class="text-sm text-gray-500">{{ plan.currency }}</span>
+                            <span class="text-sm text-black">{{ plan.currency }}</span>
                         </div>
-                        <p class="text-sm text-gray-500">{{ plan.duration_days }} jours</p>
+                        <p class="text-sm text-black">{{ plan.duration_days }} jours</p>
                     </div>
 
                     @if (plan.description) {
-                        <p class="text-sm text-gray-600 mb-4">{{ plan.description }}</p>
+                        <p class="text-sm text-black mb-4">{{ plan.description }}</p>
                     }
 
-                    <div class="border-t pt-4 space-y-2 text-sm text-gray-600">
+                    <div class="border-t pt-4 space-y-2 text-sm text-black">
                         @if (plan.max_users) {
                             <div class="flex items-center gap-2">
-                                <svg class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <svg class="w-4 h-4 text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                                 </svg>
                                 {{ plan.max_users }} utilisateurs
@@ -61,7 +61,7 @@
                         }
                         @if (plan.subscriptions_count !== undefined) {
                             <div class="flex items-center gap-2">
-                                <svg class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <svg class="w-4 h-4 text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                                 {{ plan.subscriptions_count }} abonnement(s)
@@ -71,7 +71,7 @@
 
                     <div class="flex items-center gap-2 mt-4 pt-4 border-t">
                         <button (click)="toggleStatus(plan)" [title]="plan.is_active ? 'Désactiver' : 'Activer'"
-                            class="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition">
+                            class="p-2 text-black hover:text-black hover:bg-gray-100 rounded-lg transition">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                             </svg>
@@ -95,7 +95,7 @@
 
         @if (plans().length === 0) {
             <div class="text-center py-12">
-                <p class="text-gray-500">Aucun plan configuré. Créez-en un pour commencer.</p>
+                <p class="text-black">Aucun plan configuré. Créez-en un pour commencer.</p>
             </div>
         }
     }

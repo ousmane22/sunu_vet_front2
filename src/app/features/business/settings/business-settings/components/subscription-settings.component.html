@@ -75,7 +75,11 @@
             <p class="text-sm mt-1">Contactez l'administrateur pour souscrire à un plan.</p>
         </div>
         }
-        @if (canSwitchToMonthly() && monthlyPlan(); as plan) {
+        @if (paying() && monthlyPlan(); as plan) {
+        <div class="pt-4 border-t border-gray-100 max-w-lg">
+            <app-subscription-payment [plan]="plan" (paid)="onPaid()" (cancelled)="paying.set(false)" />
+        </div>
+        } @else if (canSwitchToMonthly() && monthlyPlan(); as plan) {
         <div class="pt-4 border-t border-gray-100">
             <p class="text-sm font-medium text-gray-700 mb-3">Passer à un abonnement payant</p>
             <div class="flex flex-wrap items-center gap-4 p-4 rounded-xl bg-gray-50 border border-gray-100">

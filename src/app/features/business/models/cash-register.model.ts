@@ -5,7 +5,7 @@ export interface CashTransaction {
     amount: number;
     description?: string;
     date: string;
-    payment_method?: 'cash' | 'card' | 'mobile_money' | null;
+    payment_method?: string | null;
     user?: {
         id: number;
         name: string;

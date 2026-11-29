@@ -1,6 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 import {
   DEMO_CART,
   DEMO_CHART_DAYS,
@@ -17,7 +18,7 @@ import {
 @Component({
   selector: 'app-demo-page',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, TranslocoPipe],
   templateUrl: './demo-page.component.html',
   styleUrl: './demo-page.component.scss',
 })
@@ -35,6 +36,8 @@ export class DemoPageComponent {
   protected readonly activeView = signal<DemoView>('dashboard');
   protected readonly sidebarOpen = signal(true);
 
+  protected readonly quickActions = ['new_sale', 'consultation', 'pos', 'low_stock'];
+
   protected readonly cartTotal = computed(() =>
     this.cart.reduce((sum, line) => sum + line.qty * line.price, 0),
   );
@@ -42,13 +45,13 @@ export class DemoPageComponent {
   protected readonly viewTitle = computed(() => {
     switch (this.activeView()) {
       case 'pos':
-        return 'Point de vente';
+        return 'pos';
       case 'consultations':
-        return 'Consultations';
+        return 'consultations';
       case 'clients':
-        return 'Clients';
+        return 'clients';
       default:
-        return 'Tableau de bord';
+        return 'dashboard';
     }
   });
 

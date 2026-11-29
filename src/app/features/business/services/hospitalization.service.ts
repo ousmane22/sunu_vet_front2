@@ -11,7 +11,7 @@ export interface StoreHospitalizationPayload {
   reason?: string;
   total_amount: number;
   amount_paid: number;
-  payment_method: 'cash' | 'card' | 'mobile_money';
+  payment_method: string;
   discount_type?: 'amount' | 'percent' | null;
   discount_value?: number;
 }
@@ -37,7 +37,7 @@ export class HospitalizationService {
     return this.http.post<HospitalizationSingleResponse>(`${this.apiBase}/${id}/discharge`, payload);
   }
 
-  addPayment(id: number, amount: number, payment_method: 'cash' | 'card' | 'mobile_money', note?: string): Observable<HospitalizationSingleResponse> {
+  addPayment(id: number, amount: number, payment_method: string, note?: string): Observable<HospitalizationSingleResponse> {
     return this.http.post<HospitalizationSingleResponse>(`${this.apiBase}/${id}/payments`, { amount, payment_method, note });
   }
 

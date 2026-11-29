@@ -8,8 +8,8 @@
                 </svg>
             </div>
             <div>
-                <h1 class="text-2xl font-extrabold text-gray-900">Paramètres</h1>
-                <p class="text-sm text-gray-500">Configuration globale de la plateforme</p>
+                <h1 class="text-2xl font-extrabold text-black">Paramètres</h1>
+                <p class="text-sm text-black">Configuration globale de la plateforme</p>
             </div>
         </div>
     </div>
@@ -21,7 +21,7 @@
                 <button (click)="activeTab.set(tab.id)"
                     [class]="activeTab() === tab.id
                         ? 'border-b-2 border-primary-600 text-primary-700'
-                        : 'border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
+                        : 'border-b-2 border-transparent text-black hover:text-black hover:border-gray-300'"
                     class="flex items-center gap-2 px-4 py-3 text-sm font-semibold transition-all">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="tab.icon" />
@@ -42,7 +42,7 @@
         }
         @case ('general') {
             <div class="bg-white rounded-2xl shadow-sm border p-6">
-                <p class="text-gray-500">Paramètres généraux (à implémenter)</p>
+                <p class="text-black">Paramètres généraux (à implémenter)</p>
             </div>
         }
     }

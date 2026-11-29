@@ -9,13 +9,13 @@
       <div class="reveal">
         <p class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-sm font-bold text-primary-100 mb-5">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          Nouveauté
+          {{ 'landing.ai.badge' | transloco }}
         </p>
         <h2 class="font-serif text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-5">
-          SunuVet Assistant, intégré à la clinique
+          {{ 'landing.ai.title' | transloco }}
         </h2>
         <p class="text-lg text-primary-100/90 leading-relaxed mb-8 max-w-xl">
-          Un copilote disponible sur toutes les pages métier : comprendre vos indicateurs, préparer une consultation et gagner du temps sur la paperasse.
+          {{ 'landing.ai.lead' | transloco }}
         </p>
         <div class="flex flex-col sm:flex-row gap-3">
           <button
@@ -23,32 +23,32 @@
             (click)="actions.goToRegister()"
             class="px-8 py-3.5 bg-white text-primary-800 font-bold rounded-xl hover:bg-primary-50 transition-colors shadow-lg"
           >
-            Essayer avec mon essai gratuit
+            {{ 'landing.ai.cta_trial' | transloco }}
           </button>
           <button
             type="button"
             (click)="actions.openDemo()"
             class="px-8 py-3.5 border-2 border-white/40 text-white font-bold rounded-xl hover:bg-white/10 transition-colors"
           >
-            Voir la démo
+            {{ 'landing.ai.cta_demo' | transloco }}
           </button>
         </div>
       </div>
 
       <div class="space-y-4">
-        @for (item of highlights; track item.title; let i = $index) {
+        @for (item of highlights; track item.key; let i = $index) {
         <div class="reveal highlight-card rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-5 sm:p-6 {{ delayClass(i) }}">
           <h3 class="font-bold text-lg mb-2 flex items-center gap-2">
             <svg class="w-5 h-5 text-emerald-300 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
               <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
             </svg>
-            {{ item.title }}
+            {{ 'landing.ai.highlights.' + item.key + '.title' | transloco }}
           </h3>
-          <p class="text-primary-100/90 text-sm sm:text-base leading-relaxed">{{ item.text }}</p>
+          <p class="text-primary-100/90 text-sm sm:text-base leading-relaxed">{{ 'landing.ai.highlights.' + item.key + '.text' | transloco }}</p>
         </div>
         }
 
-        <div class="ai-chat-panel rounded-2xl bg-white text-gray-900 overflow-hidden border border-white/20" aria-label="Démonstration animée de SunuVet Assistant">
+        <div class="ai-chat-panel rounded-2xl bg-white text-gray-900 overflow-hidden border border-white/20" [attr.aria-label]="'landing.ai.chat_aria' | transloco">
           <div class="px-4 py-3 border-b border-gray-100 flex items-center gap-3 bg-white">
             <div class="ai-chat-icon w-10 h-10 rounded-xl bg-gradient-to-br from-primary-600 to-primary-800 flex items-center justify-center shrink-0">
               <svg class="w-5 h-5 text-white" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
@@ -62,11 +62,11 @@
             </div>
             <div class="min-w-0 flex-1">
               <p class="text-sm font-bold text-gray-900 leading-tight">SunuVet Assistant</p>
-              <p class="text-xs text-gray-500 truncate">En ligne · données de votre clinique</p>
+              <p class="text-xs text-gray-500 truncate">{{ 'landing.ai.chat_status' | transloco }}</p>
             </div>
             <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-full">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              Live
+              {{ 'landing.ai.live' | transloco }}
             </span>
           </div>
 
@@ -74,7 +74,7 @@
             @if (sectionVisible()) {
               <div class="flex justify-end ai-bubble-enter">
                 <div class="max-w-[88%] rounded-2xl rounded-br-md bg-primary-700 text-white px-3.5 py-2.5 text-[13px] leading-relaxed shadow-sm">
-                  Quel est mon encaissé aujourd’hui ?
+                  {{ 'landing.ai.chat_question' | transloco }}
                 </div>
               </div>
 
@@ -91,14 +91,14 @@
               @if (chatPhase() >= 2) {
                 <div class="flex ai-bubble-enter">
                   <div class="max-w-[92%] rounded-2xl rounded-bl-md bg-white border border-gray-200 text-gray-900 px-3.5 py-2.5 text-[13px] leading-relaxed shadow-sm">
-                    Aujourd’hui vous avez encaissé <strong class="text-primary-700">847&nbsp;500&nbsp;F&nbsp;CFA</strong> (12 ventes).
-                    Il reste <strong class="text-amber-700">125&nbsp;000&nbsp;F&nbsp;CFA</strong> à recouvrer sur 3 consultations.
+                    {{ 'landing.ai.answer_1_before' | transloco }} <strong class="text-primary-700">847&nbsp;500&nbsp;F&nbsp;CFA</strong> {{ 'landing.ai.answer_1_after' | transloco }}
+                    {{ 'landing.ai.answer_2_before' | transloco }} <strong class="text-amber-700">125&nbsp;000&nbsp;F&nbsp;CFA</strong> {{ 'landing.ai.answer_2_after' | transloco }}
                   </div>
                 </div>
               }
             } @else {
               <div class="flex items-center justify-center min-h-[8rem] text-sm text-gray-400">
-                Démo SunuVet Assistant…
+                {{ 'landing.ai.chat_loading' | transloco }}
               </div>
             }
           </div>

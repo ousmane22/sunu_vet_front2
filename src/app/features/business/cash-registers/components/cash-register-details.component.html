@@ -8,12 +8,11 @@
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                 </svg>
-                Solde théorique
+                {{ 'ops.cash.details.theoretical_balance' | transloco }}
             </p>
             <p class="text-2xl font-bold mt-1 tabular-nums text-emerald-300">{{ theoreticalBalance() | formatPrice }}</p>
             <p class="text-xs font-medium text-white/70 mt-1">
-                Fond {{ register().opening_balance | formatPrice }}
-                + espèces encaissées − sorties
+                {{ 'ops.cash.details.formula' | transloco: { opening: (register().opening_balance | formatPrice) } }}
             </p>
         </div>
         <div class="w-12 h-12 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
@@ -32,7 +31,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
                 </svg>
-                Ouverture
+                {{ 'ops.cash.details.opening' | transloco }}
             </p>
             <p class="text-base font-bold text-slate-800 tabular-nums">{{ register().opening_balance | formatPrice }}</p>
         </div>
@@ -41,7 +40,7 @@
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M7 11l5-5m0 0l5 5m-5-5v12" />
                 </svg>
-                Encaissements
+                {{ 'ops.cash.details.income' | transloco }}
             </p>
             <p class="text-base font-bold text-emerald-900 tabular-nums">+ {{ totalIncome() | formatPrice }}</p>
         </div>
@@ -50,7 +49,7 @@
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M17 13l-5 5m0 0l-5-5m5 5V6" />
                 </svg>
-                Dépenses
+                {{ 'ops.cash.details.expenses' | transloco }}
             </p>
             <p class="text-base font-bold text-red-900 tabular-nums">− {{ totalExpense() | formatPrice }}</p>
         </div>
@@ -60,7 +59,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M16 15v-1a4 4 0 00-4-4H8m0 0l3 3m-3-3l3-3m9 14V5a2 2 0 00-2-2H6a2 2 0 00-2 2v16l4-2 4 2 4-2 4 2z" />
                 </svg>
-                Remboursements
+                {{ 'ops.cash.details.refunds' | transloco }}
             </p>
             <p class="text-base font-bold text-amber-900 tabular-nums">− {{ totalRefund() | formatPrice }}</p>
         </div>
@@ -73,7 +72,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round"
                     d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
             </svg>
-            Journal des opérations
+            {{ 'ops.cash.details.journal' | transloco }}
             <span class="ml-auto text-xs font-bold text-gray-700 normal-case tracking-normal">
                 {{ register().transactions?.length || 0 }}
             </span>
@@ -87,8 +86,8 @@
                         d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                 </svg>
             </div>
-            <p class="text-sm font-bold text-black">Aucune transaction</p>
-            <p class="text-xs text-gray-700 font-medium mt-1">Les mouvements apparaîtront ici.</p>
+            <p class="text-sm font-bold text-black">{{ 'ops.cash.details.no_transactions' | transloco }}</p>
+            <p class="text-xs text-gray-700 font-medium mt-1">{{ 'ops.cash.details.no_transactions_hint' | transloco }}</p>
         </div>
         } @else {
         <div class="rounded-xl border-2 border-gray-300 overflow-hidden divide-y divide-gray-200 bg-white">
@@ -121,22 +120,14 @@
                         <span>·</span>
                         <span>{{ tx.user?.name || '—' }}</span>
                         @if (isRefund(tx)) {
-                        <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold border border-amber-300">Remboursement</span>
+                        <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold border border-amber-300">{{ 'ops.cash.details.refund_badge' | transloco }}</span>
                         } @else if (tx.type === 'expense') {
-                        <span class="px-1.5 py-0.5 rounded bg-red-100 text-red-900 font-bold border border-red-300">Dépense</span>
+                        <span class="px-1.5 py-0.5 rounded bg-red-100 text-red-900 font-bold border border-red-300">{{ 'ops.cash.details.expense_badge' | transloco }}</span>
                         } @else {
-                        <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold border border-emerald-300">Encaissement</span>
+                        <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold border border-emerald-300">{{ 'ops.cash.details.income_badge' | transloco }}</span>
                         <span class="px-1.5 py-0.5 rounded font-bold border"
-                            [class.bg-gray-100]="(tx.payment_method ?? 'cash') === 'cash'"
-                            [class.text-gray-800]="(tx.payment_method ?? 'cash') === 'cash'"
-                            [class.border-gray-300]="(tx.payment_method ?? 'cash') === 'cash'"
-                            [class.bg-indigo-100]="tx.payment_method === 'card'"
-                            [class.text-indigo-900]="tx.payment_method === 'card'"
-                            [class.border-indigo-300]="tx.payment_method === 'card'"
-                            [class.bg-violet-100]="tx.payment_method === 'mobile_money'"
-                            [class.text-violet-900]="tx.payment_method === 'mobile_money'"
-                            [class.border-violet-300]="tx.payment_method === 'mobile_money'">
-                            {{ paymentMethodLabel(tx.payment_method ?? 'cash') }}
+                            [ngClass]="paymentMethods.badgeClass(tx.payment_method ?? 'cash')">
+                            {{ paymentMethods.label(tx.payment_method ?? 'cash') }}
                         </span>
                         }
                     </p>
@@ -161,7 +152,7 @@
             <path stroke-linecap="round" stroke-linejoin="round"
                 d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
         </svg>
-        Télécharger le rapport PDF
+        {{ 'ops.cash.details.download_pdf' | transloco }}
     </button>
     }
 </div>

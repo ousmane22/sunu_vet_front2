@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { ProductService } from '../../services/product.service';
@@ -12,12 +13,13 @@ import type {
 @Component({
   selector: 'app-add-from-catalogue-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, TranslocoPipe, ReactiveFormsModule],
   templateUrl: './add-from-catalogue-modal.component.html',
 })
 export class AddFromCatalogueModalComponent {
   private service = inject(ProductService);
   private fb = inject(FormBuilder);
+  private t = inject(TranslocoService);
 
   isOpen = signal(false);
   references = signal<MedicationReference[]>([]);
@@ -153,7 +155,7 @@ export class AddFromCatalogueModalComponent {
         this.isSaving.set(false);
         this.errorMessage.set(
           err.error?.message ??
-            (err.error?.errors ? Object.values(err.error.errors).flat().join(' ') : 'Erreur lors de l\'enregistrement.')
+            (err.error?.errors ? Object.values(err.error.errors).flat().join(' ') : this.t.translate('stock.products.catalogue.save_error'))
         );
       },
     });

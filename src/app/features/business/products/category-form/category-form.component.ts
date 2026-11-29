@@ -1,5 +1,6 @@
 import { Component, inject, signal, input, output, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CategoryService } from '../../services/category.service';
 import type { Category } from '../../models';
@@ -7,11 +8,12 @@ import type { Category } from '../../models';
 @Component({
   selector: 'app-category-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, TranslocoPipe, ReactiveFormsModule],
   templateUrl: './category-form.component.html',
 })
 export class CategoryFormComponent {
   private fb = inject(FormBuilder);
+  private t = inject(TranslocoService);
   private service = inject(CategoryService);
 
   category = input<Category | undefined>(undefined);
@@ -59,7 +61,7 @@ export class CategoryFormComponent {
       },
       error: (err) => {
         this.isSaving.set(false);
-        this.errorMessage.set(err.error?.message || 'Une erreur est survenue.');
+        this.errorMessage.set(err.error?.message || this.t.translate('stock.products.category_form.error'));
       },
     });
   }

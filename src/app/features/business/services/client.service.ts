@@ -22,17 +22,35 @@ export class ClientService {
      * Les appels avec `search` sont toujours live (autocomplétion).
      */
     private allClients$: Observable<ClientListResponse> | null = null;
+    private lastToken: string | null = null;
 
     /**
-     * - Sans `search` → résultat mis en cache (shareReplay). Idéal pour les dropdowns.
-     * - Avec `search` → appel HTTP direct, jamais mis en cache (autocomplétion live).
+     * - Par défaut : paginé à 15 par page depuis le backend (avec stats et meta).
+     * - Avec `all = true` (sans recherche) : tous les clients mis en cache (shareReplay) pour les dropdowns.
+     * - Avec `search` : appel HTTP direct live.
      */
-    getAll(search?: string): Observable<ClientListResponse> {
-        if (search) {
-            return this.http.get<ClientListResponse>(this.apiBase, { params: { search } });
+    getAll(search?: string, page: number = 1, perPage: number = 15, all: boolean = false): Observable<ClientListResponse> {
+        const currentToken = typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null;
+        if (currentToken !== this.lastToken) {
+            this.allClients$ = null;
+            this.lastToken = currentToken;
         }
+
+        const params: Record<string, any> = {};
+        if (search) params['search'] = search;
+        if (all) {
+            params['all'] = '1';
+        } else {
+            params['page'] = page;
+            params['per_page'] = perPage;
+        }
+
+        if (search || !all) {
+            return this.http.get<ClientListResponse>(this.apiBase, { params });
+        }
+
         if (!this.allClients$) {
-            this.allClients$ = this.http.get<ClientListResponse>(this.apiBase).pipe(
+            this.allClients$ = this.http.get<ClientListResponse>(this.apiBase, { params: { all: '1' } }).pipe(
                 tap({ error: () => { this.allClients$ = null; } }),
                 shareReplay(1)
             );

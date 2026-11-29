@@ -1,4 +1,5 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
+import { persistSignal, persistControl } from '../../../core/utils/view-state.util';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -25,20 +26,20 @@ export class QuoteListComponent implements OnInit {
     quotes = signal<Quote[]>([]);
     isLoading = signal(true);
 
-    filterForm = this.fb.group({
+    filterForm = persistControl('quotes.filters', this.fb.group({
         status: [''],
         type: ['']
-    });
+    }));
 
     selectedQuoteForDetails = signal<Quote | null>(null);
 
     // Pagination
-    currentPage = signal(1);
+    currentPage = persistSignal('quotes.page', signal(1));
     lastPage = signal(1);
     perPage = signal(50);
 
     ngOnInit(): void {
-        this.loadQuotes(1);
+        this.loadQuotes(this.currentPage());
         this.filterForm.valueChanges.subscribe(() => this.loadQuotes(1));
     }
 

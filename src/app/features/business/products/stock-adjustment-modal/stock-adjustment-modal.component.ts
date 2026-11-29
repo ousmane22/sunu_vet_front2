@@ -1,24 +1,25 @@
 import { Component, EventEmitter, Input, Output, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProductService } from '../../services/product.service';
 import { BusinessStrategyService } from '../../../../core/services/business-strategy.service';
 import { AdjustStockPayload, Product } from '../../models';
 
-/** Raisons prédéfinies pour les ajustements */
+/** Raisons prédéfinies pour les ajustements (clés i18n `stock.products.adjust.reasons.*`) */
 const QUICK_REASONS = [
-  { value: 'Réception commande', label: 'Réception commande' },
-  { value: 'Inventaire', label: 'Inventaire' },
-  { value: 'Casse / Péremption', label: 'Casse / Péremption' },
-  { value: 'Don / Échantillon', label: 'Don / Échantillon' },
-  { value: 'Retour client', label: 'Retour client' },
-  { value: 'Correction erreur', label: 'Correction erreur' },
+  { key: 'receipt' },
+  { key: 'inventory' },
+  { key: 'breakage' },
+  { key: 'donation' },
+  { key: 'customer_return' },
+  { key: 'correction' },
 ] as const;
 
 @Component({
   selector: 'app-stock-adjustment-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, TranslocoPipe, ReactiveFormsModule],
   templateUrl: './stock-adjustment-modal.component.html',
 })
 export class StockAdjustmentModalComponent {
@@ -28,6 +29,7 @@ export class StockAdjustmentModalComponent {
   @Output() saved = new EventEmitter<void>();
 
   private fb = inject(FormBuilder);
+  private t = inject(TranslocoService);
   private productService = inject(ProductService);
   strategyService = inject(BusinessStrategyService);
 
@@ -66,7 +68,7 @@ export class StockAdjustmentModalComponent {
     const type = this.form.get('type')?.value;
     const qty = +(this.form.get('quantity')?.value ?? 0);
     if (!med || type !== 'OUT' || qty <= med.stock_quantity) return null;
-    return `Stock insuffisant. Maximum : ${med.stock_quantity}`;
+    return this.t.translate('stock.products.adjust.insufficient', { max: med.stock_quantity });
   });
 
   get type() {
@@ -81,8 +83,12 @@ export class StockAdjustmentModalComponent {
     return this.form.get('reason')!;
   }
 
-  setQuickReason(value: string) {
-    this.form.patchValue({ reason: value });
+  setQuickReason(key: string) {
+    this.form.patchValue({ reason: this.t.translate('stock.products.adjust.reasons.' + key) });
+  }
+
+  isReason(key: string): boolean {
+    return this.reason.value === this.t.translate('stock.products.adjust.reasons.' + key);
   }
 
   setQuickQuantity(value: number) {
@@ -123,7 +129,7 @@ export class StockAdjustmentModalComponent {
       },
       error: (err) => {
         this.isSubmitting.set(false);
-        this.errorMessage.set(err.error?.message || 'Une erreur est survenue lors de l\'ajustement du stock.');
+        this.errorMessage.set(err.error?.message || this.t.translate('stock.products.adjust.error'));
       },
     });
   }

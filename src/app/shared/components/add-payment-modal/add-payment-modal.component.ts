@@ -1,9 +1,11 @@
-import { Component, output, input, effect, inject } from '@angular/core';
+import { Component, output, input, effect, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormatPricePipe } from '../../../core/pipes';
+import { PaymentMethodsService } from '../../../features/business/services/payment-methods.service';
 
-export type PaymentMethod = 'cash' | 'card' | 'mobile_money';
+/** Code d'un mode de paiement de la clinique : cash, card, mobile_money ou custom_xxx. */
+export type PaymentMethod = string;
 
 export interface AddPaymentPayload {
   amount: number;
@@ -11,14 +13,17 @@ export interface AddPaymentPayload {
   note?: string;
 }
 
+import { CurrencySymbolPipe } from '../../../core/pipes/currency-symbol.pipe';
+
 @Component({
   selector: 'app-add-payment-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormatPricePipe],
+  imports: [CurrencySymbolPipe, CommonModule, ReactiveFormsModule, FormatPricePipe],
   templateUrl: './add-payment-modal.component.html',
 })
 export class AddPaymentModalComponent {
   private fb = inject(FormBuilder);
+  private paymentMethods = inject(PaymentMethodsService);
 
   /** Affichage du modal */
   open = input<boolean>(false);
@@ -38,7 +43,8 @@ export class AddPaymentModalComponent {
   submitPayload = output<AddPaymentPayload>();
   closeModal = output<void>();
 
-  readonly paymentMethodOptions = ['cash', 'card', 'mobile_money'] as const;
+  /** Modes de paiement activés dans les paramètres de la clinique. */
+  readonly paymentMethodOptions = computed(() => this.paymentMethods.enabled());
 
   form = this.fb.group({
     amount: [0, [Validators.required, Validators.min(1)]],
@@ -55,7 +61,7 @@ export class AddPaymentModalComponent {
         const maxVal = max ?? due;
         this.form.patchValue({
           amount: Math.round(due),
-          payment_method: 'cash',
+          payment_method: this.defaultMethod(),
           note: '',
         });
         this.form.get('amount')?.setValidators([
@@ -85,6 +91,10 @@ export class AddPaymentModalComponent {
   onClose(): void {
     this.closeModal.emit();
   }
+
+  /** « Espèces » si proposé, sinon le premier mode actif. */
+  private defaultMethod(): PaymentMethod {
+    const list = this.paymentMethods.enabled();
+    return list.find((m) => m.code === 'cash')?.code ?? list[0]?.code ?? 'cash';
+  }
 }
-
-

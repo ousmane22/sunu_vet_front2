@@ -1,4 +1,5 @@
 import { Component, inject, signal, OnInit, computed } from '@angular/core';
+import { persistSignal, persistControl } from '../../../../core/utils/view-state.util';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormControl } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
@@ -7,8 +8,9 @@ import { ClientService } from '../../services/client.service';
 import { AddPaymentModalComponent, type AddPaymentPayload } from '../../../../shared/components/add-payment-modal/add-payment-modal.component';
 import { ClientFormModalComponent } from './components/client-form-modal.component';
 import { ClientDetailSlideComponent } from '../client-detail-slide/client-detail-slide.component';
-import type { Client } from '../../models';
+import type { Client, ClientStats } from '../../models';
 import { SunuDialogService } from '../../../../shared/services/sunu-dialog.service';
+import { PaginationComponent } from '../../../../shared/components';
 
 @Component({
   selector: 'app-clients-list',
@@ -20,6 +22,7 @@ import { SunuDialogService } from '../../../../shared/services/sunu-dialog.servi
     AddPaymentModalComponent,
     ClientFormModalComponent,
     ClientDetailSlideComponent,
+    PaginationComponent,
   ],
   templateUrl: './clients-list.component.html',
 })
@@ -29,8 +32,16 @@ export class ClientsListComponent implements OnInit {
 
   clients = signal<Client[]>([]);
   isLoading = signal(true);
-  searchControl = new FormControl('', { nonNullable: true });
-  filteredCount = computed(() => this.clients().length);
+  searchControl = persistControl('clients.search', new FormControl('', { nonNullable: true }));
+
+  // Pagination (15 items per page from backend)
+  currentPage = persistSignal('clients.page', signal(1));
+  lastPage = signal(1);
+  total = signal(0);
+  perPage = signal(15);
+
+  // 4 Statistiques globales
+  stats = signal<ClientStats | null>(null);
 
   showFormModal = signal(false);
   editingClient = signal<Client | null>(null);
@@ -45,21 +56,41 @@ export class ClientsListComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loadClients();
+    this.loadClients(this.currentPage());
     this.searchControl.valueChanges
       .pipe(debounceTime(300), distinctUntilChanged())
-      .subscribe(() => this.loadClients());
+      .subscribe(() => {
+        this.currentPage.set(1);
+        this.loadClients(1);
+      });
   }
 
-  loadClients(): void {
+  loadClients(page: number = this.currentPage()): void {
     this.isLoading.set(true);
-    this.clientService.getAll(this.searchControl.value || undefined).subscribe({
+    this.currentPage.set(page);
+    this.clientService.getAll(this.searchControl.value || undefined, page, 15).subscribe({
       next: (res) => {
         this.clients.set(res.data);
+        if (res.meta) {
+          this.currentPage.set(res.meta.current_page);
+          this.lastPage.set(res.meta.last_page);
+          this.total.set(res.meta.total);
+          this.perPage.set(res.meta.per_page);
+        } else {
+          this.total.set(res.data.length);
+        }
+        if (res.stats) {
+          this.stats.set(res.stats);
+        }
         this.isLoading.set(false);
       },
       error: () => this.isLoading.set(false),
     });
+  }
+
+  changePage(page: number): void {
+    if (page < 1 || page > this.lastPage() || page === this.currentPage()) return;
+    this.loadClients(page);
   }
 
   openCreate(): void {
@@ -79,18 +110,7 @@ export class ClientsListComponent implements OnInit {
 
   onClientSaved(client: Client): void {
     this.closeFormModal();
-
-    if (this.searchControl.value) {
-      this.loadClients();
-      return;
-    }
-
-    const isEdit = this.clients().some((c) => c.id === client.id);
-    if (isEdit) {
-      this.clients.update((list) => list.map((c) => (c.id === client.id ? { ...c, ...client } : c)));
-    } else {
-      this.clients.update((list) => [client, ...list]);
-    }
+    this.loadClients();
 
     // Rafraîchir le slide si ouvert sur ce client
     if (this.detailsClientId() === client.id) {
@@ -100,7 +120,7 @@ export class ClientsListComponent implements OnInit {
   }
 
   async deleteClient(c: Client): Promise<void> {
-    const confirmed = await this.dialog.confirm(`Supprimer le client « ${c.name} » ?`, {
+    const confirmed = await this.dialog.confirm(this.t.translate('clinic.clients.delete_confirm', { name: c.name }), {
       title: 'Supprimer le client',
       destructive: true,
       confirmText: 'Supprimer',
@@ -109,7 +129,7 @@ export class ClientsListComponent implements OnInit {
 
     this.clientService.delete(c.id).subscribe({
       next: () => {
-        this.clients.update((list) => list.filter((x) => x.id !== c.id));
+        this.loadClients();
         if (this.detailsClientId() === c.id) this.closeDetails();
       },
       error: async (err) => {
@@ -130,12 +150,12 @@ export class ClientsListComponent implements OnInit {
   }
 
   onClientUpdatedFromSlide(client: Client): void {
-    this.clients.update((list) => list.map((c) => (c.id === client.id ? { ...c, ...client } : c)));
+    this.loadClients();
   }
 
   onClientDeletedFromSlide(id: number): void {
-    this.clients.update((list) => list.filter((c) => c.id !== id));
     this.closeDetails();
+    this.loadClients();
   }
 
   onEditFromSlide(client: Client): void {
@@ -160,10 +180,10 @@ export class ClientsListComponent implements OnInit {
       payment_method: payload.payment_method,
       note: payload.note,
     }).subscribe({
-      next: (res) => {
-        this.clients.update((list) => list.map((x) => (x.id === client.id ? res.data : x)));
+      next: () => {
         this.isSubmittingPayment.set(false);
         this.closePaymentModal();
+        this.loadClients();
       },
       error: async (err) => {
         await this.dialog.alert(err.error?.message ?? 'Erreur paiement.', {

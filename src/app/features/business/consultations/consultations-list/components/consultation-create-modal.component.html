@@ -171,7 +171,7 @@
                   <div class="relative">
                     <input id="total_amount" type="number" formControlName="total_amount" min="0" step="1"
                       class="w-full text-xl font-bold rounded-lg border-2 border-gray-300 bg-white px-3 py-2.5 pr-14 text-black focus:border-primary-500 focus:ring-2 focus:ring-primary-500 outline-none" />
-                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-700 font-bold">FCFA</span>
+                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-700 font-bold">{{ '' | currencySymbol }}</span>
                   </div>
                 </div>
                 <div class="p-4 flex flex-col justify-center bg-gray-50">
@@ -197,7 +197,7 @@
                   <div class="relative">
                     <input id="total_amount" type="number" formControlName="total_amount" min="0" step="1"
                       class="w-full text-xl font-bold rounded-lg border-2 border-gray-300 bg-white px-3 py-2.5 pr-14 text-black focus:border-primary-500 focus:ring-2 focus:ring-primary-500 outline-none" />
-                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-700 font-bold">FCFA</span>
+                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-700 font-bold">{{ '' | currencySymbol }}</span>
                   </div>
                 </div>
                 <div class="p-4">
@@ -209,7 +209,7 @@
                   <div class="relative">
                     <input id="amount_paid" type="number" formControlName="amount_paid" min="0" step="1"
                       class="w-full text-xl font-bold rounded-lg border-2 border-gray-300 bg-white px-3 py-2.5 pr-14 text-black focus:border-primary-500 focus:ring-2 focus:ring-primary-500 outline-none" />
-                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-700 font-bold">FCFA</span>
+                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-700 font-bold">{{ '' | currencySymbol }}</span>
                   </div>
                 </div>
               </div>
@@ -240,35 +240,7 @@
                 </svg>
                 Mode de paiement *
               </h3>
-              <div class="grid grid-cols-3 gap-2">
-                <label class="cursor-pointer">
-                  <input type="radio" formControlName="payment_method" value="cash" class="sr-only peer" />
-                  <div class="flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl border-2 border-gray-300 bg-white text-sm text-black font-bold transition-all peer-checked:bg-emerald-100 peer-checked:border-emerald-400 peer-checked:text-emerald-900 hover:bg-gray-50">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z" />
-                    </svg>
-                    Espèces
-                  </div>
-                </label>
-                <label class="cursor-pointer">
-                  <input type="radio" formControlName="payment_method" value="card" class="sr-only peer" />
-                  <div class="flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl border-2 border-gray-300 bg-white text-sm text-black font-bold transition-all peer-checked:bg-blue-100 peer-checked:border-blue-400 peer-checked:text-blue-900 hover:bg-gray-50">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <rect x="1" y="4" width="22" height="16" rx="2" /><line x1="1" y1="10" x2="23" y2="10" />
-                    </svg>
-                    Carte
-                  </div>
-                </label>
-                <label class="cursor-pointer">
-                  <input type="radio" formControlName="payment_method" value="mobile_money" class="sr-only peer" />
-                  <div class="flex flex-col items-center justify-center gap-1.5 py-3 rounded-xl border-2 border-gray-300 bg-white text-sm text-black font-bold transition-all peer-checked:bg-amber-100 peer-checked:border-amber-400 peer-checked:text-amber-900 hover:bg-gray-50">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <rect x="5" y="2" width="14" height="20" rx="2" /><line x1="12" y1="18" x2="12.01" y2="18" />
-                    </svg>
-                    Mobile
-                  </div>
-                </label>
-              </div>
+              <app-payment-method-radios [control]="paymentMethodControl" [autoDefault]="!isEditMode()" />
             </section>
 
             <!-- Patient clinique -->

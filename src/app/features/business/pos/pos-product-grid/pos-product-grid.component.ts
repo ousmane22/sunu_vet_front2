@@ -1,4 +1,5 @@
 import { Component, inject, signal, OnInit, OnDestroy, computed, DestroyRef } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -19,7 +20,7 @@ import type { PosProduct, PosProductListResponse, CashRegister } from '../../mod
 @Component({
     selector: 'app-pos-product-grid',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, RouterModule, FormatPricePipe, OpenRegisterPromptComponent],
+    imports: [CommonModule, ReactiveFormsModule, RouterModule, FormatPricePipe, OpenRegisterPromptComponent, TranslocoPipe],
     templateUrl: './pos-product-grid.component.html',
     host: {
         'class': 'flex flex-col min-h-0 flex-1'

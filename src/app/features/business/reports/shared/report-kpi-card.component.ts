@@ -1,21 +1,24 @@
 import { Component, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ReportDeltaComponent } from './report-delta.component';
 
 @Component({
     selector: 'app-report-kpi-card',
     standalone: true,
-    imports: [CommonModule],
+    imports: [CommonModule, ReportDeltaComponent],
     template: `
     <div
-        class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200/70 border-l-4 transition-shadow hover:shadow-md"
-        [class]="accentClass()"
+        class="rounded-2xl bg-white p-6 ring-1 ring-slate-200/70 transition-shadow hover:shadow-md"
     >
         <div class="flex items-start justify-between gap-3">
             <div class="min-w-0 flex-1">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">{{ label() }}</p>
-                <p class="mt-1.5 text-2xl md:text-[1.65rem] font-black text-slate-900 leading-tight truncate">{{ value() }}</p>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-black">{{ label() }}</p>
+                <p class="mt-1.5 text-2xl md:text-[1.65rem] font-black text-black leading-tight truncate">{{ value() }}</p>
                 @if (hint()) {
-                <p class="mt-2 text-xs font-medium text-slate-500 leading-snug">{{ hint() }}</p>
+                <p class="mt-2 text-xs font-medium text-black leading-snug">{{ hint() }}</p>
+                }
+                @if (current() !== null) {
+                <p class="mt-2"><app-report-delta [current]="current()!" [previous]="previous()" [invert]="invertDelta()" /></p>
                 }
                 @if (badge()) {
                 <p class="mt-2 inline-flex items-center rounded-lg px-2 py-0.5 text-[11px] font-bold" [class]="badgeClass()">{{ badge() }}</p>
@@ -36,6 +39,9 @@ export class ReportKpiCardComponent {
     hint = input<string>('');
     badge = input<string>('');
     icon = input<string>('');
+    current = input<number | null>(null);
+    previous = input<number | null | undefined>(null);
+    invertDelta = input(false);
     accent = input<'emerald' | 'blue' | 'violet' | 'rose' | 'amber' | 'slate' | 'primary'>('slate');
 
     accentClass = () => {

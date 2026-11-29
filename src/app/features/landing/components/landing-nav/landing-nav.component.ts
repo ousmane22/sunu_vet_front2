@@ -1,5 +1,7 @@
+import { LanguageSwitcherComponent } from '../../../../core/i18n/language-switcher.component';
 import {
   Component,
+  computed,
   inject,
   signal,
   HostListener,
@@ -9,12 +11,13 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { LandingActionsService } from '../../services/landing-actions.service';
 
 @Component({
   selector: 'app-landing-nav',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, TranslocoPipe, LanguageSwitcherComponent],
   templateUrl: './landing-nav.component.html',
 })
 export class LandingNavComponent implements AfterViewInit, OnDestroy {
@@ -23,6 +26,8 @@ export class LandingNavComponent implements AfterViewInit, OnDestroy {
 
   menuOpen = signal(false);
   scrolled = signal(false);
+  /** Barre transparente sur le hero : textes et logo clairs tant qu'on n'a pas défilé. */
+  light = computed(() => !this.scrolled() && !this.menuOpen());
 
   private scrollRoot: HTMLElement | null = null;
   private readonly onScrollRoot = (): void => this.syncScrollState();

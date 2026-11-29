@@ -1,0 +1,90 @@
+@if (gate.expired()) {
+<!-- Popup bloquant : pas de croix, pas de fermeture au clic extérieur ni à Échap. -->
+<div class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-gray-900/75 backdrop-blur-sm"
+  role="alertdialog" aria-modal="true" aria-labelledby="sub-expired-title" aria-describedby="sub-expired-desc"
+  (keydown.escape)="$event.preventDefault()">
+  <div class="w-full max-w-3xl max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl bg-white p-6 sm:p-10 lg:p-12 shadow-2xl">
+
+    @if (renewed()) {
+    <div class="text-center py-6" role="status">
+      <div class="w-16 h-16 mx-auto mb-5 rounded-full bg-green-100 text-green-600 flex items-center justify-center">
+        <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+      </div>
+      <h2 class="text-xl font-bold text-gray-900 mb-2">{{ 'shell.expired.renewed_title' | transloco }}</h2>
+      <p class="text-gray-600">{{ 'shell.expired.renewed_text' | transloco }}</p>
+    </div>
+    } @else {
+    <div class="text-center">
+      <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-red-100 text-red-600 flex items-center justify-center">
+        <svg class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+        </svg>
+      </div>
+      <h2 id="sub-expired-title" class="text-3xl sm:text-4xl font-bold text-gray-900 mb-3">{{ 'shell.expired.title' | transloco }}</h2>
+      <p id="sub-expired-desc" class="text-base sm:text-lg text-gray-700 leading-relaxed max-w-2xl mx-auto">
+        @if (gate.endedAt(); as ended) {
+        {{ 'shell.expired.ended_on_before' | transloco }} <strong>{{ ended | formatDate:false }}</strong>{{ 'shell.expired.ended_on_after' | transloco }}
+        } @else {
+        {{ 'shell.expired.ended' | transloco }}
+        }
+        {{ 'shell.expired.renew_hint' | transloco }}
+      </p>
+    </div>
+
+    @if (paying() && selectedPlan(); as plan) {
+    <div class="mt-6">
+      <app-subscription-payment [plan]="plan" (paid)="onPaid()" (cancelled)="paying.set(false)" />
+    </div>
+    } @else {
+    @if (paidPlans().length) {
+    <fieldset class="mt-8 space-y-4" [disabled]="isRenewing()">
+      <legend class="sr-only">{{ 'shell.expired.choose_plan' | transloco }}</legend>
+      @for (plan of paidPlans(); track plan.id) {
+      <label class="flex items-center gap-4 rounded-2xl border-2 p-5 sm:p-6 cursor-pointer transition-colors"
+        [class.border-primary-600]="selectedPlanId() === plan.id" [class.bg-primary-50]="selectedPlanId() === plan.id"
+        [class.border-gray-200]="selectedPlanId() !== plan.id" [class.hover:border-primary-300]="selectedPlanId() !== plan.id">
+        <input type="radio" name="renew-plan" class="sr-only" [checked]="selectedPlanId() === plan.id" (change)="select(plan.id)">
+        <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0"
+          [class.border-primary-600]="selectedPlanId() === plan.id" [class.border-gray-300]="selectedPlanId() !== plan.id">
+          @if (selectedPlanId() === plan.id) { <span class="w-2.5 h-2.5 rounded-full bg-primary-600"></span> }
+        </span>
+        <span class="flex-1 min-w-0">
+          <span class="block text-lg font-bold text-gray-900">{{ planLabelKey(plan) ? (planLabelKey(plan)! | transloco) : plan.name }}</span>
+          @if (plan.description) { <span class="block text-xs text-gray-500 truncate">{{ plan.description }}</span> }
+        </span>
+        <span class="text-right shrink-0">
+          <span class="block text-xl font-bold text-gray-900 tabular-nums">{{ priceOf(plan) }}</span>
+          <span class="block text-xs text-gray-500">{{ planSuffixKey(plan) | transloco }}</span>
+        </span>
+      </label>
+      }
+    </fieldset>
+    }
+
+    @if (errorMessage()) {
+    <p class="mt-4 p-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <button #renewButton type="button" (click)="renew()" [disabled]="isRenewing() || !selectedPlan()"
+      class="mt-8 w-full inline-flex items-center justify-center gap-2 py-4 text-lg rounded-xl bg-primary-600 hover:bg-primary-500 disabled:opacity-60 text-white font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
+      @if (isRenewing()) {
+      <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+      </svg>
+      {{ 'shell.expired.renewing' | transloco }}
+      } @else {
+      {{ 'shell.expired.renew_button' | transloco }}
+      }
+    </button>
+
+    }
+
+    <p class="mt-4 text-center text-xs text-gray-500">
+      {{ 'shell.expired.help' | transloco }} <a href="tel:+221706446143" class="font-semibold text-primary-700 hover:underline">+221 70 644 61 43</a>
+      · <a href="mailto:contact@sunuvet.com" class="font-semibold text-primary-700 hover:underline">contact&#64;sunuvet.com</a>
+    </p>
+    }
+  </div>
+</div>
+}

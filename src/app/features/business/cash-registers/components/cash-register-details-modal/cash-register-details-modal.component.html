@@ -1,7 +1,7 @@
 @if (register(); as reg) {
 <app-detail-slide-over
     [open]="true"
-    title="Détails / transactions"
+    [title]="'ops.cash.page.details_button' | transloco"
     [subtitle]="(reg.date | formatDate) + ' · ' + (subtitle() ?? '')"
     panelClass="max-w-xl"
     (closeSlideOver)="close.emit()">

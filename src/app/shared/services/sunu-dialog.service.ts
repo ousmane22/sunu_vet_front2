@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
 import {
   SunuAlertOptions,
   SunuConfirmOptions,
@@ -20,6 +21,7 @@ interface PendingDialog {
 
 @Injectable({ providedIn: 'root' })
 export class SunuDialogService {
+  private readonly t = inject(TranslocoService);
   private readonly queue: PendingDialog[] = [];
   private readonly _state = signal<SunuDialogState | null>(null);
 
@@ -31,9 +33,9 @@ export class SunuDialogService {
       this.enqueue({
         mode: 'alert',
         message,
-        title: options.title ?? 'Information',
+        title: options.title ?? this.t.translate('shared.dialog.info'),
         type: options.type ?? 'info',
-        confirmText: options.confirmText ?? 'OK',
+        confirmText: options.confirmText ?? this.t.translate('shared.dialog.ok'),
         cancelText: '',
         destructive: false,
         resolve: () => resolve(),
@@ -48,10 +50,10 @@ export class SunuDialogService {
       this.enqueue({
         mode: 'confirm',
         message,
-        title: options.title ?? (options.destructive ? 'Attention' : 'Confirmation'),
+        title: options.title ?? (options.destructive ? this.t.translate('shared.dialog.warning') : this.t.translate('shared.dialog.confirmation')),
         type,
-        confirmText: options.confirmText ?? 'Confirmer',
-        cancelText: options.cancelText ?? 'Annuler',
+        confirmText: options.confirmText ?? this.t.translate('common.confirm'),
+        cancelText: options.cancelText ?? this.t.translate('common.cancel'),
         destructive: options.destructive ?? false,
         resolve: (value) => resolve(!!value),
       });

@@ -1,10 +1,10 @@
 <div class="p-4 md:p-6 lg:p-8 max-w-7xl mx-auto w-full pb-12">
   <header class="mb-6 md:mb-8 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
     <div>
-      <p class="text-sm font-medium text-gray-500">{{ getGreeting() }}</p>
-      <h1 class="text-3xl md:text-4xl font-serif font-bold text-gray-900 tracking-tight mt-0.5">{{ user()?.name }}</h1>
+      <p class="text-sm font-medium text-black">{{ getGreeting() }}</p>
+      <h1 class="text-3xl md:text-4xl font-serif font-bold text-black tracking-tight mt-0.5">{{ user()?.name }}</h1>
     </div>
-    <p class="text-sm text-gray-400 sm:pt-2">Super Admin · Plateforme SunuVet</p>
+    <p class="text-sm text-black sm:pt-2">Super Admin · Plateforme SunuVet</p>
   </header>
 
   @if (stats(); as statData) {
@@ -42,7 +42,7 @@
     </div>
     <div class="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-white p-5 md:p-6 shadow-sm">
       <p class="text-[11px] font-bold uppercase tracking-wider text-violet-700/70 mb-2">Revenu cette année</p>
-      <p class="text-3xl md:text-4xl font-serif font-bold text-gray-900 tabular-nums leading-none">{{ s.yearly_revenue | formatPrice }}</p>
+      <p class="text-3xl md:text-4xl font-serif font-bold text-black tabular-nums leading-none">{{ s.yearly_revenue | formatPrice }}</p>
     </div>
   </div>
 
@@ -57,8 +57,8 @@
     <section class="xl:col-span-2 rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden">
       <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/60">
         <div>
-          <h2 class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Dernières entreprises</h2>
-          <p class="text-sm font-semibold text-gray-900 mt-0.5">Inscriptions récentes</p>
+          <h2 class="text-[11px] font-bold text-black uppercase tracking-wider">Dernières entreprises</h2>
+          <p class="text-sm font-semibold text-black mt-0.5">Inscriptions récentes</p>
         </div>
         <a routerLink="/super-admin/businesses" class="text-xs font-semibold text-primary-700 hover:text-primary-900">Voir tout →</a>
       </div>
@@ -67,8 +67,8 @@
         <a [routerLink]="['/super-admin/businesses']"
           class="flex items-center justify-between gap-4 px-5 py-4 hover:bg-gray-50/80 transition-colors">
           <div class="min-w-0">
-            <p class="text-sm font-semibold text-gray-900 truncate">{{ business.name }}</p>
-            <p class="text-xs text-gray-400 mt-0.5">{{ business.created_at | date:'dd/MM/yyyy HH:mm' }}</p>
+            <p class="text-sm font-semibold text-black truncate">{{ business.name }}</p>
+            <p class="text-xs text-black mt-0.5">{{ business.created_at | date:'dd/MM/yyyy HH:mm' }}</p>
           </div>
           <span class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold"
             [class.bg-emerald-50]="business.is_active"
@@ -79,17 +79,17 @@
           </span>
         </a>
         } @empty {
-        <p class="px-5 py-10 text-center text-sm text-gray-400">Aucune entreprise enregistrée.</p>
+        <p class="px-5 py-10 text-center text-sm text-black">Aucune entreprise enregistrée.</p>
         }
       </div>
     </section>
 
     <section>
-      <h2 class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-3">Accès rapide</h2>
+      <h2 class="text-[11px] font-bold text-black uppercase tracking-wider mb-3">Accès rapide</h2>
       <div class="flex flex-col gap-2">
         @for (action of quickActions; track action.route) {
         <a [routerLink]="action.route"
-          class="inline-flex items-center justify-between gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-gray-700 bg-white border border-gray-200 hover:border-primary-300 hover:text-primary-800 hover:bg-primary-50/40 transition-colors shadow-sm">
+          class="inline-flex items-center justify-between gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-black bg-white border border-gray-200 hover:border-primary-300 hover:text-primary-800 hover:bg-primary-50/40 transition-colors shadow-sm">
           {{ action.label }}
           <svg class="w-4 h-4 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />

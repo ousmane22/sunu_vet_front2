@@ -1,12 +1,13 @@
 import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { FormatPricePipe, FormatDatePipe } from '../../../../../core/pipes';
 import type { CashRegister } from '../../../models';
 
 @Component({
     selector: 'app-cash-register-history-table',
     standalone: true,
-    imports: [CommonModule, FormatPricePipe, FormatDatePipe],
+    imports: [CommonModule, TranslocoPipe, FormatPricePipe, FormatDatePipe],
     templateUrl: './cash-register-history-table.component.html',
 })
 export class CashRegisterHistoryTableComponent {

@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { BusinessService } from '../../services/business.service';
 import { Business, PaginatedResponse } from '../../models';
 import { BusinessModalComponent } from '../business-modal/business-modal.component';
+import { DeleteBusinessModalComponent } from '../delete-business-modal/delete-business-modal.component';
 import { ModalService } from '../../../../core/services/modal.service';
 import { AuthService } from '../../../auth/services/auth.service';
 import { SunuDialogService } from '../../../../shared/services/sunu-dialog.service';
@@ -15,7 +16,7 @@ const MODAL_EDIT = 'business-edit';
 @Component({
   selector: 'app-business-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, BusinessModalComponent],
+  imports: [CommonModule, RouterLink, FormsModule, BusinessModalComponent, DeleteBusinessModalComponent],
   templateUrl: './business-list.component.html',
   styleUrl: './business-list.component.scss',
 })
@@ -31,6 +32,7 @@ export class BusinessListComponent implements OnInit {
   businessesPaginator = signal<PaginatedResponse<Business> | null>(null);
   isLoading = signal<boolean>(false);
   selectedBusiness = signal<Business | null>(null);
+  businessToDelete = signal<Business | null>(null);
   searchQuery = signal('');
   connectingId = signal<number | null>(null);
   connectError = signal<string | null>(null);
@@ -80,6 +82,20 @@ export class BusinessListComponent implements OnInit {
   openEdit(business: Business) {
     this.selectedBusiness.set(business);
     this.modalService.open(MODAL_EDIT);
+  }
+
+  askDelete(business: Business) {
+    this.businessToDelete.set(business);
+  }
+
+  onDeleted() {
+    this.businessToDelete.set(null);
+    const current = this.businessesPaginator();
+    // Si la page courante se vide, on revient à la précédente.
+    const page = current && current.data.length <= 1 && current.current_page > 1
+      ? current.current_page - 1
+      : current?.current_page ?? 1;
+    this.loadBusinesses(page);
   }
 
   onSaved() {

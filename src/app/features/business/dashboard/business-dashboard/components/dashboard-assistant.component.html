@@ -14,9 +14,27 @@
     </div>
     <div class="min-w-0 flex-1">
       <h3 class="text-sm font-bold text-gray-900 leading-tight">SunuVet Assistant</h3>
-      <p class="text-xs text-gray-500 truncate">Ventes, consultations, clients, stock</p>
+      <p class="text-xs text-gray-500 truncate">{{ 'ops.dashboard.assistant.tagline' | transloco }}</p>
     </div>
-    <button type="button" (click)="closeChat()" aria-label="Fermer"
+    @if (speechSupported) {
+    <button type="button" (click)="toggleVoiceReplies()"
+      [attr.aria-pressed]="voiceReplies()"
+      [attr.aria-label]="(voiceReplies() ? 'ops.dashboard.assistant.voice_off' : 'ops.dashboard.assistant.voice_on') | transloco"
+      [title]="(voiceReplies() ? 'ops.dashboard.assistant.voice_enabled' : 'ops.dashboard.assistant.voice_disabled') | transloco"
+      class="w-8 h-8 flex items-center justify-center rounded-lg transition-colors"
+      [class]="voiceReplies() ? 'bg-primary-50 text-primary-700 hover:bg-primary-100' : 'text-gray-400 hover:bg-gray-100'">
+      @if (voiceReplies()) {
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707A1 1 0 0112 5.586v12.828a1 1 0 01-1.707.707L5.586 15z" />
+      </svg>
+      } @else {
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707A1 1 0 0112 5.586v12.828a1 1 0 01-1.707.707L5.586 15zM17 14l4-4m0 4l-4-4" />
+      </svg>
+      }
+    </button>
+    }
+    <button type="button" (click)="closeChat()" [attr.aria-label]="'ops.dashboard.assistant.close' | transloco"
       class="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 transition-colors">
       <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -33,6 +51,21 @@
           ? 'bg-primary-700 text-white rounded-br-md'
           : 'bg-white border border-gray-200 text-gray-900 rounded-bl-md shadow-sm'">
         {{ msg.text }}
+        @if (msg.role === 'assistant' && speechSupported) {
+        <button type="button" (click)="toggleSpeak(msg)"
+          class="mt-1.5 flex items-center gap-1 text-[11px] font-semibold text-primary-700 hover:text-primary-900 transition-colors"
+          [attr.aria-label]="(speakingId() === msg.id ? 'ops.dashboard.assistant.stop_reading' : 'ops.dashboard.assistant.listen_message') | transloco">
+          @if (speakingId() === msg.id) {
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
+          {{ 'ops.dashboard.assistant.stop' | transloco }}
+          } @else {
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707A1 1 0 0112 5.586v12.828a1 1 0 01-1.707.707L5.586 15z" />
+          </svg>
+          {{ 'ops.dashboard.assistant.listen' | transloco }}
+          }
+        </button>
+        }
       </div>
     </div>
     }
@@ -43,7 +76,7 @@
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
         </svg>
-        Analyse en cours…
+        {{ 'ops.dashboard.assistant.analyzing' | transloco }}
       </div>
     </div>
     }
@@ -52,10 +85,10 @@
   <!-- Suggestions -->
   @if (!isSending() && messages().length <= 2) {
   <div class="px-3 py-2 border-t border-gray-100 bg-white flex flex-wrap gap-1.5 shrink-0">
-    @for (q of suggestedQuestions(); track q) {
-    <button type="button" (click)="askSuggestion(q)"
+    @for (q of suggestedQuestions(); track q.key) {
+    <button type="button" (click)="askSuggestion(q.key)"
       class="text-[11px] font-semibold text-primary-800 bg-primary-50 border border-primary-100 hover:bg-primary-100 px-2.5 py-1 rounded-full transition-colors text-left">
-      {{ q }}
+      {{ q.key | transloco }}
     </button>
     }
   </div>
@@ -74,11 +107,22 @@
         (ngModelChange)="draft.set($event)"
         (keydown)="onKeydown($event)"
         [disabled]="isSending()"
-        placeholder="Posez votre question…"
+        [placeholder]="'ops.dashboard.assistant.placeholder' | transloco"
         class="flex-1 resize-none rounded-xl border border-gray-200 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 disabled:opacity-50 max-h-24"></textarea>
+      @if (dictationSupported) {
+      <button type="button" (click)="toggleDictation()" [disabled]="isSending()"
+        [attr.aria-pressed]="isListening()"
+        [attr.aria-label]="(isListening() ? 'ops.dashboard.assistant.dictation_stop' : 'ops.dashboard.assistant.dictation_start') | transloco"
+        class="shrink-0 w-10 h-10 rounded-xl border flex items-center justify-center transition-colors disabled:opacity-40"
+        [class]="isListening() ? 'bg-red-50 border-red-300 text-red-600 animate-pulse' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-14 0m7 7v3m-4 0h8M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3z" />
+        </svg>
+      </button>
+      }
       <button type="button" (click)="sendMessage()" [disabled]="isSending() || !draft().trim()"
         class="shrink-0 w-10 h-10 rounded-xl bg-primary-700 text-white flex items-center justify-center hover:bg-primary-800 disabled:opacity-40 transition-colors"
-        aria-label="Envoyer">
+        [attr.aria-label]="'ops.dashboard.assistant.send' | transloco">
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
         </svg>
@@ -88,10 +132,10 @@
 
   <!-- Raccourcis -->
   <div class="px-3 py-2 border-t border-gray-100 bg-gray-50/80 flex flex-wrap gap-1.5 shrink-0">
-    @for (action of quickActions(); track action.label) {
+    @for (action of quickActions(); track action.labelKey) {
     <a [routerLink]="action.route" (click)="closeChat()"
       class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold text-gray-600 bg-white border border-gray-200 hover:border-primary-300 hover:text-primary-800 transition-colors">
-      {{ action.label }}
+      {{ action.labelKey | transloco }}
     </a>
     }
   </div>
@@ -99,7 +143,7 @@
 }
 
 <!-- FAB -->
-<button type="button" (click)="toggle()" aria-label="Ouvrir SunuVet Assistant"
+<button type="button" (click)="toggle()" [attr.aria-label]="'ops.dashboard.assistant.open' | transloco"
   class="fixed bottom-6 right-4 md:right-6 z-50 w-14 h-14 rounded-full bg-primary-700 text-white shadow-lg hover:bg-primary-800 hover:shadow-xl transition-all flex items-center justify-center">
   <svg class="w-7 h-7" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
     <ellipse cx="22" cy="18" rx="8" ry="10" opacity="0.9"/>

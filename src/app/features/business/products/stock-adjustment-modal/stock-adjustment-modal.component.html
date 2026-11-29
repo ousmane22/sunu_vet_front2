@@ -15,26 +15,26 @@
               </svg>
             </div>
             <div>
-              <h3 class="text-lg font-semibold text-white" id="modal-title">Ajustement de stock</h3>
+              <h3 class="text-lg font-semibold text-white" id="modal-title">{{ 'stock.products.adjust.title' | transloco }}</h3>
               <p class="text-sm text-primary-100 truncate max-w-[220px]">{{ product?.name }}</p>
             </div>
           </div>
           <button type="button" (click)="onClose()" class="rounded-lg p-1.5 text-white/80 hover:bg-white/10 hover:text-white focus:outline-none focus:ring-2 focus:ring-white/50">
-            <span class="sr-only">Fermer</span>
+            <span class="sr-only">{{ 'stock.products.adjust.close' | transloco }}</span>
             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
         <div class="mt-3 flex items-baseline gap-2 text-sm">
-          <span class="text-primary-200">Stock actuel</span>
+          <span class="text-primary-200">{{ 'stock.products.adjust.current' | transloco }}</span>
           <span class="text-xl font-bold text-white">{{ product?.stock_quantity ?? 0 }} {{ (strategyService.isFieldVisible('unit') ? product?.unit : '') || '' }}</span>
           @if (stockAfter() !== null && product) {
             <span class="text-primary-200">→</span>
             <span class="text-xl font-bold" [class.text-green-300]="stockAfter()! > product.stock_quantity" [class.text-red-300]="stockAfter()! < product.stock_quantity" [class.text-white]="stockAfter() === product.stock_quantity">
               {{ stockAfter() }} {{ (strategyService.isFieldVisible('unit') ? product.unit : '') || '' }}
             </span>
-            <span class="text-primary-200 text-xs">(après)</span>
+            <span class="text-primary-200 text-xs">{{ 'stock.products.adjust.after' | transloco }}</span>
           }
         </div>
       </div>
@@ -57,7 +57,7 @@
 
         <!-- Type -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">Type de mouvement</label>
+          <label class="block text-sm font-medium text-gray-700 mb-2">{{ 'stock.products.adjust.movement_type' | transloco }}</label>
           <div class="grid grid-cols-3 gap-2">
             <label class="flex flex-col items-center gap-1 rounded-xl border-2 p-3 cursor-pointer transition-all"
               [class.border-green-500]="type.value === 'IN'"
@@ -68,7 +68,7 @@
               <svg class="h-6 w-6" [class.text-green-600]="type.value === 'IN'" [class.text-gray-400]="type.value !== 'IN'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
               </svg>
-              <span class="text-xs font-medium" [class.text-green-700]="type.value === 'IN'" [class.text-gray-600]="type.value !== 'IN'">Entrée</span>
+              <span class="text-xs font-medium" [class.text-green-700]="type.value === 'IN'" [class.text-gray-600]="type.value !== 'IN'">{{ 'stock.products.adjust.in' | transloco }}</span>
             </label>
             <label class="flex flex-col items-center gap-1 rounded-xl border-2 p-3 cursor-pointer transition-all"
               [class.border-red-500]="type.value === 'OUT'"
@@ -79,7 +79,7 @@
               <svg class="h-6 w-6" [class.text-red-600]="type.value === 'OUT'" [class.text-gray-400]="type.value !== 'OUT'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" />
               </svg>
-              <span class="text-xs font-medium" [class.text-red-700]="type.value === 'OUT'" [class.text-gray-600]="type.value !== 'OUT'">Sortie</span>
+              <span class="text-xs font-medium" [class.text-red-700]="type.value === 'OUT'" [class.text-gray-600]="type.value !== 'OUT'">{{ 'stock.products.adjust.out' | transloco }}</span>
             </label>
             <label class="flex flex-col items-center gap-1 rounded-xl border-2 p-3 cursor-pointer transition-all"
               [class.border-primary-500]="type.value === 'ADJUSTMENT'"
@@ -90,14 +90,14 @@
               <svg class="h-6 w-6" [class.text-primary-600]="type.value === 'ADJUSTMENT'" [class.text-gray-400]="type.value !== 'ADJUSTMENT'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
-              <span class="text-xs font-medium" [class.text-primary-700]="type.value === 'ADJUSTMENT'" [class.text-gray-600]="type.value !== 'ADJUSTMENT'">Correction</span>
+              <span class="text-xs font-medium" [class.text-primary-700]="type.value === 'ADJUSTMENT'" [class.text-gray-600]="type.value !== 'ADJUSTMENT'">{{ 'stock.products.adjust.correction' | transloco }}</span>
             </label>
           </div>
         </div>
 
         <!-- Quantité -->
         <div>
-          <label for="quantity" class="block text-sm font-medium text-gray-700 mb-1">Quantité</label>
+          <label for="quantity" class="block text-sm font-medium text-gray-700 mb-1">{{ 'stock.products.adjust.quantity' | transloco }}</label>
           <div class="flex items-center gap-2">
             @if (type.value === 'IN') {
               <div class="flex gap-1">
@@ -110,30 +110,30 @@
               class="block w-32 rounded-xl border border-gray-300 bg-white py-2.5 pl-3 pr-2 text-center text-sm font-medium shadow-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
           </div>
           @if (quantity.invalid && (quantity.dirty || quantity.touched)) {
-            <p class="mt-1 text-sm text-red-600">La quantité doit être supérieure à 0.</p>
+            <p class="mt-1 text-sm text-red-600">{{ 'stock.products.adjust.qty_error' | transloco }}</p>
           }
         </div>
 
         <!-- Raison -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">Raison (optionnel)</label>
+          <label class="block text-sm font-medium text-gray-700 mb-2">{{ 'stock.products.adjust.reason' | transloco }}</label>
           <div class="flex flex-wrap gap-2 mb-2">
             @for (r of quickReasons; track r.value) {
               <button type="button"
-                (click)="setQuickReason(r.value)"
+                (click)="setQuickReason(r.key)"
                 class="rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors"
-                [class.border-primary-500]="reason.value === r.value"
-                [class.bg-primary-50]="reason.value === r.value"
-                [class.text-primary-700]="reason.value === r.value"
-                [class.border-gray-200]="reason.value !== r.value"
-                [class.bg-white]="reason.value !== r.value"
-                [class.text-gray-600]="reason.value !== r.value"
-                [class.hover:border-primary-300]="reason.value !== r.value">
-                {{ r.label }}
+                [class.border-primary-500]="isReason(r.key)"
+                [class.bg-primary-50]="isReason(r.key)"
+                [class.text-primary-700]="isReason(r.key)"
+                [class.border-gray-200]="!isReason(r.key)"
+                [class.bg-white]="!isReason(r.key)"
+                [class.text-gray-600]="!isReason(r.key)"
+                [class.hover:border-primary-300]="!isReason(r.key)">
+                {{ 'stock.products.adjust.reasons.' + r.key | transloco }}
               </button>
             }
           </div>
-          <textarea id="reason" formControlName="reason" rows="2" placeholder="Ou saisir une raison personnalisée..."
+          <textarea id="reason" formControlName="reason" rows="2" [placeholder]="'stock.products.adjust.reason_ph' | transloco"
             class="block w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm placeholder:text-gray-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500"></textarea>
         </div>
 
@@ -141,7 +141,7 @@
         <div class="flex gap-3 pt-2">
           <button type="button" (click)="onClose()"
             class="flex-1 rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
-            Annuler
+            {{ 'stock.products.adjust.cancel' | transloco }}
           </button>
           <button type="submit"
             [disabled]="form.invalid || isSubmitting() || quantityError()"
@@ -152,7 +152,7 @@
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
               </svg>
             }
-            Enregistrer
+            {{ 'stock.products.adjust.save' | transloco }}
           </button>
         </div>
       </form>

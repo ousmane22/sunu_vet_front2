@@ -12,10 +12,10 @@ import type { DashboardBusinessGrowthMonth } from '../../models/dashboard.model'
     <div class="rounded-2xl border border-gray-100 bg-white p-5 md:p-6 shadow-sm h-full">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
         <div>
-          <h2 class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Croissance</h2>
-          <p class="text-sm font-semibold text-gray-900 mt-0.5">Nouvelles entreprises</p>
+          <h2 class="text-[11px] font-bold text-black uppercase tracking-wider">Croissance</h2>
+          <p class="text-sm font-semibold text-black mt-0.5">Nouvelles entreprises</p>
         </div>
-        <p class="text-xs font-medium text-gray-400">6 derniers mois</p>
+        <p class="text-xs font-medium text-black">6 derniers mois</p>
       </div>
       <div class="h-56 md:h-64">
         <canvas baseChart [type]="'bar'" [data]="chartData" [options]="chartOptions"></canvas>

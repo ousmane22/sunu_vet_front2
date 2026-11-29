@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { provideTranslocoScope } from '@jsverse/transloco';
 
 /**
  * Ordre important : routes statiques et segments littéraux avant les paramètres
@@ -8,6 +9,8 @@ export const BUSINESS_ROUTES: Routes = [
   {
     path: '',
     title: 'Espace clinique',
+    // Textes de l'espace clinique, un fichier par domaine : public/i18n/{shell,ops,clinic,stock}/{fr,en}.json
+    providers: [provideTranslocoScope('shell', 'ops', 'clinic', 'stock')],
     loadComponent: () =>
       import('./layout/business-layout/business-layout.component').then(
         (m) => m.BusinessLayoutComponent

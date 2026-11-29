@@ -3,17 +3,23 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../../../environments/environment';
 import { BusinessProfileService } from '../../../services/business-profile.service';
+import { SubscriptionCheckoutService, CheckoutMethods } from '../../../services/subscription-checkout.service';
+import { SubscriptionPaymentComponent } from '../../../layout/subscription-payment/subscription-payment.component';
 import type { BusinessProfile, ActiveSubscriptionProfile, SubscriptionPlanProfile } from '../../../models/business.model';
 
 @Component({
     selector: 'app-business-subscription-settings',
     standalone: true,
-    imports: [CommonModule],
+    imports: [CommonModule, SubscriptionPaymentComponent],
     templateUrl: './subscription-settings.component.html',
 })
 export class SubscriptionSettingsComponent implements OnInit {
     private profileService = inject(BusinessProfileService);
     private http = inject(HttpClient);
+    private checkoutService = inject(SubscriptionCheckoutService);
+
+    online = signal<CheckoutMethods>({ enabled: false, countries: [] });
+    paying = signal(false);
 
     profile = signal<BusinessProfile | null>(null);
     plans = signal<SubscriptionPlanProfile[]>([]);
@@ -31,6 +37,7 @@ export class SubscriptionSettingsComponent implements OnInit {
     });
 
     ngOnInit(): void {
+        this.checkoutService.methods().subscribe({ next: (m) => this.online.set(m), error: () => undefined });
         this.profileService.getProfile(true).subscribe({
             next: (res) => {
                 this.profile.set(res.data);
@@ -58,6 +65,10 @@ export class SubscriptionSettingsComponent implements OnInit {
     activateMonthly(): void {
         const plan = this.monthlyPlan();
         if (!plan || this.isSubscribing()) return;
+        if (this.online().enabled) {
+            this.paying.set(true);
+            return;
+        }
         this.errorMessage.set(null);
         this.isSubscribing.set(true);
         this.profileService.subscribeToPlan(plan.id).subscribe({
@@ -70,6 +81,11 @@ export class SubscriptionSettingsComponent implements OnInit {
                 this.errorMessage.set(err.error?.message ?? 'Erreur lors de l\'activation de l\'abonnement.');
             },
         });
+    }
+
+    onPaid(): void {
+        this.paying.set(false);
+        this.loadProfile();
     }
 
     subscription(): ActiveSubscriptionProfile | null | undefined {

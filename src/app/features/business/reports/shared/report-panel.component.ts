@@ -7,11 +7,11 @@ import { CommonModule } from '@angular/common';
     imports: [CommonModule],
     template: `
     <section class="rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/70 overflow-hidden">
-        <header class="px-5 py-4 border-b border-slate-100 bg-gradient-to-r from-slate-50/90 to-white flex items-start justify-between gap-3">
+        <header class="px-6 py-5 border-b border-slate-100 bg-gradient-to-r from-slate-50/90 to-white flex items-start justify-between gap-3">
             <div class="min-w-0">
-                <h3 class="text-base font-black text-slate-900 tracking-tight">{{ title() }}</h3>
+                <h3 class="text-base font-black text-black tracking-tight">{{ title() }}</h3>
                 @if (subtitle()) {
-                <p class="mt-0.5 text-xs font-medium text-slate-500">{{ subtitle() }}</p>
+                <p class="mt-0.5 text-xs font-medium text-black">{{ subtitle() }}</p>
                 }
             </div>
             @if (icon()) {
@@ -20,7 +20,7 @@ import { CommonModule } from '@angular/common';
             </div>
             }
         </header>
-        <div class="p-5" [class]="bodyClass()">
+        <div class="p-6" [class]="bodyClass()">
             <ng-content />
         </div>
     </section>

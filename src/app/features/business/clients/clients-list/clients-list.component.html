@@ -6,12 +6,98 @@
       <p class="text-gray-700 mt-1 font-medium">Retrouvez vos clients, soldes dus et historiques.</p>
     </div>
     <button type="button" (click)="openCreate()"
-      class="bg-slate-900 hover:bg-black text-white px-5 py-3 rounded-xl transition-colors flex items-center gap-2 font-bold text-sm self-start md:self-auto">
+      class="bg-slate-900 hover:bg-black text-white px-5 py-3 rounded-xl transition-colors flex items-center gap-2 font-bold text-sm self-start md:self-auto shadow-sm">
       <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
       </svg>
       Nouveau client
     </button>
+  </div>
+
+  <!-- 4 Statistiques Clients -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+    <!-- Stat 1: Total Clients -->
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+      <div class="flex items-center justify-between gap-3">
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Clients</span>
+        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+        </div>
+      </div>
+      <div class="mt-3 flex items-baseline gap-2">
+        <span class="text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums">
+          {{ stats()?.total_clients ?? 0 }}
+        </span>
+        <span class="text-xs font-semibold text-slate-500">{{ ((stats()?.total_clients ?? 0) > 1 ? 'clinic.clients.registered_other' : 'clinic.clients.registered_one') | transloco }}</span>
+      </div>
+      <div class="mt-2 text-xs text-slate-500 font-medium">
+        Répertoire complet de l'établissement
+      </div>
+    </div>
+
+    <!-- Stat 2: Nouveaux ce mois -->
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+      <div class="flex items-center justify-between gap-3">
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Nouveaux ce mois</span>
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+          </svg>
+        </div>
+      </div>
+      <div class="mt-3 flex items-baseline gap-2">
+        <span class="text-3xl font-extrabold text-emerald-600 tracking-tight tabular-nums">
+          +{{ stats()?.new_this_month ?? 0 }}
+        </span>
+        <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Ce mois</span>
+      </div>
+      <div class="mt-2 text-xs text-slate-500 font-medium">
+        Inscrits durant le mois en cours
+      </div>
+    </div>
+
+    <!-- Stat 3: Clients Débiteurs -->
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+      <div class="flex items-center justify-between gap-3">
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Clients Débiteurs</span>
+        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+      </div>
+      <div class="mt-3 flex items-baseline gap-2">
+        <span class="text-3xl font-extrabold text-amber-700 tracking-tight tabular-nums">
+          {{ stats()?.clients_with_debt ?? 0 }}
+        </span>
+        <span class="text-xs font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">À relancer</span>
+      </div>
+      <div class="mt-2 text-xs text-slate-500 font-medium">
+        Clients ayant un solde impayé
+      </div>
+    </div>
+
+    <!-- Stat 4: Total Créances -->
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+      <div class="flex items-center justify-between gap-3">
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Créances</span>
+        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
+      <div class="mt-3 flex items-baseline gap-2">
+        <span class="text-2xl sm:text-3xl font-black text-rose-600 tracking-tight tabular-nums">
+          {{ (stats()?.total_debt ?? 0) | formatPrice }}
+        </span>
+      </div>
+      <div class="mt-2 text-xs text-slate-500 font-medium">
+        Montant global restant à encaisser
+      </div>
+    </div>
   </div>
 
   <!-- Recherche -->
@@ -162,12 +248,15 @@
       </table>
     </div>
 
-    <div class="px-6 py-4 bg-gray-50 border-t-2 border-gray-300">
-      <p class="text-sm text-gray-700 font-medium">
-        <span class="font-bold text-black">{{ filteredCount() }}</span>
-        client{{ filteredCount() > 1 ? 's' : '' }}
-      </p>
-    </div>
+    <!-- Pagination Footer Centralisée -->
+    <app-pagination
+      [currentPage]="currentPage()"
+      [lastPage]="lastPage()"
+      [total]="total()"
+      [perPage]="perPage()"
+      [itemLabel]="'clinic.clients.item_label' | transloco"
+      [filteredBy]="searchControl.value || null"
+      (pageChange)="changePage($event)" />
     }
   </div>
 </div>
@@ -181,7 +270,7 @@
 <app-add-payment-modal
   [open]="!!clientForPayment()"
   [amountDue]="clientForPayment()?.balance_due ?? 0"
-  [referenceLabel]="clientForPayment() ? 'Client ' + clientForPayment()!.name : ''"
+  [referenceLabel]="clientForPayment() ? ('clinic.clients.ref_client' | transloco: { name: clientForPayment()!.name }) : ''"
   [clientName]="clientForPayment()?.name ?? null"
   [isSubmitting]="isSubmittingPayment()"
   [maxAmount]="clientForPayment()?.balance_due ?? null"

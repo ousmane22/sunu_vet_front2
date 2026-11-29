@@ -60,6 +60,9 @@ export interface ConsultationListResponse {
   summary?: {
     total_amount: number;
     total_collected?: number;
+    total_due?: number;
     count: number;
+    completed_count?: number;
+    partial_count?: number;
   };
 }

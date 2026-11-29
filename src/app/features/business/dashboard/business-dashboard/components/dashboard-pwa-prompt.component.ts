@@ -2,12 +2,13 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PwaInstallService } from '../../../../../core/services/pwa-install.service';
 
 @Component({
   selector: 'app-dashboard-pwa-prompt',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   templateUrl: './dashboard-pwa-prompt.component.html',
   styles: [`
     @keyframes pwaFloat {
@@ -39,6 +40,7 @@ import { PwaInstallService } from '../../../../../core/services/pwa-install.serv
 export class DashboardPwaPromptComponent {
   private readonly pwa = inject(PwaInstallService);
   private readonly router = inject(Router);
+  private readonly t = inject(TranslocoService);
 
   installing = signal(false);
   dismissed = signal(false);
@@ -80,14 +82,14 @@ export class DashboardPwaPromptComponent {
 
   private fallbackHint(): string {
     if (this.pwa.isIosSafari()) {
-      return 'Appuyez sur Partager, puis « Sur l\'écran d\'accueil » pour installer SunuVet.';
+      return this.t.translate('ops.dashboard.pwa_hint_ios');
     }
     if (this.pwa.isMobileDevice()) {
-      return 'Ouvrez le menu du navigateur (⋮) et choisissez « Installer SunuVet ».';
+      return this.t.translate('ops.dashboard.pwa_hint_mobile');
     }
     if (this.pwa.isChromeDesktop()) {
-      return 'Menu ⋮ → Installer SunuVet. Ou cliquez sur l\'icône ⊕ dans la barre d\'adresse.';
+      return this.t.translate('ops.dashboard.pwa_hint_chrome');
     }
-    return 'Ouvrez le menu du navigateur et choisissez « Installer SunuVet ».';
+    return this.t.translate('ops.dashboard.pwa_hint_default');
   }
 }

@@ -9,9 +9,9 @@
         </svg>
       </div>
       <div class="min-w-0">
-        <h2 class="text-base font-bold text-black tracking-tight">Panier</h2>
+        <h2 class="text-base font-bold text-black tracking-tight">{{ 'ops.pos.cart.title' | transloco }}</h2>
         <p class="text-xs font-medium text-zinc-600">
-          {{ cartService.totalItems() }} article{{ cartService.totalItems() > 1 ? 's' : '' }}
+          {{ (cartService.totalItems() > 1 ? 'ops.pos.cart.items_other' : 'ops.pos.cart.items_one') | transloco: { count: cartService.totalItems() } }}
         </p>
       </div>
     </div>
@@ -25,7 +25,7 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
             d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
         </svg>
-        Vider
+        {{ 'ops.pos.cart.clear' | transloco }}
       </button>
     }
   </div>
@@ -40,8 +40,8 @@
               d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
           </svg>
         </div>
-        <p class="text-sm font-bold text-black">Panier vide</p>
-        <p class="text-sm text-zinc-600 mt-1">Touchez un produit pour l’ajouter.</p>
+        <p class="text-sm font-bold text-black">{{ 'ops.pos.cart.empty_title' | transloco }}</p>
+        <p class="text-sm text-zinc-600 mt-1">{{ 'ops.pos.cart.empty_hint' | transloco }}</p>
       </div>
     } @else {
       @for (item of cartService.cart(); track item.product.id) {
@@ -58,7 +58,7 @@
   @if (cartService.cart().length > 0) {
     <div class="shrink-0 p-3 sm:p-4 border-t border-zinc-200 bg-white">
       <div class="flex items-center justify-between mb-3 px-0.5">
-        <span class="text-sm font-semibold text-zinc-700">Total</span>
+        <span class="text-sm font-semibold text-zinc-700">{{ 'ops.pos.cart.total' | transloco }}</span>
         <span class="text-xl font-extrabold text-black tabular-nums tracking-tight">
           {{ cartService.totalAmount() | formatPrice }}
         </span>
@@ -68,7 +68,7 @@
         (click)="showPaymentModal.set(true)"
         class="w-full h-12 sm:h-14 rounded-xl bg-primary-600 text-white font-bold text-sm sm:text-base hover:bg-primary-700 active:scale-[0.99] transition shadow-lg shadow-primary-600/25"
       >
-        Encaisser
+        {{ 'ops.pos.cart.checkout' | transloco }}
       </button>
     </div>
   }

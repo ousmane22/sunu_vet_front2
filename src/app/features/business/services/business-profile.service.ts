@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, Subject } from 'rxjs';
 import { shareReplay, tap } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
+import { CurrencyService } from '../../../core/services/currency.service';
 import type {
   BusinessProfileResponse,
   BusinessProfileUpdatePayload,
@@ -13,6 +14,7 @@ import type {
 })
 export class BusinessProfileService {
   private http = inject(HttpClient);
+  private currencyService = inject(CurrencyService);
   private baseUrl = `${environment.apiUrl}/business`;
 
   /**
@@ -42,7 +44,10 @@ export class BusinessProfileService {
       this.profile$ = this.http
         .get<BusinessProfileResponse>(`${this.baseUrl}/profile`)
         .pipe(
-          tap({ error: () => { this.profile$ = null; } }),
+          tap({
+            next: (res) => this.currencyService.set(res.data?.currency),
+            error: () => { this.profile$ = null; },
+          }),
           shareReplay(1)
         );
     }
@@ -58,7 +63,7 @@ export class BusinessProfileService {
   updateProfile(payload: BusinessProfileUpdatePayload): Observable<BusinessProfileResponse & { message: string }> {
     return this.http
       .put<BusinessProfileResponse & { message: string }>(`${this.baseUrl}/profile`, payload)
-      .pipe(tap({ next: () => this.invalidateProfile() }));
+      .pipe(tap({ next: (res) => { this.currencyService.set(res.data?.currency); this.invalidateProfile(); } }));
   }
 
   uploadLogo(file: File): Observable<BusinessProfileResponse & { message: string }> {
@@ -66,14 +71,14 @@ export class BusinessProfileService {
     formData.append('logo', file);
     return this.http
       .post<BusinessProfileResponse & { message: string }>(`${this.baseUrl}/profile/logo`, formData)
-      .pipe(tap({ next: () => this.invalidateProfile() }));
+      .pipe(tap({ next: (res) => { this.currencyService.set(res.data?.currency); this.invalidateProfile(); } }));
   }
 
   /** Souscrit la entreprise au plan donné (ex. passage essai → mensuel). */
   subscribeToPlan(planId: number): Observable<BusinessProfileResponse & { message: string }> {
     return this.http
       .post<BusinessProfileResponse & { message: string }>(`${this.baseUrl}/subscribe/${planId}`, {})
-      .pipe(tap({ next: () => this.invalidateProfile() }));
+      .pipe(tap({ next: (res) => { this.currencyService.set(res.data?.currency); this.invalidateProfile(); } }));
   }
 }
 

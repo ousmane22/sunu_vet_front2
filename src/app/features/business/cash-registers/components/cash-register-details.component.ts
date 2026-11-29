@@ -1,10 +1,11 @@
+import { PaymentMethodsService } from '../../services/payment-methods.service';
 import { Component, input, output, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { FormatPricePipe } from '../../../../core/pipes';
 import { CashRegisterReportPdfService } from '../services/cash-register-report-pdf.service';
 import {
     isCashRefund,
-    paymentMethodLabel,
     sumCashBusinessExpenses,
     sumCashIncome,
     sumCashRefunds,
@@ -19,7 +20,7 @@ import type { CashRegister } from '../../models';
 @Component({
     selector: 'app-cash-register-details',
     standalone: true,
-    imports: [CommonModule, FormatPricePipe],
+    imports: [CommonModule, TranslocoPipe, FormatPricePipe],
     templateUrl: './cash-register-details.component.html',
 })
 export class CashRegisterDetailsComponent {
@@ -48,7 +49,7 @@ export class CashRegisterDetailsComponent {
     });
 
     isRefund = isCashRefund;
-    paymentMethodLabel = paymentMethodLabel;
+    paymentMethods = inject(PaymentMethodsService);
 
     downloadReportPdf(): void {
         const reg = this.register();

@@ -1,5 +1,8 @@
+import { getActiveCurrency } from '../../../core/utils/format.util';
+import { persistSignal } from '../../../core/utils/view-state.util';
 import { Component, inject, signal, OnInit, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { FormatPricePipe } from '../../../core/pipes';
 import { ReportService } from '../services/report.service';
 import { ProductService } from '../services/product.service';
@@ -46,17 +49,18 @@ function periodRange(period: PeriodKey): { start: string; end: string } {
 @Component({
   selector: 'app-stock-report-page',
   standalone: true,
-  imports: [CommonModule, FormatPricePipe],
+  imports: [CommonModule, TranslocoPipe, FormatPricePipe],
   templateUrl: './stock-report-page.component.html',
 })
 export class StockReportPageComponent implements OnInit {
   private reportService = inject(ReportService);
   private productService = inject(ProductService);
+  private t = inject(TranslocoService);
 
-  period = signal<PeriodKey | null>(null);
-  startDate = signal('');
-  endDate = signal('');
-  productId = signal<number | null>(null);
+  period = persistSignal('stockreport.period', signal<PeriodKey | null>(null));
+  startDate = persistSignal('stockreport.start', signal(''));
+  endDate = persistSignal('stockreport.end', signal(''));
+  productId = persistSignal('stockreport.product', signal<number | null>(null));
 
   products = signal<Product[]>([]);
   productSearchQuery = signal('');
@@ -89,13 +93,7 @@ export class StockReportPageComponent implements OnInit {
   periodLabel = computed(() => {
     const p = this.period();
     if (!p) return '';
-    const labels: Record<PeriodKey, string> = {
-      day: 'Jour',
-      week: 'Semaine',
-      month: 'Mois',
-      year: 'Année',
-    };
-    return labels[p];
+    return this.t.translate('ops.stock_report.' + p);
   });
 
   totalQuantityStock = computed(() => this.report()?.totals?.quantity_stock ?? 0);
@@ -103,11 +101,13 @@ export class StockReportPageComponent implements OnInit {
   totalValeurStock = computed(() => this.report()?.totals?.valeur_stock ?? 0);
 
   ngOnInit(): void {
-    const now = new Date();
-    const start = new Date(now.getFullYear(), now.getMonth(), 1);
-    this.startDate.set(startOfDay(start));
-    this.endDate.set(startOfDay(now));
-    this.period.set(null);
+    if (!this.startDate() || !this.endDate()) {
+      const now = new Date();
+      const start = new Date(now.getFullYear(), now.getMonth(), 1);
+      this.startDate.set(startOfDay(start));
+      this.endDate.set(startOfDay(now));
+      this.period.set(null);
+    }
     this.loadProducts();
     this.load();
   }
@@ -162,11 +162,11 @@ export class StockReportPageComponent implements OnInit {
     const start = this.startDate();
     const end = this.endDate();
     if (!start || !end) {
-      this.error.set('Choisissez une date de début et une date de fin.');
+      this.error.set(this.t.translate('ops.stock_report.err_choose_dates'));
       return;
     }
     if (new Date(start) > new Date(end)) {
-      this.error.set('La date de début doit être avant la date de fin.');
+      this.error.set(this.t.translate('ops.stock_report.err_order'));
       return;
     }
     this.isLoading.set(true);
@@ -194,7 +194,7 @@ export class StockReportPageComponent implements OnInit {
         this.isLoading.set(false);
       },
       error: (err) => {
-        this.error.set(err.error?.message ?? 'Erreur lors du chargement.');
+        this.error.set(err.error?.message ?? this.t.translate('ops.stock_report.err_load'));
         this.isLoading.set(false);
       },
     });
@@ -243,18 +243,22 @@ export class StockReportPageComponent implements OnInit {
     });
   }
 
+  private columnHeaders(): string[] {
+    return ['col_product', 'col_start', 'col_in', 'col_sold', 'col_left', 'col_cost', 'col_value'].map((k) => this.t.translate('ops.stock_report.' + k));
+  }
+
   private generatePdf(
     r: StockAnalyticalReport,
     totalQty: number,
     totalVal: number
   ): void {
-    const pdfPrice = (v: number) => formatPrice(v).replace(/\u202f/g, ' ');
+    const pdfPrice = (v: number) => formatPrice(v).replace(/[\u202f\u00a0]/g, ' ');
     const doc = new jsPDF();
     doc.setFontSize(14);
-    doc.text('Inventaire analytique', 14, 16);
+    doc.text(this.t.translate('ops.stock_report.title'), 14, 16);
     doc.setFontSize(10);
-    doc.text(`Période : ${r.period.start.slice(0, 10)} → ${r.period.end.slice(0, 10)}`, 14, 24);
-    const head = [['Produit', 'On avait', 'Acheté', 'Vendu', 'Il reste', 'Prix achat', 'Valeur stock']];
+    doc.text(this.t.translate('ops.stock_report.pdf_period', { start: r.period.start.slice(0, 10), end: r.period.end.slice(0, 10) }), 14, 24);
+    const head = [this.columnHeaders()];
     const body = r.lines.map((l) => [
       (l.product_name || '').slice(0, 30),
       String(l.stock_debut),
@@ -275,13 +279,13 @@ export class StockReportPageComponent implements OnInit {
     y += 10;
     doc.setFontSize(10);
     doc.setFont('helvetica', 'bold');
-    doc.text('Totaux', 14, y);
+    doc.text(this.t.translate('ops.stock_report.totals'), 14, y);
     y += 6;
     doc.setFont('helvetica', 'normal');
-    doc.text(`Quantité totale en stock : ${totalQty}`, 14, y);
+    doc.text(this.t.translate('ops.stock_report.pdf_totals_qty', { value: totalQty }), 14, y);
     y += 6;
-    doc.text(`Valeur totale du stock : ${pdfPrice(totalVal)}`, 14, y);
-    doc.save(`inventaire_analytique_${r.period.start.slice(0, 10)}_${r.period.end.slice(0, 10)}.pdf`);
+    doc.text(this.t.translate('ops.stock_report.pdf_totals_value', { value: pdfPrice(totalVal) }), 14, y);
+    doc.save(`${this.t.translate('ops.stock_report.file_prefix')}_${r.period.start.slice(0, 10)}_${r.period.end.slice(0, 10)}.pdf`);
   }
 
   private generateExcel(
@@ -290,7 +294,7 @@ export class StockReportPageComponent implements OnInit {
     totalVal: number
   ): void {
     const rows: (string | number)[][] = [
-      ['Produit', 'On avait', 'Acheté', 'Vendu', 'Il reste', 'Prix achat', 'Valeur stock'],
+      this.columnHeaders(),
       ...r.lines.map((l) => [
         l.product_name ?? '',
         l.stock_debut,
@@ -301,13 +305,13 @@ export class StockReportPageComponent implements OnInit {
         l.valeur_stock,
       ]),
       [],
-      ['Indicateur', 'Valeur'],
-      ['Quantité totale en stock', totalQty],
-      ['Valeur totale du stock (FCFA)', totalVal],
+      [this.t.translate('ops.stock_report.xl_indicator'), this.t.translate('ops.stock_report.xl_value')],
+      [this.t.translate('ops.stock_report.total_qty'), totalQty],
+      [this.t.translate('ops.stock_report.xl_total_value', { symbol: getActiveCurrency().symbol }), totalVal],
     ];
     const ws = XLSX.utils.aoa_to_sheet(rows);
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Inventaire analytique');
-    XLSX.writeFile(wb, `inventaire_analytique_${r.period.start.slice(0, 10)}_${r.period.end.slice(0, 10)}.xlsx`);
+    XLSX.utils.book_append_sheet(wb, ws, this.t.translate('ops.stock_report.title'));
+    XLSX.writeFile(wb, `${this.t.translate('ops.stock_report.file_prefix')}_${r.period.start.slice(0, 10)}_${r.period.end.slice(0, 10)}.xlsx`);
   }
 }

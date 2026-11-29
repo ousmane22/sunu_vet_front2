@@ -11,9 +11,9 @@
           {{ item().product.selling_price | formatPrice }}
         </span>
         @if (strategyService.isFieldVisible('unit')) {
-          <span class="font-medium text-zinc-500">/ {{ item().product.unit || 'unité' }}</span>
+          <span class="font-medium text-zinc-500">/ {{ item().product.unit || ('ops.pos.item.unit_default' | transloco) }}</span>
         }
-        <span class="font-medium text-zinc-500">· Stock {{ item().product.stock_quantity }}</span>
+        <span class="font-medium text-zinc-500">{{ 'ops.pos.item.stock' | transloco: { count: item().product.stock_quantity } }}</span>
       </div>
     </div>
 
@@ -24,7 +24,7 @@
       <button
         type="button"
         (click)="remove.emit()"
-        title="Retirer"
+        [title]="'ops.pos.item.remove' | transloco"
         class="w-8 h-8 rounded-lg text-zinc-500 hover:bg-red-50 hover:text-red-600 transition flex items-center justify-center"
       >
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -40,7 +40,7 @@
         type="button"
         (click)="quantityChange.emit(item().quantity - 1)"
         class="w-9 h-9 rounded-lg bg-white border border-zinc-200 text-black hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition flex items-center justify-center"
-        aria-label="Diminuer"
+        [attr.aria-label]="'ops.pos.item.decrease' | transloco"
       >
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M20 12H4" />
@@ -58,7 +58,7 @@
         [attr.min]="item().product.allow_fractional_quantity ? '0.001' : '1'"
         [attr.max]="item().product.stock_quantity"
         inputmode="decimal"
-        aria-label="Quantité"
+        [attr.aria-label]="'ops.pos.item.quantity' | transloco"
       />
 
       <button
@@ -66,7 +66,7 @@
         (click)="quantityChange.emit(item().quantity + 1)"
         [disabled]="item().quantity >= item().product.stock_quantity"
         class="w-9 h-9 rounded-lg bg-white border border-zinc-200 text-black hover:bg-primary-50 hover:text-primary-700 hover:border-primary-200 transition flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
-        aria-label="Augmenter"
+        [attr.aria-label]="'ops.pos.item.increase' | transloco"
       >
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />

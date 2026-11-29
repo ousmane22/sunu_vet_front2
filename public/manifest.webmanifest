@@ -1,5 +1,5 @@
 {
-  "id": "https://sunuvet.com/",
+  "id": "https://www.sunuvet.com/",
   "name": "SunuVet — Clinique vétérinaire",
   "short_name": "SunuVet",
   "description": "Consultations, caisse, stock et rapports pour cliniques vétérinaires.",
@@ -8,7 +8,7 @@
   "display": "standalone",
   "orientation": "any",
   "scope": "/",
-  "start_url": "/business/dashboard",
+  "start_url": "/launch?source=pwa",
   "lang": "fr",
   "categories": ["business", "medical", "productivity"],
   "icons": [

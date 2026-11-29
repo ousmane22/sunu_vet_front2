@@ -6,8 +6,12 @@ import { BusinessProfileService } from '../../features/business/services/busines
 import { SunuDialogService } from '../../shared/services/sunu-dialog.service';
 import { firstValueFrom } from 'rxjs';
 
+import { PaymentMethodsService } from '../../features/business/services/payment-methods.service';
+
 @Injectable({ providedIn: 'root' })
 export class PrintService {
+    private paymentMethodsService = inject(PaymentMethodsService);
+
     private businessService = inject(BusinessProfileService);
     private dialog = inject(SunuDialogService);
 
@@ -30,7 +34,7 @@ export class PrintService {
         };
         if (!method) return '—';
         const key = String(method).toLowerCase().replace(/-/g, '_');
-        return map[key] ?? map[method] ?? method;
+        return map[key] ?? map[method] ?? this.paymentMethodsService.label(method);
     }
 
     /** Ouvre une fenêtre d'impression avec le reçu de la vente. */

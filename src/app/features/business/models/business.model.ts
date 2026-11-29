@@ -51,6 +51,11 @@ export interface BusinessProfile {
   trial_ends_at: string | null;
   trial_days_remaining?: number;
   has_active_subscription?: boolean;
+  /** Vrai quand l'essai ou l'abonnement est terminé (accès bloqué jusqu'au renouvellement). */
+  /** Devise de la clinique (code ISO, symbole, décimales). */
+  currency?: { code: string; name: string; symbol: string; decimals: number };
+  subscription_expired?: boolean;
+  subscription_ended_at?: string | null;
   active_subscription?: ActiveSubscriptionProfile | null;
   created_at: string;
   updated_at: string;

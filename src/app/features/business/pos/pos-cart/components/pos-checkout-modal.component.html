@@ -10,7 +10,7 @@
     <button type="button" (click)="close.emit()"
       class="absolute top-4 right-4 z-[60] w-10 h-10 bg-white border border-zinc-300 rounded-xl
                  flex items-center justify-center text-zinc-700 hover:text-black hover:bg-zinc-50 transition active:scale-95"
-      aria-label="Fermer">
+      [attr.aria-label]="'common.close' | transloco">
       <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
       </svg>
@@ -22,19 +22,19 @@
 
       <div>
         <p class="text-xs font-bold text-zinc-700 uppercase tracking-wide">
-          {{ isEditMode() ? 'Modifier la vente' : 'Résumé commande' }}
+          {{ (isEditMode() ? 'ops.pos.checkout.edit_sale' : 'ops.pos.checkout.order_summary') | transloco }}
         </p>
         @if (isEditMode() && editingSale(); as s) {
-          <p class="text-base font-bold text-black mt-1">Vente #{{ s.id.toString().padStart(5, '0') }}</p>
+          <p class="text-base font-bold text-black mt-1">{{ 'ops.pos.checkout.sale_number' | transloco: { number: s.id.toString().padStart(5, '0') } }}</p>
         }
         @if (selectedClient(); as c) {
-          <p class="text-xs font-medium text-zinc-600 mt-1 truncate">Client : <span class="font-bold text-black">{{ c.name }}</span></p>
+          <p class="text-xs font-medium text-zinc-600 mt-1 truncate">{{ 'ops.pos.checkout.client_label' | transloco }} <span class="font-bold text-black">{{ c.name }}</span></p>
         }
       </div>
 
       <!-- Articles (quantités modifiables à la création) -->
       <div class="flex-1 min-h-0 overflow-y-auto space-y-2">
-        <p class="text-xs font-bold text-zinc-700 mb-1">Articles</p>
+        <p class="text-xs font-bold text-zinc-700 mb-1">{{ 'ops.pos.checkout.items' | transloco }}</p>
         @for (item of cartService.cart(); track item.product.id) {
           <div class="rounded-xl border border-zinc-200 bg-white p-3 space-y-2.5">
             <div class="flex items-start justify-between gap-2">
@@ -57,7 +57,7 @@
                     type="button"
                     (click)="updateCartQuantity(item.product.id, item.quantity - 1)"
                     class="w-8 h-8 rounded-lg bg-white border border-zinc-200 text-black hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition flex items-center justify-center"
-                    aria-label="Diminuer"
+                    [attr.aria-label]="'ops.pos.item.decrease' | transloco"
                   >
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M20 12H4" />
@@ -75,7 +75,7 @@
                     [attr.min]="item.product.allow_fractional_quantity ? '0.001' : '1'"
                     [attr.max]="item.product.stock_quantity"
                     inputmode="decimal"
-                    aria-label="Quantité"
+                    [attr.aria-label]="'ops.pos.item.quantity' | transloco"
                   />
 
                   <button
@@ -83,7 +83,7 @@
                     (click)="updateCartQuantity(item.product.id, item.quantity + 1)"
                     [disabled]="item.quantity >= item.product.stock_quantity"
                     class="w-8 h-8 rounded-lg bg-white border border-zinc-200 text-black hover:bg-primary-50 hover:text-primary-700 hover:border-primary-200 transition flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
-                    aria-label="Augmenter"
+                    [attr.aria-label]="'ops.pos.item.increase' | transloco"
                   >
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
@@ -95,24 +95,66 @@
                   type="button"
                   (click)="removeCartLine(item.product.id)"
                   class="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-xs font-bold text-red-700 bg-red-50 border border-red-200 hover:bg-red-100 transition"
-                  title="Retirer"
+                  [title]="'ops.pos.item.remove' | transloco"
                 >
                   <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round"
                       d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                   </svg>
-                  Retirer
+                  {{ 'ops.pos.item.remove' | transloco }}
                 </button>
               </div>
-              <p class="text-[11px] font-medium text-zinc-600">Stock dispo : {{ item.product.stock_quantity }}</p>
+              <p class="text-[11px] font-medium text-zinc-600">{{ 'ops.pos.checkout.stock_available' | transloco: { count: item.product.stock_quantity } }}</p>
             } @else {
               <p class="text-xs font-semibold text-zinc-700 tabular-nums">
-                Qté {{ item.quantity }} · non modifiable en édition
+                {{ 'ops.pos.checkout.qty_locked' | transloco: { count: item.quantity } }}
               </p>
             }
           </div>
         } @empty {
-          <p class="text-sm font-medium text-zinc-600 py-4 text-center">Aucun article dans le panier.</p>
+          <p class="text-sm font-medium text-zinc-600 py-4 text-center">{{ 'ops.pos.checkout.cart_empty' | transloco }}</p>
+        }
+
+        <!-- Ajouter un médicament sans quitter cette fenêtre -->
+        @if (!isEditMode()) {
+          <div class="pt-1">
+            <label for="add-product-search" class="sr-only">{{ 'ops.pos.checkout.add_product' | transloco }}</label>
+            <div class="flex items-center gap-2 rounded-xl border-2 border-dashed border-primary-300 bg-primary-50/40 px-3 py-2 focus-within:border-primary-500 focus-within:bg-white transition">
+              <svg class="w-4 h-4 text-primary-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <input id="add-product-search" type="search" autocomplete="off" [placeholder]="'ops.pos.checkout.add_product_placeholder' | transloco"
+                [value]="addQuery()" (input)="onAddQueryChange($any($event.target).value)" (keydown.enter)="addFirstResult()"
+                class="flex-1 min-w-0 bg-transparent text-sm font-semibold text-black placeholder:text-zinc-500 focus:outline-none" />
+              @if (addLoading()) {
+                <span class="h-4 w-4 rounded-full border-2 border-primary-200 border-t-primary-600 animate-spin shrink-0" aria-hidden="true"></span>
+              }
+            </div>
+
+            @if (addQuery().trim()) {
+              <ul class="mt-2 rounded-xl border border-zinc-200 bg-white divide-y divide-zinc-100 overflow-hidden" role="listbox" [attr.aria-label]="'ops.pos.checkout.search_results' | transloco">
+                @for (p of addResults(); track p.id) {
+                  <li>
+                    <button type="button" (click)="addProductToCart(p)" [disabled]="p.stock_quantity <= 0"
+                      class="w-full flex items-center justify-between gap-3 px-3 py-2.5 text-left hover:bg-primary-50 disabled:opacity-50 disabled:cursor-not-allowed transition">
+                      <span class="min-w-0">
+                        <span class="block text-sm font-bold text-black truncate">{{ p.name }}</span>
+                        <span class="block text-xs font-medium text-zinc-600">
+                          @if (p.stock_quantity > 0) { {{ 'ops.pos.checkout.stock_colon' | transloco: { count: p.stock_quantity } }} } @else { {{ 'ops.pos.checkout.out_of_stock' | transloco }} }
+                          @if (isInCart(p.id)) { {{ 'ops.pos.checkout.already_in_order' | transloco }} }
+                        </span>
+                      </span>
+                      <span class="text-sm font-extrabold text-black tabular-nums shrink-0">{{ p.selling_price | formatPrice }}</span>
+                    </button>
+                  </li>
+                } @empty {
+                  @if (!addLoading()) {
+                    <li class="px-3 py-3 text-sm font-medium text-zinc-600">{{ 'ops.pos.checkout.no_product_found' | transloco }}</li>
+                  }
+                }
+              </ul>
+            }
+          </div>
         }
       </div>
 
@@ -127,13 +169,13 @@
             <svg class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
             </svg>
-            Remise
+            {{ 'ops.pos.checkout.discount' | transloco }}
             @if (discountAmount() > 0) {
               <span class="text-red-700 font-extrabold">− {{ discountAmount() | formatPrice }}</span>
             }
           </span>
           <span class="text-xs font-bold text-primary-700 group-hover:text-primary-800">
-            {{ discountPanelOpen() ? 'Masquer' : '+ Ajouter une remise' }}
+            {{ (discountPanelOpen() ? 'ops.pos.checkout.hide' : 'ops.pos.checkout.add_discount') | transloco }}
           </span>
         </button>
 
@@ -152,7 +194,7 @@
                   [class.bg-white]="discountType === 'amount'"
                   [class.text-black]="discountType === 'amount'"
                   [class.shadow-sm]="discountType === 'amount'"
-                  [class.text-zinc-600]="discountType !== 'amount'">FCFA</button>
+                  [class.text-zinc-600]="discountType !== 'amount'">{{ '' | currencySymbol }}</button>
               </div>
             </div>
 
@@ -162,7 +204,7 @@
                          px-4 py-2.5 text-sm font-bold text-black focus:outline-none
                          focus:ring-2 focus:ring-primary-500/20 transition placeholder:text-zinc-400" />
               <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-zinc-600 pointer-events-none">
-                {{ discountType === 'percent' ? '%' : 'FCFA' }}
+                {{ discountType === 'percent' ? '%' : ('' | currencySymbol) }}
               </span>
             </div>
           </div>
@@ -172,19 +214,19 @@
       <!-- Totaux -->
       <div class="mt-auto space-y-2.5 border-t border-zinc-200 pt-4">
         <div class="flex justify-between items-center">
-          <span class="text-xs font-bold text-zinc-700">Sous-total</span>
+          <span class="text-xs font-bold text-zinc-700">{{ 'ops.pos.checkout.subtotal' | transloco }}</span>
           <span class="text-sm font-bold text-black tabular-nums"
             [class.line-through]="discountAmount() > 0"
             [class.text-zinc-500]="discountAmount() > 0">{{ subtotal() | formatPrice }}</span>
         </div>
         @if (discountAmount() > 0) {
           <div class="flex justify-between items-center">
-            <span class="text-xs font-bold text-zinc-700">Remise</span>
+            <span class="text-xs font-bold text-zinc-700">{{ 'ops.pos.checkout.discount' | transloco }}</span>
             <span class="text-sm font-bold text-red-700 tabular-nums">− {{ discountAmount() | formatPrice }}</span>
           </div>
         }
         <div class="p-4 sm:p-5 bg-primary-600 rounded-2xl text-white">
-          <p class="text-xs font-semibold text-white/90 mb-1">Total à payer</p>
+          <p class="text-xs font-semibold text-white/90 mb-1">{{ 'ops.pos.checkout.total_to_pay' | transloco }}</p>
           <p class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-none tabular-nums">{{ netAmount() | formatPrice }}</p>
         </div>
       </div>
@@ -194,15 +236,15 @@
     <div class="flex-1 flex flex-col p-5 sm:p-6 md:p-8 gap-5 bg-white overflow-y-auto">
 
       <div class="pr-10">
-        <p class="text-xs font-bold text-primary-700 uppercase tracking-wide">Mode de règlement</p>
+        <p class="text-xs font-bold text-primary-700 uppercase tracking-wide">{{ 'ops.pos.checkout.payment_mode' | transloco }}</p>
         <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-black tracking-tight mt-1">
-          {{ isEditMode() ? 'Modifier la vente' : 'Finaliser la vente' }}
+          {{ (isEditMode() ? 'ops.pos.checkout.edit_sale' : 'ops.pos.checkout.finalize_sale') | transloco }}
         </h2>
       </div>
 
       <!-- Modes de paiement + icônes -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
-        @for (method of paymentMethods; track method.id) {
+        @for (method of paymentMethods(); track method.id) {
           <button type="button" (click)="setPaymentMethod($any(method.id))"
             [attr.title]="paymentMethodShortcut($any(method.id))"
             class="pay-method flex items-center sm:flex-col sm:items-start gap-3 px-4 py-3.5 sm:py-4 rounded-2xl border-2 transition text-left"
@@ -210,7 +252,8 @@
             [class.pay-method--idle]="paymentMethod !== method.id"
             [class.pay-method--cash]="method.id === 'cash'"
             [class.pay-method--card]="method.id === 'card'"
-            [class.pay-method--mobile]="method.id === 'mobile_money'">
+            [class.pay-method--mobile]="method.id === 'mobile_money'"
+            [class.pay-method--custom]="!method.builtin">
 
             <span class="pay-method__icon w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
               @switch (method.id) {
@@ -237,7 +280,7 @@
 
             <span class="min-w-0">
               <span class="block text-sm font-extrabold">{{ method.label }}</span>
-              <span class="block text-xs font-medium mt-0.5 pay-method__sub">{{ method.sub }} · {{ paymentMethodShortcut($any(method.id)) }}</span>
+              <span class="block text-xs font-medium mt-0.5 pay-method__sub">{{ method.sub | transloco }}@if (paymentMethodShortcut($any(method.id))) { · {{ paymentMethodShortcut($any(method.id)) }}}</span>
             </span>
           </button>
         }
@@ -264,12 +307,12 @@
                 <path stroke-linecap="round" stroke-linejoin="round"
                   d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
-              {{ isCashPayment() ? 'Montant reçu' : 'Montant encaissé' }}
+              {{ (isCashPayment() ? 'ops.pos.checkout.amount_received' : 'ops.pos.checkout.amount_collected') | transloco }}
             </label>
             <button type="button" (click)="prefillExactAmount()"
               class="text-xs font-bold text-primary-700 hover:text-primary-800 transition
                        flex items-center gap-1.5 px-2.5 py-1.5 bg-primary-50 hover:bg-primary-100 rounded-lg border border-primary-100">
-              Somme exacte
+              {{ 'ops.pos.checkout.exact_amount' | transloco }}
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
               </svg>
@@ -296,12 +339,12 @@
                        px-6 py-5 text-right text-3xl sm:text-4xl font-extrabold text-black
                        focus:outline-none focus:ring-4 focus:ring-primary-500/10
                        transition placeholder:text-zinc-300 tabular-nums" />
-            <span class="absolute left-5 top-1/2 -translate-y-1/2 text-xs font-bold text-zinc-700 uppercase tracking-wider">FCFA</span>
+            <span class="absolute left-5 top-1/2 -translate-y-1/2 text-xs font-bold text-zinc-700 uppercase tracking-wider">{{ '' | currencySymbol }}</span>
           </div>
 
           @if (isPartial()) {
             <p class="text-sm font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-              Paiement partiel : associez un client pour le solde restant.
+              {{ 'ops.pos.checkout.partial_notice' | transloco }}
             </p>
           }
         </div>
@@ -312,11 +355,11 @@
               <path stroke-linecap="round" stroke-linejoin="round"
                 d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
             </svg>
-            Déjà encaissé
+            {{ 'ops.pos.checkout.already_collected' | transloco }}
           </p>
           <p class="text-xl font-extrabold text-black mt-1 tabular-nums">{{ amountPaid() | formatPrice }}</p>
           <p class="text-sm font-medium text-zinc-700 mt-1">
-            Ajustez remise, client ou mode de paiement. Les articles ne sont pas modifiables ici.
+            {{ 'ops.pos.checkout.edit_notice' | transloco }}
           </p>
         </div>
       }
@@ -328,7 +371,7 @@
               <svg class="w-3.5 h-3.5 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              Perçu
+              {{ 'ops.pos.checkout.received' | transloco }}
             </p>
             <p class="text-sm sm:text-base font-extrabold tabular-nums break-words">{{ amountPaid() | formatPrice }}</p>
           </div>
@@ -343,7 +386,7 @@
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              Reste dû
+              {{ 'ops.pos.checkout.remaining' | transloco }}
             </p>
             <p class="text-sm sm:text-base font-extrabold tabular-nums break-words">{{ amountDue() | formatPrice }}</p>
           </div>
@@ -353,7 +396,7 @@
               <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M7 11l5-5m0 0l5 5m-5-5v12" />
               </svg>
-              À rendre
+              {{ 'ops.pos.checkout.change_due' | transloco }}
             </p>
             <p class="text-sm sm:text-base font-extrabold tabular-nums break-words">{{ changeGiven() | formatPrice }}</p>
           </div>
@@ -369,9 +412,9 @@
                      transition flex items-center justify-center gap-3 group">
           @if (isSubmitting()) {
             <div class="w-5 h-5 border-[3px] border-white/30 border-t-white rounded-full animate-spin"></div>
-            Enregistrement…
+            {{ 'ops.pos.checkout.saving' | transloco }}
           } @else {
-            <span>{{ ctaLabel() }}</span>
+            <span>{{ ctaLabel().key | transloco: ctaLabel().params }}</span>
             <svg class="w-5 h-5 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
             </svg>
@@ -380,12 +423,12 @@
 
         @if (submitHint(); as hint) {
           <p class="text-sm font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 text-center">
-            {{ hint }}
+            {{ hint | transloco }}
           </p>
         }
 
         <p class="text-[11px] text-center text-zinc-500 font-medium">
-          Entrée · valider · Échap · fermer · F1/F2/F3 · mode de paiement
+          {{ 'ops.pos.checkout.shortcuts' | transloco }}
         </p>
 
         @if (errorMessage()) {

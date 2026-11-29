@@ -2,14 +2,14 @@
   <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
     <div class="text-center mb-10 sm:mb-14 md:mb-16">
       <h2 class="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800 mb-3 sm:mb-4 px-1">
-        Tarifs simples et transparents
+        {{ 'landing.pricing.title' | transloco }}
       </h2>
       <p class="text-base sm:text-lg md:text-xl text-gray-600 max-w-2xl mx-auto px-1">
-        Essai gratuit de 30 jours, sans engagement. Annulez à tout moment.
+        {{ 'landing.pricing.lead' | transloco }}
       </p>
       @if (loadError()) {
       <p class="mt-3 text-sm text-amber-700 font-medium">
-        Tarifs indicatifs affichés — actualisation en cours indisponible.
+        {{ 'landing.pricing.load_error' | transloco }}
       </p>
       }
     </div>
@@ -27,7 +27,7 @@
       >
         @for (plan of plans(); track plan.id) {
         <div
-          class="relative bg-white rounded-2xl shadow-lg overflow-hidden min-w-0 md:transform md:hover:scale-[1.02] transition-all"
+          class="relative flex flex-col bg-white rounded-2xl shadow-lg overflow-hidden min-w-0 md:transform md:hover:scale-[1.02] transition-all"
           [class.ring-4]="plan.is_popular"
           [class.ring-primary-500]="plan.is_popular"
         >
@@ -35,19 +35,27 @@
           <div
             class="absolute top-0 right-0 max-w-[min(100%,12rem)] bg-gradient-to-r from-primary-500 to-primary-600 text-white px-3 sm:px-6 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold rounded-bl-2xl text-right leading-tight"
           >
-            Populaire
+            {{ 'landing.pricing.popular' | transloco }}
           </div>
           }
 
-          <div class="p-6 sm:p-8">
-            <h3 class="text-xl sm:text-2xl font-bold text-gray-800 mb-2 break-words">{{ plan.name }}</h3>
-            <p class="text-sm sm:text-base text-gray-600 mb-6 min-h-[3rem]">{{ plan.description }}</p>
+          <div class="flex flex-1 flex-col p-6 sm:p-8">
+            <h3 class="text-xl sm:text-2xl font-bold text-gray-800 mb-2 break-words">{{ plan.i18n ? ('landing.pricing.plans.' + plan.i18n + '.name' | transloco) : plan.name }}</h3>
+            <p class="text-sm sm:text-base text-gray-600 mb-6 min-h-[3rem]">{{ plan.i18n ? ('landing.pricing.plans.' + plan.i18n + '.description' | transloco) : plan.description }}</p>
 
-            <div class="mb-6">
-              <span class="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 break-all sm:break-normal tabular-nums">
-                {{ priceLabel(plan) }}
-              </span>
-              <span class="text-gray-600 text-base sm:text-lg">{{ priceSuffix(plan) }}</span>
+            <div class="mb-6 min-h-[5.5rem]">
+              <div class="flex flex-wrap items-baseline gap-x-2">
+                <span class="text-4xl sm:text-5xl font-bold text-gray-900 whitespace-nowrap tabular-nums">
+                  {{ priceParts(plan).free ? ('landing.pricing.free' | transloco) : priceParts(plan).amount }}
+                </span>
+                @if (priceParts(plan).currency) {
+                <span class="text-lg font-semibold text-gray-700">{{ priceParts(plan).currency }}</span>
+                }
+                <span class="text-gray-600 text-base sm:text-lg">{{ 'landing.pricing.' + priceSuffixKey(plan) | transloco }}</span>
+              </div>
+              @if (monthlyEquivalent(plan); as eq) {
+              <p class="mt-1 text-sm font-medium text-primary-700">{{ 'landing.pricing.monthly_equivalent' | transloco: { amount: eq } }}</p>
+              }
             </div>
 
             <button
@@ -59,17 +67,10 @@
                   : 'block w-full text-center px-6 py-4 bg-gray-100 text-gray-800 rounded-xl font-semibold hover:bg-gray-200 transition-all'
               "
             >
-              Commencer l'essai gratuit
-            </button>
-            <button
-              type="button"
-              (click)="actions.openContact()"
-              class="mt-3 block w-full text-center text-sm font-semibold text-primary-600 hover:underline bg-transparent border-none cursor-pointer"
-            >
-              Besoin d'aide ? Contactez-nous
+              {{ 'landing.pricing.' + ctaKey(plan) | transloco }}
             </button>
 
-            <ul class="mt-8 space-y-4">
+            <ul class="mt-8 space-y-4 flex-1">
               @for (feature of plan.features; track feature) {
               <li class="flex items-start gap-3">
                 <svg class="w-6 h-6 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
@@ -79,23 +80,23 @@
                     clip-rule="evenodd"
                   />
                 </svg>
-                <span class="text-gray-700">{{ feature }}</span>
+                <span class="text-gray-700">{{ plan.i18n ? ('landing.pricing.features.' + feature | transloco) : feature }}</span>
               </li>
               } @empty {
-              <li class="text-sm text-gray-500 italic">Fonctionnalités incluses dans le plan.</li>
+              <li class="text-sm text-gray-500 italic">{{ 'landing.pricing.features_empty' | transloco }}</li>
               }
             </ul>
           </div>
         </div>
         } @empty {
         <div class="md:col-span-3 text-center py-12 text-gray-500">
-          <p class="font-medium">Aucun plan disponible pour le moment.</p>
+          <p class="font-medium">{{ 'landing.pricing.no_plans' | transloco }}</p>
           <button
             type="button"
             (click)="actions.openContact()"
             class="mt-4 text-primary-600 font-semibold hover:underline bg-transparent border-none cursor-pointer"
           >
-            Contactez-nous pour les tarifs
+            {{ 'landing.pricing.contact_for_pricing' | transloco }}
           </button>
         </div>
         }
@@ -104,13 +105,13 @@
 
     <div class="text-center mt-12">
       <p class="text-gray-600">
-        Des questions sur nos tarifs ?
+        {{ 'landing.pricing.questions' | transloco }}
         <button
           type="button"
           (click)="actions.openContact()"
           class="text-primary-600 font-semibold hover:underline bg-transparent border-none cursor-pointer p-0"
         >
-          Contactez-nous
+          {{ 'landing.pricing.contact_us' | transloco }}
         </button>
       </p>
     </div>

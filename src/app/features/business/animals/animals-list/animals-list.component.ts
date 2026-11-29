@@ -1,4 +1,5 @@
 import { Component, inject, signal, OnInit, HostListener, computed } from '@angular/core';
+import { persistSignal, persistControl } from '../../../../core/utils/view-state.util';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormControl } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -23,9 +24,9 @@ export class AnimalsListComponent implements OnInit {
 
   animals = signal<Animal[]>([]);
   species = signal<AnimalSpecies[]>([]);
-  selectedSpecies = signal<string>('all');
+  selectedSpecies = persistSignal('animals.species', signal<string>('all'));
   isLoading = signal(true);
-  searchControl = new FormControl('', { nonNullable: true });
+  searchControl = persistControl('animals.search', new FormControl('', { nonNullable: true }));
   showFormModal = signal(false);
   editingAnimal = signal<Animal | null>(null);
   openMenuId = signal<number | null>(null);

@@ -1,18 +1,20 @@
 import { Component, Input, OnChanges, SimpleChanges, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ProductService } from '../../services/product.service';
 import { StockMovement } from '../../models';
 
 @Component({
   selector: 'app-stock-history',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   templateUrl: './stock-history.component.html',
 })
 export class StockHistoryComponent implements OnChanges {
   @Input({ required: true }) productId!: number;
 
   private productService = inject(ProductService);
+  private t = inject(TranslocoService);
   
   movements = signal<StockMovement[]>([]);
   isLoading = signal(false);
@@ -64,9 +66,9 @@ export class StockHistoryComponent implements OnChanges {
 
   getTypeLabel(type: string): string {
     switch (type) {
-      case 'IN': return 'Entrée';
-      case 'OUT': return 'Sortie';
-      case 'ADJUSTMENT': return 'Ajustement';
+      case 'IN': return this.t.translate('stock.products.history.type_in');
+      case 'OUT': return this.t.translate('stock.products.history.type_out');
+      case 'ADJUSTMENT': return this.t.translate('stock.products.history.type_adjustment');
       default: return type;
     }
   }

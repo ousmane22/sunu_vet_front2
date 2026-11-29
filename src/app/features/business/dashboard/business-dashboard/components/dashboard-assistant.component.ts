@@ -1,7 +1,9 @@
-import { Component, computed, inject, input, signal, ElementRef, viewChild, afterNextRender } from '@angular/core';
+import { Component, computed, inject, input, signal, ElementRef, viewChild, afterNextRender, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { LanguageService } from '../../../../../core/i18n/language.service';
 import { DashboardAiService } from '../../../services/dashboard-ai.service';
 import type { DashboardChatTurn } from '../../../services/dashboard-ai.service';
 import type { BusinessDashboardStats } from '../../../models';
@@ -12,16 +14,41 @@ export interface ChatMessage {
   text: string;
 }
 
+/** API de reconnaissance vocale (absente de lib.dom) : on n'en type que le nécessaire. */
+interface SpeechRecognitionResultLike {
+  readonly isFinal: boolean;
+  readonly 0: { readonly transcript: string };
+}
+interface SpeechRecognitionEventLike {
+  readonly resultIndex: number;
+  readonly results: ArrayLike<SpeechRecognitionResultLike>;
+}
+interface SpeechRecognitionLike {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((e: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((e: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  stop(): void;
+  abort(): void;
+}
+type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
+
 @Component({
   selector: 'app-dashboard-assistant',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, TranslocoPipe],
   templateUrl: './dashboard-assistant.component.html',
 })
-export class DashboardAssistantComponent {
+export class DashboardAssistantComponent implements OnDestroy {
   private static readonly INTRO_STORAGE_PREFIX = 'sunuvet_chat_intro_seen_v1';
+  private static readonly VOICE_STORAGE_KEY = 'sunuvet_assistant_voice_v1';
 
   private readonly ai = inject(DashboardAiService);
+  private readonly t = inject(TranslocoService);
+  private readonly i18n = inject(LanguageService);
   private readonly scrollEl = viewChild<ElementRef<HTMLElement>>('scrollArea');
 
   stats = input<BusinessDashboardStats | null>(null);
@@ -30,13 +57,22 @@ export class DashboardAssistantComponent {
   isVet = input(true);
   showSubscriptionAlert = input(false);
   daysRemaining = input(-1);
-  subscriptionEndLabel = input('abonnement');
+  subscriptionEndLabel = input('abonnement'); // non affiché
 
   isOpen = signal(false);
   isSending = signal(false);
   draft = signal('');
   error = signal<string | null>(null);
   messages = signal<ChatMessage[]>([]);
+
+  /** Voix : lecture des réponses (synthèse) et dictée (reconnaissance), dans la langue de l'interface. */
+  readonly speechSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
+  private readonly recognitionCtor: SpeechRecognitionCtor | null = this.resolveRecognitionCtor();
+  readonly dictationSupported = this.recognitionCtor !== null;
+  voiceReplies = signal(this.readVoicePref());
+  speakingId = signal<string | null>(null);
+  isListening = signal(false);
+  private recognition: SpeechRecognitionLike | null = null;
 
   hasAlerts = computed(() => {
     const s = this.stats();
@@ -46,20 +82,19 @@ export class DashboardAssistantComponent {
 
   suggestedQuestions = computed(() => {
     const base = [
-      'Combien ai-je encaissé aujourd\'hui ?',
-      'Quels médicaments sont en stock bas ?',
+      'ops.dashboard.assistant.q_collected_today',
+      'ops.dashboard.assistant.q_low_stock',
     ];
     if (this.isVet()) {
-      base.unshift('Résumé de mes consultations aujourd\'hui');
+      base.unshift('ops.dashboard.assistant.q_consultations_today');
     }
-    base.push('Pourquoi encaissé ≠ facturé ?');
-    return base.slice(0, 4);
+    base.push('ops.dashboard.assistant.q_collected_vs_billed');
+    return base.slice(0, 4).map(key => ({ key }));
   });
 
   constructor() {
     afterNextRender(() => {
       this.scrollToBottom();
-      this.maybeAutoOpenIntro();
     });
   }
 
@@ -83,18 +118,10 @@ export class DashboardAssistantComponent {
   }
 
   closeChat(): void {
+    this.stopSpeaking();
+    this.stopListening();
     this.isOpen.set(false);
     this.markIntroSeen();
-  }
-
-  /** Ouvre le chat une seule fois par utilisateur (nouvelle fonctionnalité). */
-  private maybeAutoOpenIntro(): void {
-    if (this.hasSeenIntro() || this.isOpen()) return;
-    setTimeout(() => {
-      if (!this.hasSeenIntro() && !this.isOpen()) {
-        this.openChat();
-      }
-    }, 700);
   }
 
   private introStorageKey(): string | null {
@@ -138,7 +165,7 @@ export class DashboardAssistantComponent {
 
       const reply = await this.ai.chat(content, history);
       if (!reply) {
-        this.error.set('Réponse vide. Réessaie.');
+        this.error.set(this.t.translate('ops.dashboard.assistant.empty_reply'));
         return;
       }
 
@@ -148,6 +175,10 @@ export class DashboardAssistantComponent {
       ]);
       this.scrollToBottom();
       this.playResponseSound();
+      if (this.voiceReplies()) {
+        const last = this.messages().at(-1);
+        if (last) this.speak(last);
+      }
     } catch (err: unknown) {
       this.error.set(this.extractError(err));
     } finally {
@@ -155,8 +186,130 @@ export class DashboardAssistantComponent {
     }
   }
 
-  askSuggestion(question: string): void {
-    void this.sendMessage(question);
+  ngOnDestroy(): void {
+    this.stopSpeaking();
+    this.recognition?.abort();
+  }
+
+  toggleVoiceReplies(): void {
+    const next = !this.voiceReplies();
+    this.voiceReplies.set(next);
+    try {
+      localStorage.setItem(DashboardAssistantComponent.VOICE_STORAGE_KEY, next ? '1' : '0');
+    } catch {
+      // Stockage indisponible : la préférence ne sera pas mémorisée
+    }
+    if (!next) this.stopSpeaking();
+  }
+
+  /** Lit (ou interrompt la lecture de) un message de l'assistant. */
+  toggleSpeak(msg: ChatMessage): void {
+    if (this.speakingId() === msg.id) {
+      this.stopSpeaking();
+    } else {
+      this.speak(msg);
+    }
+  }
+
+  private speak(msg: ChatMessage): void {
+    if (!this.speechSupported) return;
+    const synth = window.speechSynthesis;
+    synth.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(this.toSpeakableText(msg.text));
+    const lang = this.i18n.lang();
+    utterance.lang = lang === 'en' ? 'en-GB' : 'fr-FR';
+    const voice = synth.getVoices().find(v => v.lang.toLowerCase().startsWith(lang));
+    if (voice) utterance.voice = voice;
+    utterance.onend = () => this.speakingId.set(null);
+    utterance.onerror = () => this.speakingId.set(null);
+
+    this.speakingId.set(msg.id);
+    synth.speak(utterance);
+  }
+
+  private stopSpeaking(): void {
+    if (this.speechSupported) window.speechSynthesis.cancel();
+    this.speakingId.set(null);
+  }
+
+  /** Retire la mise en forme qui serait lue telle quelle ("astérisque", "dièse"…). */
+  private toSpeakableText(text: string): string {
+    return text
+      .replace(/[*_#`>~]/g, '')
+      .replace(/\s*\n+\s*/g, '. ')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
+
+  /** Dicte la question au micro : le texte reconnu est placé dans le champ de saisie. */
+  toggleDictation(): void {
+    if (this.isListening()) {
+      this.stopListening();
+      return;
+    }
+    if (!this.recognitionCtor || this.isSending()) return;
+
+    this.stopSpeaking();
+    this.error.set(null);
+
+    const rec = new this.recognitionCtor();
+    rec.lang = this.i18n.lang() === 'en' ? 'en-GB' : 'fr-FR';
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.onresult = (e: SpeechRecognitionEventLike) => {
+      let transcript = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        transcript += e.results[i][0].transcript;
+      }
+      this.draft.set(transcript.trim());
+    };
+    rec.onerror = (e: { error: string }) => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        this.error.set(this.t.translate('ops.dashboard.assistant.mic_denied'));
+      } else if (e.error === 'no-speech') {
+        this.error.set(this.t.translate('ops.dashboard.assistant.no_speech'));
+      }
+    };
+    rec.onend = () => {
+      this.isListening.set(false);
+      this.recognition = null;
+    };
+
+    this.recognition = rec;
+    this.isListening.set(true);
+    try {
+      rec.start();
+    } catch {
+      this.isListening.set(false);
+      this.recognition = null;
+    }
+  }
+
+  private stopListening(): void {
+    this.recognition?.stop();
+    this.isListening.set(false);
+  }
+
+  private resolveRecognitionCtor(): SpeechRecognitionCtor | null {
+    if (typeof window === 'undefined') return null;
+    const w = window as Window & {
+      SpeechRecognition?: SpeechRecognitionCtor;
+      webkitSpeechRecognition?: SpeechRecognitionCtor;
+    };
+    return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
+  }
+
+  private readVoicePref(): boolean {
+    try {
+      return localStorage.getItem(DashboardAssistantComponent.VOICE_STORAGE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  askSuggestion(key: string): void {
+    void this.sendMessage(this.t.translate(key));
   }
 
   onKeydown(event: KeyboardEvent): void {
@@ -168,40 +321,41 @@ export class DashboardAssistantComponent {
 
   quickActions = computed(() => {
     const actions = [
-      { label: 'Point de vente', route: ['/business/pos'] },
-      { label: 'Caisse', route: ['/business/cash-registers'] },
+      { labelKey: 'ops.dashboard.action_pos', route: ['/business/pos'] },
+      { labelKey: 'ops.dashboard.action_cash', route: ['/business/cash-registers'] },
     ];
     if (this.isVet()) {
-      actions.push({ label: 'Consultation', route: ['/business/consultations'] });
+      actions.push({ labelKey: 'ops.dashboard.action_consultation', route: ['/business/consultations'] });
     }
     actions.push(
-      { label: 'Clients', route: ['/business/clients'] },
-      { label: 'Ventes', route: ['/business/sales'] },
+      { labelKey: 'ops.dashboard.stat_clients', route: ['/business/clients'] },
+      { labelKey: 'ops.dashboard.action_sales', route: ['/business/sales'] },
     );
     return actions;
   });
 
   private buildWelcomeMessage(): ChatMessage {
-    const name = this.userName()?.split(' ')[0] || 'l\'équipe';
+    const name = this.userName()?.split(' ')[0] || this.t.translate('ops.dashboard.assistant.team');
     const s = this.stats();
 
     const isDiscovery = !this.hasSeenIntro();
-    let intro = `Bonjour ${name} ! SunuVet Assistant vous répond${isDiscovery ? ' — nouvelle fonctionnalité' : ''}.\n\n`;
-    intro += 'Posez une question sur vos ventes';
-    if (this.isVet()) intro += ', consultations';
-    intro += ' ou stock. Les réponses sont basées sur vos chiffres du jour, pas sur des estimations.';
+    const tr = (key: string, params?: Record<string, unknown>) => this.t.translate(key, params);
+    let intro = tr(isDiscovery ? 'ops.dashboard.assistant.welcome_new' : 'ops.dashboard.assistant.welcome', { name }) + '\n\n';
+    intro += tr(this.isVet() ? 'ops.dashboard.assistant.intro_vet' : 'ops.dashboard.assistant.intro');
 
     if (s && (s.today_sales > 0 || s.today_consultations > 0 || s.low_stock_items > 0)) {
       const parts: string[] = [];
-      if (s.today_sales > 0) parts.push(`${s.today_sales} vente${s.today_sales > 1 ? 's' : ''}`);
+      if (s.today_sales > 0) {
+        parts.push(tr(s.today_sales > 1 ? 'ops.dashboard.assistant.sales_other' : 'ops.dashboard.assistant.sales_one', { count: s.today_sales }));
+      }
       if (this.isVet() && s.today_consultations > 0) {
-        parts.push(`${s.today_consultations} consultation${s.today_consultations > 1 ? 's' : ''}`);
+        parts.push(tr(s.today_consultations > 1 ? 'ops.dashboard.assistant.consultations_other' : 'ops.dashboard.assistant.consultations_one', { count: s.today_consultations }));
       }
       if (parts.length) {
-        intro += `\n\nAujourd'hui : ${parts.join(', ')}.`;
+        intro += '\n\n' + tr('ops.dashboard.assistant.today', { items: parts.join(', ') });
       }
       if (s.low_stock_items > 0) {
-        intro += ` ${s.low_stock_items} médicament${s.low_stock_items > 1 ? 's' : ''} en stock bas.`;
+        intro += ' ' + tr(s.low_stock_items > 1 ? 'ops.dashboard.assistant.low_stock_other' : 'ops.dashboard.assistant.low_stock_one', { count: s.low_stock_items });
       }
     }
 
@@ -272,6 +426,6 @@ export class DashboardAssistantComponent {
       if (body?.errors?.['message']?.[0]) return body.errors['message'][0];
       if (body?.message) return body.message;
     }
-    return 'Impossible de répondre pour le moment.';
+    return this.t.translate('ops.dashboard.assistant.reply_failed');
   }
 }

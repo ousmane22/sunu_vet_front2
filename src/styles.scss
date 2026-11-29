@@ -6,15 +6,17 @@
 @layer base {
   html,
   body {
-    height: 100%;
-    overflow: hidden;
+    min-height: 100%;
+  }
+
+  body {
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 
   app-root {
     display: block;
-    height: 100dvh;
-    max-height: 100dvh;
-    overflow: hidden;
+    min-height: 100dvh;
   }
 }
 

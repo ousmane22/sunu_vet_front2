@@ -36,6 +36,11 @@ export class BusinessService {
     );
   }
 
+  /** Supprime l'entreprise (le nom exact doit être confirmé, vérifié aussi côté serveur). */
+  deleteBusiness(id: number, confirmName: string): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${this.apiUrl}/${id}`, { body: { confirm_name: confirmName } });
+  }
+
   getBusinessDetails(id: number): Observable<{ data: Business }> {
     return this.http.get<{ data: Business }>(`${this.apiUrl}/${id}`);
   }

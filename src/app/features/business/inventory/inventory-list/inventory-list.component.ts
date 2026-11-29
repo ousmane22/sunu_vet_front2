@@ -1,4 +1,5 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
+import { persistSignal, persistControl } from '../../../../core/utils/view-state.util';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { InventoryService } from '../../services/inventory.service';
@@ -27,15 +28,15 @@ export class InventoryListComponent implements OnInit {
   isLoading = signal(true);
   isStarting = signal(false);
   error = signal<string | null>(null);
-  statusFilter = signal('');
-  currentPage = signal(1);
+  statusFilter = persistSignal('inventory.status', signal(''));
+  currentPage = persistSignal('inventory.page', signal(1));
   lastPage = signal(1);
   total = signal(0);
   hasInProgress = signal(false);
   inProgressSessionId = signal<number | null>(null);
 
   ngOnInit(): void {
-    this.load();
+    this.load(this.currentPage());
   }
 
   load(page: number = 1): void {

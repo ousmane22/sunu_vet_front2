@@ -11,17 +11,17 @@
       <!-- Header -->
       <div class="flex items-start justify-between mb-6">
         <div>
-          <h3 class="text-xl font-bold text-gray-900">
+          <h3 class="text-xl font-bold text-black">
             Gérer les permissions
           </h3>
-          <p class="mt-1 text-sm text-gray-500">
-            Rôle : <span class="font-semibold text-gray-700">{{ role().name }}</span>
+          <p class="mt-1 text-sm text-black">
+            Rôle : <span class="font-semibold text-black">{{ role().name }}</span>
           </p>
         </div>
         <button
           type="button"
           (click)="close()"
-          class="text-gray-400 hover:text-gray-600 transition-colors">
+          class="text-black hover:text-black transition-colors">
           <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -50,7 +50,7 @@
               (change)="togglePermission(perm.name)"
               class="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500 focus:ring-2 cursor-pointer" />
             <div class="flex-1">
-              <p class="text-sm font-medium text-gray-900 font-mono">{{ perm.name }}</p>
+              <p class="text-sm font-medium text-black font-mono">{{ perm.name }}</p>
             </div>
             @if (isSelected(perm.name)) {
               <svg class="w-5 h-5 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -60,7 +60,7 @@
           </label>
         }
         @if (allPermissions().length === 0) {
-          <div class="px-4 py-8 text-center text-sm text-gray-400">
+          <div class="px-4 py-8 text-center text-sm text-black">
             Aucune permission disponible
           </div>
         }
@@ -72,7 +72,7 @@
           type="button"
           (click)="close()"
           [disabled]="isSaving()"
-          class="px-5 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-xl hover:bg-gray-50 transition-colors disabled:opacity-50">
+          class="px-5 py-2.5 text-sm font-medium text-black bg-white border border-gray-300 rounded-xl hover:bg-gray-50 transition-colors disabled:opacity-50">
           Annuler
         </button>
         <button

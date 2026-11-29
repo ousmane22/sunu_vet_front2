@@ -1,5 +1,6 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { RouterModule } from '@angular/router';
 import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 import { AuthService } from '../../../auth/services/auth.service';
@@ -9,7 +10,7 @@ import { BusinessStrategyService } from '../../../../core/services/business-stra
 import { StatCardComponent } from '../../../../shared/components/stat-card/stat-card.component';
 import { FormatPricePipe } from '../../../../core/pipes';
 import { DashboardRevenueChartComponent } from './dashboard-revenue-chart.component';
-import { QUICK_STAT_CONFIG } from './quick-stat.config';
+import { QUICK_STAT_CONFIG, type QuickStatItemConfig } from './quick-stat.config';
 import type { BusinessDashboardStats, BusinessProfile } from '../../models';
 
 @Component({
@@ -20,6 +21,7 @@ import type { BusinessDashboardStats, BusinessProfile } from '../../models';
     RouterModule,
     StatCardComponent,
     FormatPricePipe,
+    TranslocoPipe,
     DashboardRevenueChartComponent,
   ],
   providers: [provideCharts(withDefaultRegisterables())],
@@ -43,12 +45,12 @@ export class BusinessDashboardComponent implements OnInit {
 
     return this.rawQuickStatConfig
       .filter(item => isVet || item.key !== 'today_consultations')
-      .map(item => {
+      .map((item): QuickStatItemConfig & { productLabel?: string; suffixText?: string } => {
         if (item.key === 'low_stock_items') {
           return {
             ...item,
-            label: `Alertes ${productLabel}`,
-            suffix: productLabel.toLowerCase(),
+            productLabel,
+            suffixText: productLabel.toLowerCase(),
             theme: 'danger' as const,
           };
         }
@@ -92,26 +94,26 @@ export class BusinessDashboardComponent implements OnInit {
     });
   }
 
-  getGreeting(): string {
+  getGreetingKey(): string {
     const hour = new Date().getHours();
-    if (hour < 12) return 'Bonjour';
-    if (hour < 18) return 'Bon après-midi';
-    return 'Bonsoir';
+    if (hour < 12) return 'ops.dashboard.greeting_morning';
+    if (hour < 18) return 'ops.dashboard.greeting_afternoon';
+    return 'ops.dashboard.greeting_evening';
   }
 
-  getSubscriptionEndLabel(): string {
-    return this.profile()?.is_on_trial ? "période d'essai" : 'abonnement';
+  getSubscriptionEndKey(): string {
+    return this.profile()?.is_on_trial ? 'ops.dashboard.end_trial' : 'ops.dashboard.end_subscription';
   }
 
   quickActions = computed(() => {
     const actions = [
-      { label: 'Point de vente', route: ['/business/pos'] },
-      { label: 'Caisse', route: ['/business/cash-registers'] },
+      { labelKey: 'ops.dashboard.action_pos', route: ['/business/pos'] },
+      { labelKey: 'ops.dashboard.action_cash', route: ['/business/cash-registers'] },
     ];
     if (this.strategyService.isVet()) {
-      actions.push({ label: 'Consultation', route: ['/business/consultations'] });
+      actions.push({ labelKey: 'ops.dashboard.action_consultation', route: ['/business/consultations'] });
     }
-    actions.push({ label: 'Ventes', route: ['/business/sales'] });
+    actions.push({ labelKey: 'ops.dashboard.action_sales', route: ['/business/sales'] });
     return actions;
   });
 }

@@ -1,24 +1,31 @@
 import { Component, input, output, inject, signal, computed, effect, untracked, HostListener, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
+import { Subject, catchError, debounceTime, distinctUntilChanged, of, switchMap, takeUntil } from 'rxjs';
 import { CartService } from '../../../services/cart.service';
 import { ClientService } from '../../../services/client.service';
 import { SaleService } from '../../../services/sale.service';
 import { OpenRegisterSessionService } from '../../../services/open-register-session.service';
+import { PaymentMethodsService } from '../../../services/payment-methods.service';
+import { ProductService } from '../../../services/product.service';
+import { CurrencyService } from '../../../../../core/services/currency.service';
 import { FormatPricePipe } from '../../../../../core/pipes';
 import { calculateDiscountAmount, calculateNetAmount, formatPrice } from '../../../../../core/utils/format.util';
 import { PosCartClientSelectorComponent } from './pos-cart-client-selector.component';
-import type { Client, CreateSalePayload, Sale } from '../../../models';
+import type { Client, CreateSalePayload, PosProduct, Sale } from '../../../models';
 
-export type PaymentMethod = 'cash' | 'card' | 'mobile_money';
+/** Code d'un mode de paiement de la clinique : cash, card, mobile_money ou custom_xxx. */
+export type PaymentMethod = string;
 export type DiscountType = 'amount' | 'percent';
+
+import { CurrencySymbolPipe } from '../../../../../core/pipes/currency-symbol.pipe';
 
 @Component({
     selector: 'app-pos-checkout-modal',
     standalone: true,
-    imports: [
+    imports: [CurrencySymbolPipe, TranslocoPipe, 
         CommonModule,
         ReactiveFormsModule,
         FormatPricePipe,
@@ -89,6 +96,27 @@ export type DiscountType = 'amount' | 'percent';
         border-color: #7c3aed;
       }
 
+      /* Modes personnalisés de la clinique */
+      .pay-method--custom.pay-method--idle {
+        background: #f0fdfa;
+        color: #134e4a;
+        border-color: #99f6e4;
+      }
+      .pay-method--custom.pay-method--idle .pay-method__icon {
+        background: #ccfbf1;
+        color: #0f766e;
+      }
+      .pay-method--custom.pay-method--idle .pay-method__sub { color: #115e59; }
+      .pay-method--custom.pay-method--idle:hover {
+        border-color: #2dd4bf;
+        background: #ccfbf1;
+      }
+      .pay-method--custom.pay-method--active {
+        background: #0f766e;
+        color: #fff;
+        border-color: #0f766e;
+      }
+
       .pay-method--active .pay-method__sub { color: rgba(255,255,255,0.9); }
       .pay-method--active .pay-method__icon {
         background: rgba(255,255,255,0.2);
@@ -98,6 +126,7 @@ export type DiscountType = 'amount' | 'percent';
 })
 export class PosCheckoutModalComponent implements OnInit, OnDestroy {
     private fb = inject(FormBuilder);
+    private t = inject(TranslocoService);
     private clientService = inject(ClientService);
     private saleService = inject(SaleService);
     cartService = inject(CartService);
@@ -124,11 +153,32 @@ export class PosCheckoutModalComponent implements OnInit, OnDestroy {
 
     readonly quickCashAmounts = [5_000, 10_000, 25_000, 50_000, 100_000, 200_000];
 
-    paymentMethods = [
-        { id: 'cash' as PaymentMethod, label: 'Espèces', sub: 'Liquide' },
-        { id: 'card' as PaymentMethod, label: 'Carte', sub: 'Visa / CB' },
-        { id: 'mobile_money' as PaymentMethod, label: 'Mobile', sub: 'Wave / OM' }
-    ];
+    private paymentMethodsService = inject(PaymentMethodsService);
+    private productService = inject(ProductService);
+    private currencyService = inject(CurrencyService);
+
+    // Ajout d'un médicament depuis le résumé de commande (sans fermer la fenêtre)
+    addQuery = signal('');
+    addResults = signal<PosProduct[]>([]);
+    addLoading = signal(false);
+    private readonly addSearch$ = new Subject<string>();
+
+    /** Sous-titres des modes par défaut ; les modes personnalisés n'en ont pas. */
+    private static readonly METHOD_SUBS: Record<string, string> = {
+        cash: 'ops.pos.checkout.sub_cash',
+        card: 'ops.pos.checkout.sub_card',
+        mobile_money: 'ops.pos.checkout.sub_mobile_money',
+    };
+
+    /** Modes de paiement activés dans les paramètres de la clinique. */
+    paymentMethods = computed(() =>
+        this.paymentMethodsService.enabled().map((m) => ({
+            id: m.code as PaymentMethod,
+            label: m.label,
+            sub: PosCheckoutModalComponent.METHOD_SUBS[m.code] ?? 'ops.pos.checkout.sub_other',
+            builtin: m.code in PosCheckoutModalComponent.METHOD_SUBS,
+        })),
+    );
 
     // Client
     clientSearchResults = signal<Client[]>([]);
@@ -219,22 +269,24 @@ export class PosCheckoutModalComponent implements OnInit, OnDestroy {
 
     submitHint = computed((): string | null => {
         if (!this.submitBlocked() || this.isSubmitting()) return null;
-        if (this.cartService.cart().length === 0) return 'Ajoutez au moins un article au panier.';
+        if (this.cartService.cart().length === 0) return 'ops.pos.checkout.hint_add_item';
         if (!this.isEditMode() && this.isPartial() && !this.selectedClient()) {
-            return 'Sélectionnez ou créez un client pour enregistrer un crédit.';
+            return 'ops.pos.checkout.hint_client_for_credit';
         }
         if (this.registerSession.shouldBlock(this.requireOpenRegister(), !!this.activeRegister(), 'pos')) {
-            return 'Ouvrez une caisse pour encaisser.';
+            return 'ops.pos.checkout.hint_open_register';
         }
         return null;
     });
 
-    ctaLabel = computed((): string => {
-        if (this.isEditMode()) return 'Enregistrer les modifications';
+    /** Clé de traduction + paramètres du bouton principal (traduits dans le template). */
+    ctaLabel = computed((): { key: string; params: { amount: string } } => {
+        this.currencyService.currency(); // le libellé suit un changement de devise
+        if (this.isEditMode()) return { key: 'ops.pos.checkout.cta_save_changes', params: { amount: '' } };
         if (this.isPartial()) {
-            return `Encaisser ${formatPrice(this.amountPaid())} (partiel)`;
+            return { key: 'ops.pos.checkout.cta_collect_partial', params: { amount: formatPrice(this.amountPaid()) } };
         }
-        return `Encaisser ${formatPrice(this.netAmount())}`;
+        return { key: 'ops.pos.checkout.cta_collect', params: { amount: formatPrice(this.netAmount()) } };
     });
 
     get paymentMethod(): PaymentMethod {
@@ -250,6 +302,17 @@ export class PosCheckoutModalComponent implements OnInit, OnDestroy {
     }
 
     constructor() {
+        // Si le mode sélectionné n'est plus proposé (ex. « Espèces » décoché), on prend le premier mode actif.
+        effect(() => {
+            const available = this.paymentMethods();
+            untracked(() => {
+                const current = this.form.get('payment_method')!.value;
+                if (!this.isEditMode() && available.length && !available.some((m) => m.id === current)) {
+                    this.form.get('payment_method')!.setValue(available[0].id);
+                }
+            });
+        });
+
         /** Init à l’ouverture uniquement — pas de suivi de netAmount (évite boucles / crash navigateur). */
         effect(() => {
             if (!this.isOpen()) return;
@@ -289,19 +352,38 @@ export class PosCheckoutModalComponent implements OnInit, OnDestroy {
 
         if (inField) return;
 
-        if (event.key === 'F1') {
-            event.preventDefault();
-            this.setPaymentMethod('cash');
-        } else if (event.key === 'F2') {
-            event.preventDefault();
-            this.setPaymentMethod('card');
-        } else if (event.key === 'F3') {
-            event.preventDefault();
-            this.setPaymentMethod('mobile_money');
+        // F1…F9 : modes de paiement actifs, dans l'ordre affiché.
+        const fKey = /^F([1-9])$/.exec(event.key);
+        if (fKey) {
+            const method = this.paymentMethods()[Number(fKey[1]) - 1];
+            if (method) {
+                event.preventDefault();
+                this.setPaymentMethod(method.id);
+            }
         }
     }
 
     ngOnInit() {
+        // Recherche de médicaments à ajouter à la vente (anti-rebond, résultats récents seulement).
+        this.addSearch$.pipe(
+            debounceTime(250),
+            distinctUntilChanged(),
+            switchMap((q) => {
+                if (q.trim().length < 1) {
+                    this.addLoading.set(false);
+                    return of(null);
+                }
+                this.addLoading.set(true);
+                return this.productService.getForPos({ search: q.trim(), per_page: 8, page: 1 }).pipe(
+                    catchError(() => of(null)),
+                );
+            }),
+            takeUntil(this.destroy$),
+        ).subscribe((res) => {
+            this.addLoading.set(false);
+            this.addResults.set(Array.isArray(res?.data) ? res!.data : []);
+        });
+
         this.form.get('client_search')!.valueChanges.pipe(
             debounceTime(300),
             distinctUntilChanged(),
@@ -415,7 +497,7 @@ export class PosCheckoutModalComponent implements OnInit, OnDestroy {
                 this.showEditClientForm.set(false);
             },
             error: (err) => {
-                this.editClientError.set(err.error?.message ?? 'Erreur lors de la mise à jour.');
+                this.editClientError.set(err.error?.message ?? this.t.translate('ops.pos.checkout.error_update'));
                 this.isSavingClientEdit.set(false);
             },
         });
@@ -455,7 +537,7 @@ export class PosCheckoutModalComponent implements OnInit, OnDestroy {
                 this.createClientForm.reset();
             },
             error: err => {
-                this.createClientError.set(err.error?.message ?? 'Erreur lors de la création.');
+                this.createClientError.set(err.error?.message ?? this.t.translate('ops.pos.checkout.error_create'));
                 this.isCreatingClient.set(false);
             },
         });
@@ -487,12 +569,37 @@ export class PosCheckoutModalComponent implements OnInit, OnDestroy {
     }
 
     paymentMethodShortcut(id: PaymentMethod): string {
-        if (id === 'cash') return 'F1';
-        if (id === 'card') return 'F2';
-        return 'F3';
+        const index = this.paymentMethods().findIndex((m) => m.id === id);
+        return index >= 0 && index < 9 ? `F${index + 1}` : '';
     }
 
     /** Retire une ligne du panier sans fermer le modal ni revenir au POS. */
+    onAddQueryChange(value: string): void {
+        this.addQuery.set(value);
+        if (!value.trim()) this.addResults.set([]);
+        this.addSearch$.next(value);
+    }
+
+    /** Ajoute un médicament au panier depuis la fenêtre de paiement, puis recalcule le montant à encaisser. */
+    addProductToCart(product: PosProduct): void {
+        if (this.isEditMode() || product.stock_quantity <= 0) return;
+        this.cartService.add(product, 1);
+        this.prefillExactAmount();
+        this.addQuery.set('');
+        this.addResults.set([]);
+        this.addSearch$.next('');
+    }
+
+    /** Entrée dans le champ de recherche : ajoute le premier résultat disponible. */
+    addFirstResult(): void {
+        const first = this.addResults().find((p) => p.stock_quantity > 0);
+        if (first) this.addProductToCart(first);
+    }
+
+    isInCart(productId: number): boolean {
+        return this.cartService.cart().some((i) => i.product.id === productId);
+    }
+
     removeCartLine(productId: number): void {
         if (this.isEditMode()) return;
         this.cartService.remove(productId);
@@ -534,7 +641,7 @@ export class PosCheckoutModalComponent implements OnInit, OnDestroy {
     finalizeSale(): void {
         if (this.submitBlocked()) return;
         if (!this.isEditMode() && this.amountDue() > 0 && !this.selectedClient()) {
-            this.errorMessage.set('Sélectionnez ou créez un client pour enregistrer un crédit.');
+            this.errorMessage.set(this.t.translate('ops.pos.checkout.hint_client_for_credit'));
             return;
         }
 
@@ -545,10 +652,13 @@ export class PosCheckoutModalComponent implements OnInit, OnDestroy {
         if (editing) {
             const payload: Record<string, unknown> = {
                 client_id: this.selectedClient()?.id ?? null,
-                payment_method: this.paymentMethod,
                 discount_type: this.discountType,
                 discount_value: +(this.form.get('discount_value')!.value ?? 0),
             };
+            // Un mode désactivé depuis la vente ne bloque pas sa modification : on ne l'envoie que s'il change.
+            if (this.paymentMethod !== editing.payment_method) {
+                payload['payment_method'] = this.paymentMethod;
+            }
 
             this.saleService.update(editing.id, payload).subscribe({
                 next: res => {
@@ -560,7 +670,7 @@ export class PosCheckoutModalComponent implements OnInit, OnDestroy {
                     const errors = err.error?.errors
                         ? Object.values(err.error.errors).flat().join(' ')
                         : null;
-                    this.errorMessage.set(err.error?.message ?? errors ?? 'Erreur lors de la modification.');
+                    this.errorMessage.set(err.error?.message ?? errors ?? this.t.translate('ops.pos.checkout.error_edit'));
                     this.isSubmitting.set(false);
                 },
             });
@@ -586,7 +696,7 @@ export class PosCheckoutModalComponent implements OnInit, OnDestroy {
                 this.close.emit();
             },
             error: err => {
-                this.errorMessage.set(err.error?.message ?? 'Erreur lors de l\'enregistrement.');
+                this.errorMessage.set(err.error?.message ?? this.t.translate('ops.pos.checkout.error_save'));
                 this.isSubmitting.set(false);
             },
         });

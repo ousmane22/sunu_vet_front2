@@ -3,7 +3,6 @@ User-agent: *
 Allow: /
 Allow: /demo
 Allow: /faq
-Allow: /docs
 Allow: /terms
 Allow: /privacy
 Allow: /login

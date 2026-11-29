@@ -1,7 +1,7 @@
 <app-detail-slide-over
   [open]="clientId() != null"
   [loading]="isLoading()"
-  [title]="client()?.name || 'Client'"
+  [title]="client()?.name || ('clinic.clients.col_client' | transloco)"
   [subtitle]="client()?.phone || client()?.email || null"
   panelClass="max-w-xl"
   (closeSlideOver)="close()">
@@ -92,7 +92,7 @@
           [class.shadow-sm]="activeTab() === 'ventes'"
           [class.text-gray-700]="activeTab() !== 'ventes'"
           class="flex-1 py-2 px-2 rounded-lg text-xs font-bold transition-colors">
-          Ventes ({{ sales().length }})
+          {{ 'clinic.clients.tab_sales' | transloco: { count: sales().length } }}
         </button>
         <button type="button" (click)="setTab('consultations')"
           [class.bg-white]="activeTab() === 'consultations'"
@@ -100,7 +100,7 @@
           [class.shadow-sm]="activeTab() === 'consultations'"
           [class.text-gray-700]="activeTab() !== 'consultations'"
           class="flex-1 py-2 px-2 rounded-lg text-xs font-bold transition-colors">
-          Consult. ({{ consultations().length }})
+          {{ 'clinic.clients.tab_consult_short' | transloco: { count: consultations().length } }}
         </button>
         <button type="button" (click)="setTab('clinique')"
           [class.bg-white]="activeTab() === 'clinique'"
@@ -108,7 +108,7 @@
           [class.shadow-sm]="activeTab() === 'clinique'"
           [class.text-gray-700]="activeTab() !== 'clinique'"
           class="flex-1 py-2 px-2 rounded-lg text-xs font-bold transition-colors">
-          Clinique ({{ clientAnimals().length }})
+          {{ 'clinic.clients.tab_patients' | transloco: { count: clientAnimals().length } }}
         </button>
         <button type="button" (click)="setTab('montant')"
           [class.bg-white]="activeTab() === 'montant'"
@@ -131,7 +131,7 @@
         @for (s of sales(); track s.id) {
         <div class="px-4 py-3.5 flex items-center justify-between gap-3">
           <div class="min-w-0">
-            <p class="text-sm font-bold text-black">Vente #{{ s.id }}</p>
+            <p class="text-sm font-bold text-black">{{ 'clinic.clients.sale_number' | transloco: { id: s.id } }}</p>
             <p class="text-xs text-gray-700 font-medium mt-0.5">{{ s.created_at | formatDate }}</p>
           </div>
           <div class="text-right shrink-0">
@@ -155,7 +155,7 @@
         @for (item of consultations(); track item.id) {
         <div class="px-4 py-3.5 flex items-center justify-between gap-3">
           <div class="min-w-0">
-            <p class="text-sm font-bold text-black">Consultation #{{ item.id }}</p>
+            <p class="text-sm font-bold text-black">{{ 'clinic.clients.consultation_number' | transloco: { id: item.id } }}</p>
             <p class="text-xs text-gray-700 font-medium mt-0.5">{{ item.created_at | formatDate }}</p>
           </div>
           <div class="text-right shrink-0">

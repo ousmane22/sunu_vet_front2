@@ -2,6 +2,7 @@ import { Component, inject, signal, computed, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../../services/auth.service';
 import { AlertComponent } from '../../../../shared/components/alert/alert/alert.component';
 import { PhoneCountryInputComponent } from '../../../../shared/components/phone-country-input/phone-country-input.component';
@@ -11,7 +12,7 @@ const RESEND_DELAY_SECONDS = 30;
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, AlertComponent, PhoneCountryInputComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, AlertComponent, PhoneCountryInputComponent, TranslocoPipe],
   templateUrl: './register.component.html',
   styleUrl: './register.component.scss',
 })
@@ -19,6 +20,7 @@ export class RegisterComponent implements OnDestroy {
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
   private router = inject(Router);
+  private t = inject(TranslocoService);
 
   currentStep = signal(1);
   email = signal('');
@@ -59,8 +61,8 @@ export class RegisterComponent implements OnDestroy {
   passwordVisible = signal(false);
 
   steps = [
-    { num: 1, label: 'Clinique & vous', icon: 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4' },
-    { num: 2, label: 'Code & mot de passe', icon: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z' },
+    { num: 1, label: 'auth.register.step1_label', icon: 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4' },
+    { num: 2, label: 'auth.register.step2_label', icon: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z' },
   ];
 
   private passwordMatchValidator(g: FormGroup): { [key: string]: boolean } | null {
@@ -97,7 +99,7 @@ export class RegisterComponent implements OnDestroy {
     this.auth.sendVerificationCode(v.email).subscribe({
       next: () => {
         this.codeSent.set(true);
-        this.successMessage.set('Un code à 6 chiffres a été envoyé à votre adresse email.');
+        this.successMessage.set(this.t.translate('auth.register.code_sent'));
         this.currentStep.set(2);
         this.startResendCountdown();
         this.isLoading.set(false);
@@ -144,9 +146,9 @@ export class RegisterComponent implements OnDestroy {
   private setError(err: { status?: number; error?: { message?: string; errors?: Record<string, string[]> } }): void {
     if (err.status === 422 && err.error?.errors) {
       const first = Object.values(err.error.errors).flat()[0];
-      this.errorMessage.set(first || 'Erreur de validation.');
+      this.errorMessage.set(first || this.t.translate('auth.register.validation_error'));
     } else {
-      this.errorMessage.set(err.error?.message || 'Une erreur est survenue. Veuillez réessayer.');
+      this.errorMessage.set(err.error?.message || this.t.translate('auth.register.generic_error'));
     }
   }
 
@@ -195,7 +197,7 @@ export class RegisterComponent implements OnDestroy {
     this.errorMessage.set(null);
     this.auth.sendVerificationCode(this.email()).subscribe({
       next: () => {
-        this.successMessage.set('Un nouveau code a été envoyé à votre adresse email.');
+        this.successMessage.set(this.t.translate('auth.register.new_code_sent'));
         this.startResendCountdown();
         this.isResending.set(false);
       },

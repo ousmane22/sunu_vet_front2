@@ -351,7 +351,7 @@
                                 class="px-2.5 py-1 rounded-md text-xs font-bold transition-colors">%</button>
                             <button type="button" (click)="discountType.set('amount')"
                                 [ngClass]="discountType() === 'amount' ? 'bg-white text-black' : 'bg-white/10 text-white hover:bg-white/20'"
-                                class="px-2.5 py-1 rounded-md text-xs font-bold transition-colors">CFA</button>
+                                class="px-2.5 py-1 rounded-md text-xs font-bold transition-colors">{{ '' | currencySymbol }}</button>
                             @if (discountType()) {
                             <button type="button" (click)="discountType.set(null); form.patchValue({discount_value: 0})"
                                 class="px-2 py-1 rounded-md text-xs font-bold text-red-300 hover:text-red-200" aria-label="Annuler remise">×</button>
@@ -364,7 +364,7 @@
                             class="w-full bg-white/10 border border-white/20 rounded-lg py-2.5 px-3 text-white text-sm font-bold
                                    focus:outline-none focus:ring-2 focus:ring-white/40" />
                         <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-white/60">
-                            {{ discountType() === 'percent' ? '%' : 'CFA' }}
+                            {{ discountType() === 'percent' ? '%' : ('' | currencySymbol) }}
                         </span>
                     </div>
                     }

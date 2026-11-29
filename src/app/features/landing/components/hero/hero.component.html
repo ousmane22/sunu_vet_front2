@@ -1,44 +1,47 @@
-<section class="relative bg-white text-gray-900 overflow-x-hidden pt-6 pb-20 sm:pb-28 md:pb-32">
-  <!-- Decorative background elements -->
-  <div class="absolute inset-0 z-0 pointer-events-none">
-    <!-- Grid pattern -->
-    <div class="absolute inset-0 opacity-[0.03]"
-      style="background-image: radial-gradient(circle at 2px 2px, black 1px, transparent 0); background-size: 40px 40px;">
-    </div>
-    <!-- Glowing orbs -->
-    <div class="absolute -top-24 -left-24 w-96 h-96 bg-primary-200 rounded-full blur-[120px] opacity-40"></div>
-    <div class="absolute top-1/2 -right-24 w-80 h-80 bg-primary-100 rounded-full blur-[100px] opacity-40"></div>
+<section class="relative bg-[#16224a] text-white overflow-x-hidden pt-28 pb-16 sm:pb-20 md:pt-32 md:pb-24">
+  <!-- Photo en filigrane sur fond bleu nuit -->
+  <div class="absolute inset-0 z-0 pointer-events-none" aria-hidden="true">
+    <img
+      src="images/hero-veterinaire.jpg"
+      srcset="images/hero-veterinaire-768.webp 768w, images/hero-veterinaire-1536.webp 1536w"
+      sizes="100vw"
+      width="1536"
+      height="1024"
+      fetchpriority="high"
+      alt=""
+      class="w-full h-full object-cover object-[60%_20%]"
+    />
+    <div class="absolute inset-0 bg-[#16224a]/85"></div>
+    <div class="absolute inset-0 bg-gradient-to-b from-[#16224a]/40 via-transparent to-[#16224a]/60"></div>
   </div>
 
-  <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
+  <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10 lg:py-16 xl:py-24">
     <div class="flex flex-col lg:flex-row items-center justify-between gap-10 sm:gap-14 lg:gap-20 min-w-0">
       <!-- Left Content -->
       <div class="flex-1 min-w-0 text-center lg:text-left max-w-2xl w-full">
         <div
-          class="inline-flex flex-wrap items-center justify-center gap-2 mb-6 sm:mb-8 px-4 sm:px-5 py-2 sm:py-2.5 bg-primary-50 border border-primary-100 rounded-full text-xs sm:text-sm font-semibold text-primary-700 animate-fade-in max-w-full text-center">
+          class="inline-flex flex-wrap items-center justify-center gap-2 mb-6 sm:mb-8 px-4 sm:px-5 py-2 sm:py-2.5 bg-white/10 border border-white/20 rounded-full text-xs sm:text-sm font-semibold text-white animate-fade-in max-w-full text-center">
           <span class="flex h-2 w-2 relative">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75"></span>
+            <span class="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75"></span>
             <span class="relative inline-flex rounded-full h-2 w-2 bg-primary-500"></span>
           </span>
-          Solution complète pour cliniques vétérinaires
+          {{ 'landing.hero.badge' | transloco }}
         </div>
 
         <h1 class="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-extrabold mb-6 sm:mb-8 tracking-tight leading-[1.12] px-1">
-          Gérez votre clinique vétérinaire
-          <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-primary-400"> avec excellence</span>
+          {{ 'landing.hero.title' | transloco }}
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-300 to-primary-100">{{ 'landing.hero.title_accent' | transloco }}</span>
         </h1>
 
-        <p class="text-base sm:text-lg md:text-xl text-gray-600 mb-8 sm:mb-10 leading-relaxed font-medium px-1">
-          SunuVet simplifie chaque aspect de votre pratique quotidienne&nbsp;: consultations, gestion des stocks, caisse et suivi patient.
-          Gagnez du temps pour ce qui compte vraiment&nbsp;:
-          <span class="text-primary-600 font-semibold">la santé animale</span>.
+        <p class="text-base sm:text-lg md:text-xl text-white/85 mb-8 sm:mb-10 leading-relaxed font-medium px-1">
+          {{ 'landing.hero.lead_before' | transloco }}<span class="text-primary-200 font-semibold">{{ 'landing.hero.lead_highlight' | transloco }}</span>{{ 'landing.hero.lead_after' | transloco }}
         </p>
 
         <div class="flex flex-col sm:flex-row gap-5 justify-center lg:justify-start">
           <button type="button" (click)="actions.goToRegister()"
-            class="group relative px-8 sm:px-10 py-4 sm:py-5 bg-primary-600 text-white rounded-2xl font-bold text-base sm:text-lg hover:bg-primary-500 transition-all shadow-xl shadow-primary-600/30 transform hover:-translate-y-1 overflow-hidden inline-flex items-center justify-center text-center cursor-pointer border-0 w-full sm:w-auto">
+            class="group relative px-8 sm:px-10 py-4 sm:py-5 bg-primary-500 text-white rounded-2xl font-bold text-base sm:text-lg hover:bg-primary-400 transition-all shadow-xl shadow-black/30 transform hover:-translate-y-1 overflow-hidden inline-flex items-center justify-center text-center cursor-pointer border-0 w-full sm:w-auto">
             <span class="relative z-10 flex items-center justify-center gap-2">
-              Essai gratuit 30 jours
+              {{ 'landing.hero.cta_trial' | transloco }}
               <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor"
                 viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -46,33 +49,14 @@
             </span>
           </button>
           <button type="button" (click)="actions.openDemo()"
-            class="w-full sm:w-auto px-8 sm:px-10 py-4 sm:py-5 bg-white border-2 border-gray-200 text-gray-700 rounded-2xl font-bold text-base sm:text-lg hover:border-primary-600 hover:text-primary-600 transition-all transform hover:-translate-y-1 inline-flex items-center justify-center cursor-pointer">
-            Voir la démo
+            class="w-full sm:w-auto px-8 sm:px-10 py-4 sm:py-5 bg-transparent border-2 border-white/60 text-white rounded-2xl font-bold text-base sm:text-lg hover:bg-white/10 hover:border-white transition-all transform hover:-translate-y-1 inline-flex items-center justify-center cursor-pointer">
+            {{ 'landing.hero.cta_demo' | transloco }}
           </button>
         </div>
+
       </div>
 
-      <!-- Right Dashboard Mockup -->
-      <div class="flex-1 min-w-0 w-full max-w-2xl relative group">
-        <div class="absolute -top-10 -right-10 w-24 h-24 bg-primary-400/20 rounded-full blur-2xl animate-pulse pointer-events-none"></div>
-        <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-primary-600/20 rounded-full blur-3xl animate-pulse pointer-events-none"
-          style="animation-delay: 1s"></div>
-
-        <app-landing-dashboard-preview
-          variant="hero"
-          class="block w-full max-w-full transform transition-all duration-700 md:group-hover:scale-[1.01]"
-        />
-      </div>
     </div>
-  </div>
-
-  <!-- Modern Wave Bottom -->
-  <div class="absolute bottom-0 left-0 right-0 z-20 pointer-events-none">
-    <svg viewBox="0 0 1440 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full translate-y-2">
-      <path
-        d="M0,128L48,122.7C96,117,192,107,288,117.3C384,128,480,160,576,170.7C672,181,768,171,864,144C960,117,1056,75,1152,69.3C1248,64,1344,96,1392,112L1440,128L1440,200L1392,200C1344,200,1248,200,1152,200C1056,200,960,200,864,200C768,200,672,200,576,200C480,200,384,200,288,200C192,200,96,200,48,200L0,200Z"
-        fill="#F9FAFB" />
-    </svg>
   </div>
 
 </section>
@@ -80,6 +64,12 @@
 <style>
   .animate-fade-in {
     animation: fadeIn 0.8s ease-out forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-fade-in {
+      animation: none;
+    }
   }
 
   @keyframes fadeIn {

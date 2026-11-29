@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { HttpClient } from '@angular/common/http';
 import { finalize } from 'rxjs/operators';
 import { environment } from '../../../../../environments/environment';
@@ -18,12 +19,14 @@ export interface LandingPlan {
   max_animals: number | null;
   features: string[];
   is_popular: boolean;
+  /** Défini uniquement pour les plans de repli (textes traduits localement). */
+  i18n?: 'trial' | 'monthly' | 'yearly';
 }
 
 @Component({
   selector: 'app-pricing',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   templateUrl: './pricing.component.html',
   styleUrl: './pricing.component.scss',
 })
@@ -106,73 +109,86 @@ export class PricingComponent implements OnInit {
     };
   }
 
-  priceLabel(plan: LandingPlan): string {
+  /** Montant en gros, devise en petit (évite le retour à la ligne du prix). */
+  priceParts(plan: LandingPlan): { amount: string; currency: string; free: boolean } {
     if (plan.slug === 'trial' || plan.price <= 0) {
-      return 'Gratuit';
+      return { amount: '', currency: '', free: true };
     }
-    return plan.formatted_price;
+    return { amount: new Intl.NumberFormat('fr-FR').format(plan.price), currency: plan.currency, free: false };
   }
 
-  priceSuffix(plan: LandingPlan): string {
+  /** Équivalent mensuel du plan annuel, pour le comparer au mensuel. */
+  monthlyEquivalent(plan: LandingPlan): string | null {
+    // L'API renvoie la durée en jours / 30 (ex. 12,17) : on arrondit au nombre de mois entier.
+    const months = Math.round(plan.duration_in_months);
+    if (plan.slug !== 'yearly' || plan.price <= 0 || months <= 1) {
+      return null;
+    }
+    return new Intl.NumberFormat('fr-FR').format(Math.round(plan.price / months));
+  }
+
+  /** Clé de traduction du libellé du bouton. */
+  ctaKey(plan: LandingPlan): string {
+    return plan.slug === 'trial' || plan.price <= 0 ? 'cta_free' : 'cta_trial';
+  }
+
+  /** Clé de traduction du suffixe de prix. */
+  priceSuffixKey(plan: LandingPlan): string {
     if (plan.slug === 'trial' || plan.price <= 0) {
-      return ' · 30 jours';
+      return 'suffix_trial';
     }
     if (plan.slug === 'yearly') {
-      return '/an';
+      return 'suffix_year';
     }
-    return '/mois';
+    return 'suffix_month';
   }
 
   getDefaultPlans(): LandingPlan[] {
     return [
       {
         id: 1,
-        name: 'Essai Gratuit',
+        name: '',
         slug: 'trial',
-        description: "Période d'essai de 30 jours",
+        description: '',
         price: 0,
         formatted_price: '0 XOF',
         currency: 'XOF',
         duration_in_months: 1,
         max_users: 999,
         max_animals: 999999,
-        features: ['Accès complet pendant 30 jours'],
+        features: ['trial_full'],
         is_popular: false,
+        i18n: 'trial',
       },
       {
         id: 2,
-        name: 'Abonnement Mensuel',
+        name: '',
         slug: 'monthly',
-        description: 'Abonnement mensuel pour votre clinique vétérinaire',
-        price: 20000,
-        formatted_price: '20 000 XOF',
+        description: '',
+        price: 15000,
+        formatted_price: '15 000 XOF',
         currency: 'XOF',
         duration_in_months: 1,
         max_users: 999,
         max_animals: 999999,
-        features: [
-          'Toutes les fonctionnalités incluses',
-          'Support technique prioritaire',
-        ],
+        features: ['all_features', 'priority_support'],
         is_popular: true,
+        i18n: 'monthly',
       },
       {
         id: 3,
-        name: 'Abonnement Annuel',
+        name: '',
         slug: 'yearly',
-        description: 'Accès complet pendant 1 an (Économisez 40 000 XOF !)',
-        price: 200000,
-        formatted_price: '200 000 XOF',
+        description: '',
+        price: 150000,
+        formatted_price: '150 000 XOF',
         currency: 'XOF',
         duration_in_months: 12,
         max_users: 999,
         max_animals: 999999,
-        features: [
-          'Toutes les fonctionnalités incluses',
-          'Support technique prioritaire',
-          'Formation offerte',
-        ],
+        features: ['all_features', 'priority_support', 'free_training'],
         is_popular: false,
+        i18n: 'yearly',
       },
     ];
   }

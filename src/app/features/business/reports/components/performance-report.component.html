@@ -1,62 +1,69 @@
-<div class="space-y-6">
-    <!-- Bandeau synthèse -->
-    <div class="rounded-2xl bg-slate-900 text-white p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 overflow-hidden relative">
-        <div class="absolute -right-8 -top-8 w-40 h-40 rounded-full bg-primary-500/20 blur-2xl"></div>
-        <div class="relative">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Période analysée</p>
-            <p class="mt-1 text-2xl md:text-3xl font-black">{{ data.summary.total_collected | formatPrice }}</p>
-            <p class="text-sm text-slate-400 mt-1">encaissé sur {{ data.summary.total_net | formatPrice }} facturé</p>
+<div class="space-y-8">
+    <!-- Chiffre héros -->
+    <div class="rounded-2xl bg-white ring-1 ring-slate-200/70 p-6 md:p-8 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-10 items-center">
+        <div class="md:col-span-2">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-black">{{ 'ops.reports.performance.collected_period' | transloco }}</p>
+            <p class="mt-2 text-4xl md:text-5xl font-black text-black tracking-tight">{{ data.summary.total_collected | formatPrice }}</p>
+            <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-black">
+                <app-report-delta [current]="data.summary.total_collected" [previous]="previous?.summary?.total_collected" />
+                <span>{{ 'ops.reports.performance.on_billed_before' | transloco }} <strong>{{ data.summary.total_net | formatPrice }}</strong> {{ 'ops.reports.performance.billed_after' | transloco }}</span>
+            </div>
         </div>
-        <div class="relative flex items-center gap-4">
-            <div class="text-right">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Taux d'encaissement</p>
-                <p class="text-3xl font-black text-emerald-400">{{ collectionRate }}%</p>
+        <div>
+            <div class="flex items-end justify-between mb-2">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-black">{{ 'ops.reports.performance.collection_rate' | transloco }}</p>
+                <p class="text-2xl font-black text-black">{{ collectionRate }}%</p>
             </div>
-            <div class="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center ring-1 ring-white/20">
-                <i class="fas fa-chart-pie text-2xl text-primary-300"></i>
+            <div class="h-3 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full bg-primary-600 transition-all" [style.width.%]="collectionRate"></div>
             </div>
+            <p class="mt-2 text-xs font-medium text-black">{{ 'ops.reports.performance.remaining' | transloco: { amount: ((data.summary.total_net - data.summary.total_collected) | formatPrice) } }}</p>
         </div>
     </div>
 
     <!-- KPIs -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4"
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6"
          [ngClass]="strategyService.isVet() ? 'lg:grid-cols-4' : 'lg:grid-cols-3'">
         <app-report-kpi-card
             accent="emerald"
             icon="fas fa-money-bill-wave"
-            label="Encaissé"
+            [label]="'ops.reports.performance.kpi_collected' | transloco"
+            [current]="data.summary.total_collected" [previous]="previous?.summary?.total_collected"
             [value]="data.summary.total_collected | formatPrice"
-            [hint]="data.summary.total_net > data.summary.total_collected ? 'Facturé : ' + (data.summary.total_net | formatPrice) : '100% de la période encaissée'"
+            [hint]="data.summary.total_net > data.summary.total_collected ? ('ops.reports.performance.hint_billed' | transloco: { amount: (data.summary.total_net | formatPrice) }) : ('ops.reports.performance.hint_all_collected' | transloco)"
         />
         <app-report-kpi-card
             accent="blue"
             icon="fas fa-shopping-cart"
-            label="Ventes"
-            [value]="data.summary.sales_count + ' factures'"
-            [hint]="(data.summary.sales_collected | formatPrice) + ' encaissé · ' + (data.summary.sales_net | formatPrice) + ' facturé'"
-            [badge]="data.summary.sales_partial_count > 0 ? data.summary.sales_partial_count + ' partielle(s)' : ''"
+            [label]="'ops.reports.performance.kpi_sales' | transloco"
+            [current]="data.summary.sales_net" [previous]="previous?.summary?.sales_net"
+            [value]="'ops.reports.performance.invoices' | transloco: { count: data.summary.sales_count }"
+            [hint]="'ops.reports.performance.collected_billed' | transloco: { collected: (data.summary.sales_collected | formatPrice), billed: (data.summary.sales_net | formatPrice) }"
+            [badge]="data.summary.sales_partial_count > 0 ? ('ops.reports.performance.partial' | transloco: { count: data.summary.sales_partial_count }) : ''"
         />
         @if (strategyService.isVet()) {
         <app-report-kpi-card
             accent="violet"
             icon="fas fa-stethoscope"
-            label="Consultations"
-            [value]="data.summary.consultations_count + ' actes'"
-            [hint]="(data.summary.consultations_collected | formatPrice) + ' encaissé · ' + (data.summary.consultations_net | formatPrice) + ' facturé'"
-            [badge]="data.summary.consultations_partial_count > 0 ? data.summary.consultations_partial_count + ' partielle(s)' : ''"
+            [label]="'ops.reports.performance.kpi_consultations' | transloco"
+            [current]="data.summary.consultations_net" [previous]="previous?.summary?.consultations_net"
+            [value]="'ops.reports.performance.acts' | transloco: { count: data.summary.consultations_count }"
+            [hint]="'ops.reports.performance.collected_billed' | transloco: { collected: (data.summary.consultations_collected | formatPrice), billed: (data.summary.consultations_net | formatPrice) }"
+            [badge]="data.summary.consultations_partial_count > 0 ? ('ops.reports.performance.partial' | transloco: { count: data.summary.consultations_partial_count }) : ''"
         />
         }
         <app-report-kpi-card
             accent="rose"
             icon="fas fa-user-clock"
-            label="Nouveaux crédits"
+            [label]="'ops.reports.performance.kpi_new_credits' | transloco"
+            [current]="data.new_debts" [previous]="previous?.new_debts" [invertDelta]="true"
             [value]="data.new_debts | formatPrice"
-            hint="Reste dû sur factures partielles créées sur la période"
+            [hint]="'ops.reports.performance.new_credits_hint' | transloco"
         />
     </div>
 
-    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <app-report-panel title="Modes de paiement" subtitle="Répartition des encaissements" icon="fas fa-wallet">
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+        <app-report-panel [title]="'ops.reports.performance.payment_title' | transloco" [subtitle]="'ops.reports.performance.payment_subtitle' | transloco" icon="fas fa-wallet">
             @if (data.payments.length) {
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
                 <div class="h-52 sm:h-56">
@@ -66,56 +73,56 @@
                     @for (pay of data.payments; track pay.payment_method) {
                     <div class="rounded-xl bg-slate-50 p-3 ring-1 ring-slate-100">
                         <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="flex items-center gap-2 text-sm font-bold text-slate-700">
+                            <span class="flex items-center gap-2 text-sm font-bold text-black">
                                 <span class="w-2.5 h-2.5 rounded-full" [class]="paymentColor(pay.payment_method)"></span>
                                 {{ getPaymentLabel(pay.payment_method) }}
                             </span>
-                            <span class="text-sm font-black text-slate-900">{{ pay.total | formatPrice }}</span>
+                            <span class="text-sm font-black text-black">{{ pay.total | formatPrice }}</span>
                         </div>
                         <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden">
                             <div class="h-full rounded-full bg-primary-500 transition-all" [style.width.%]="paymentShare(pay.total)"></div>
                         </div>
-                        <p class="text-[10px] font-bold text-slate-400 mt-1 text-right">{{ paymentShare(pay.total) }}%</p>
+                        <p class="text-[10px] font-bold text-black mt-1 text-right">{{ paymentShare(pay.total) }}%</p>
                     </div>
                     }
                 </div>
             </div>
             } @else {
-            <app-report-empty-state message="Aucun encaissement sur cette période." icon="fas fa-wallet" />
+            <app-report-empty-state [message]="'ops.reports.performance.no_payments' | transloco" icon="fas fa-wallet" />
             }
         </app-report-panel>
 
-        <app-report-panel title="Top ventes" subtitle="Articles et prestations les plus performants" icon="fas fa-medal">
+        <app-report-panel [title]="'ops.reports.performance.top_title' | transloco" [subtitle]="'ops.reports.performance.top_subtitle' | transloco" icon="fas fa-medal">
             @if (data.top_articles.length) {
             <div class="h-56 mb-5">
-                <canvas baseChart [type]="'bar'" [data]="topArticlesChartData" [options]="topArticlesChartOptions"></canvas>
+                <canvas baseChart [type]="'bar'" [data]="topArticlesChartData" [options]="topArticlesChartOptions" [plugins]="labelsPlugin"></canvas>
             </div>
             <div class="overflow-x-auto -mx-1">
                 <table class="w-full min-w-[420px] text-left">
                     <thead>
                         <tr class="border-b border-slate-100">
-                            <th class="pb-3 pr-4 text-[10px] font-black uppercase tracking-wider text-slate-400">#</th>
-                            <th class="pb-3 pr-4 text-[10px] font-black uppercase tracking-wider text-slate-400">Produit</th>
-                            <th class="pb-3 pr-4 text-[10px] font-black uppercase tracking-wider text-slate-400 text-center">Qté</th>
-                            <th class="pb-3 text-[10px] font-black uppercase tracking-wider text-slate-400 text-right">Total</th>
+                            <th class="pb-3 pr-4 text-[10px] font-black uppercase tracking-wider text-black">#</th>
+                            <th class="pb-3 pr-4 text-[10px] font-black uppercase tracking-wider text-black">{{ 'ops.reports.performance.col_product' | transloco }}</th>
+                            <th class="pb-3 pr-4 text-[10px] font-black uppercase tracking-wider text-black text-center">{{ 'ops.reports.performance.col_qty' | transloco }}</th>
+                            <th class="pb-3 text-[10px] font-black uppercase tracking-wider text-black text-right">{{ 'ops.reports.performance.col_total' | transloco }}</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-50">
+                    <tbody class="divide-y divide-slate-100 [&>tr:nth-child(even)]:bg-slate-50/60">
                         @for (art of data.top_articles; track art.name; let i = $index) {
                         <tr class="hover:bg-slate-50/80">
                             <td class="py-3 pr-4">
-                                <span class="inline-flex w-7 h-7 items-center justify-center rounded-lg bg-slate-100 text-xs font-black text-slate-600">{{ i + 1 }}</span>
+                                <span class="inline-flex w-7 h-7 items-center justify-center rounded-lg bg-slate-100 text-xs font-black text-black">{{ i + 1 }}</span>
                             </td>
-                            <td class="py-3 pr-4 font-semibold text-slate-800 text-sm">{{ art.name }}</td>
-                            <td class="py-3 pr-4 text-center text-sm font-bold text-slate-600">{{ art.qty | number:'1.0-0' }}</td>
-                            <td class="py-3 text-right text-sm font-black text-slate-900">{{ art.total | formatPrice }}</td>
+                            <td class="py-3 pr-4 font-semibold text-black text-sm">{{ art.name }}</td>
+                            <td class="py-3 pr-4 text-center text-sm font-bold text-black">{{ art.qty | number:'1.0-0' }}</td>
+                            <td class="py-3 text-right text-sm font-black text-black">{{ art.total | formatPrice }}</td>
                         </tr>
                         }
                     </tbody>
                 </table>
             </div>
             } @else {
-            <app-report-empty-state message="Aucune vente enregistrée." icon="fas fa-box-open" />
+            <app-report-empty-state [message]="'ops.reports.performance.no_sales' | transloco" icon="fas fa-box-open" />
             }
         </app-report-panel>
     </div>

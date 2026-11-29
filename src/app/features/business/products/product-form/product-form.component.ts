@@ -1,5 +1,6 @@
 import { Component, inject, signal, input, output, effect, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProductService } from '../../services/product.service';
 import { CategoryService } from '../../services/category.service';
@@ -9,14 +10,17 @@ import type { Product, Category, ProductType } from '../../models';
 /** Null = annulation, Product = produit créé ou modifié. */
 export type ProductFormResult = Product | null;
 
+import { CurrencySymbolPipe } from '../../../../core/pipes/currency-symbol.pipe';
+
 @Component({
   selector: 'app-product-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [TranslocoPipe, CurrencySymbolPipe, CommonModule, ReactiveFormsModule],
   templateUrl: './product-form.component.html',
 })
 export class ProductFormComponent {
   private fb = inject(FormBuilder);
+  private t = inject(TranslocoService);
   private service = inject(ProductService);
   private categoryService = inject(CategoryService);
   strategyService = inject(BusinessStrategyService);
@@ -171,7 +175,7 @@ export class ProductFormComponent {
       error: (err: any) => {
         this.isSaving.set(false);
         this.errorMessage.set(
-          err.error?.message ?? (err.error?.errors ? Object.values(err.error.errors).flat().join(' ') : 'Erreur lors de l\'enregistrement.')
+          err.error?.message ?? (err.error?.errors ? Object.values(err.error.errors).flat().join(' ') : this.t.translate('stock.products.form.save_error'))
         );
       },
     });

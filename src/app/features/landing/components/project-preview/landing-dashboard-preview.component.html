@@ -36,18 +36,18 @@
               <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
               </svg>
-              Tableau de bord
+              {{ 'landing.dash.dashboard' | transloco }}
             </div>
 
             @for (group of navGroups; track group.title) {
               <div>
-                <p class="px-2 mb-1 text-[9px] font-bold uppercase tracking-widest text-primary-400">{{ group.title }}</p>
+                <p class="px-2 mb-1 text-[9px] font-bold uppercase tracking-widest text-primary-400">{{ 'landing.dash.groups.' + group.title | transloco }}</p>
                 @for (item of group.items; track item.label) {
                   <div class="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-primary-200">
                     <svg class="h-4 w-4 shrink-0 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="item.icon" />
                     </svg>
-                    {{ item.label }}
+                    {{ 'landing.dash.nav.' + item.label | transloco }}
                   </div>
                 }
               </div>
@@ -63,7 +63,7 @@
               </div>
             </div>
             <div class="rounded-lg border border-primary-700 px-2 py-1.5 text-[9px] font-medium text-center text-primary-100">
-              Déconnexion
+              {{ 'landing.dash.logout' | transloco }}
             </div>
           </div>
         </aside>
@@ -79,7 +79,7 @@
               <div class="min-w-0">
                 <p class="text-xs font-bold text-gray-900 truncate">Clinique Vet Dakar</p>
               </div>
-              <span class="hidden sm:inline-flex px-2 py-0.5 bg-green-100 text-green-700 text-[9px] font-semibold rounded-full">Actif</span>
+              <span class="hidden sm:inline-flex px-2 py-0.5 bg-green-100 text-green-700 text-[9px] font-semibold rounded-full">{{ 'landing.dash.active' | transloco }}</span>
             </div>
             <div class="flex items-center gap-1.5">
               <span class="relative p-1 text-gray-400">
@@ -95,9 +95,9 @@
           <main class="flex-1 p-4 overflow-hidden">
             <header class="mb-3 flex items-start justify-between gap-2">
               <div>
-                <p class="text-[10px] font-medium text-gray-500">Bonjour,</p>
+                <p class="text-[10px] font-medium text-gray-500">{{ 'landing.dash.greeting' | transloco }}</p>
                 <h3 class="text-base font-serif font-bold text-gray-900 leading-tight">Dr. Aminata Diop</h3>
-                <p class="text-[9px] text-gray-400 mt-0.5">Tableau de bord · Clinique vétérinaire</p>
+                <p class="text-[9px] text-gray-400 mt-0.5">{{ 'landing.dash.subtitle' | transloco }}</p>
               </div>
             </header>
 
@@ -106,7 +106,7 @@
                 @let theme = statThemeClasses(stat.theme);
                 <div class="rounded-xl border border-gray-200 bg-white p-2.5 shadow-sm">
                   <div class="flex items-start justify-between gap-1 mb-1.5">
-                    <p class="text-[7px] font-bold uppercase tracking-wide text-gray-400 leading-tight">{{ stat.label }}</p>
+                    <p class="text-[7px] font-bold uppercase tracking-wide text-gray-400 leading-tight">{{ 'landing.dash.stats.' + stat.key + '.label' | transloco }}</p>
                     <div class="p-1 rounded-md shrink-0" [ngClass]="theme.iconBg">
                       <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="stat.iconPath" />
@@ -115,7 +115,7 @@
                   </div>
                   <div class="flex items-baseline gap-1 flex-wrap">
                     <span class="text-sm font-bold tabular-nums leading-none" [ngClass]="theme.valueClass">{{ stat.value }}</span>
-                    <span class="text-[8px] font-medium" [ngClass]="theme.suffixClass">{{ stat.suffix }}</span>
+                    <span class="text-[8px] font-medium" [ngClass]="theme.suffixClass">{{ 'landing.dash.stats.' + stat.key + '.suffix' | transloco }}</span>
                   </div>
                 </div>
               }
@@ -125,18 +125,18 @@
               <div class="relative overflow-hidden rounded-xl bg-primary-700 text-white p-3 shadow-md">
                 <div class="absolute -right-3 -bottom-3 w-16 h-16 rounded-full bg-white/10"></div>
                 <div class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/5"></div>
-                <p class="text-[8px] font-bold uppercase tracking-wider text-primary-100">Encaissé aujourd'hui</p>
+                <p class="text-[8px] font-bold uppercase tracking-wider text-primary-100">{{ 'landing.dash.paid_today' | transloco }}</p>
                 <p class="text-base font-serif font-bold tabular-nums mt-1">847&nbsp;500&nbsp;F</p>
               </div>
               <div class="rounded-xl border border-amber-100 bg-[#faf6ef] p-3 shadow-sm">
-                <p class="text-[8px] font-bold uppercase tracking-wider text-amber-800/70">Encaissé ce mois</p>
+                <p class="text-[8px] font-bold uppercase tracking-wider text-amber-800/70">{{ 'landing.dash.paid_month' | transloco }}</p>
                 <p class="text-base font-serif font-bold text-gray-900 tabular-nums mt-1">4&nbsp;250&nbsp;000&nbsp;F</p>
               </div>
             </div>
 
             <div class="grid preview-bottom-grid gap-2">
               <div class="rounded-xl border border-gray-200 bg-white p-3 shadow-sm min-w-0">
-                <p class="text-[8px] font-bold uppercase tracking-wider text-gray-400 mb-2">Encaissements · 7 jours</p>
+                <p class="text-[8px] font-bold uppercase tracking-wider text-gray-400 mb-2">{{ 'landing.dash.chart_title' | transloco }}</p>
                 <div class="flex items-end gap-1 h-16">
                   @for (day of chartDays; track day.label) {
                     <div class="flex-1 flex flex-col items-center justify-end h-full gap-1">
@@ -144,14 +144,14 @@
                         class="chart-bar w-full rounded-t-md bg-gradient-to-t from-primary-600 to-primary-400 origin-bottom"
                         [style.height.%]="day.value"
                       ></div>
-                      <span class="text-[7px] font-medium text-gray-400">{{ day.label }}</span>
+                      <span class="text-[7px] font-medium text-gray-400">{{ 'landing.dash.days.' + day.label | transloco }}</span>
                     </div>
                   }
                 </div>
               </div>
 
               <div class="rounded-xl border border-gray-200 bg-white p-3 shadow-sm min-w-0">
-                <p class="text-[8px] font-bold uppercase tracking-wider text-gray-400 mb-2">Activité récente</p>
+                <p class="text-[8px] font-bold uppercase tracking-wider text-gray-400 mb-2">{{ 'landing.dash.recent' | transloco }}</p>
                 <div class="space-y-2">
                   @for (item of recentActivity; track item.detail) {
                     <div class="flex items-start gap-2">
@@ -162,10 +162,10 @@
                         [class.bg-amber-500]="item.tone === 'amber'"
                       ></span>
                       <div class="min-w-0 flex-1">
-                        <p class="text-[9px] font-semibold text-gray-800 truncate">{{ item.type }}</p>
-                        <p class="text-[8px] text-gray-500 truncate">{{ item.detail }}</p>
+                        <p class="text-[9px] font-semibold text-gray-800 truncate">{{ 'landing.dash.activity.' + item.type | transloco }}</p>
+                        <p class="text-[8px] text-gray-500 truncate">{{ 'landing.dash.activity.' + item.detail | transloco }}</p>
                       </div>
-                      <span class="text-[8px] text-gray-400 shrink-0">{{ item.time }}</span>
+                      <span class="text-[8px] text-gray-400 shrink-0">{{ 'landing.dash.time.' + item.time | transloco }}</span>
                     </div>
                   }
                 </div>
@@ -175,7 +175,7 @@
             <div class="mt-3 flex flex-wrap gap-1.5">
               @for (action of quickActions; track action) {
                 <span class="px-2 py-1 rounded-full text-[9px] font-semibold bg-white border border-gray-200 text-gray-700 shadow-sm">
-                  {{ action }}
+                  {{ 'landing.dash.actions.' + action | transloco }}
                 </span>
               }
             </div>

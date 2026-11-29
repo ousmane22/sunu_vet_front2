@@ -2,6 +2,7 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { subscriptionPaymentLabel } from '../../../core/utils/payment-labels.util';
 import { SuperAdminService, RevenuePaymentItem, RevenueFilters } from '../services/super-admin.service';
 
 @Component({
@@ -13,6 +14,7 @@ import { SuperAdminService, RevenuePaymentItem, RevenueFilters } from '../servic
 export class RevenueComponent implements OnInit {
   private superAdminService = inject(SuperAdminService);
   private fb = inject(FormBuilder);
+  methodLabel = subscriptionPaymentLabel;
 
   payments = signal<RevenuePaymentItem[]>([]);
   total = signal(0);

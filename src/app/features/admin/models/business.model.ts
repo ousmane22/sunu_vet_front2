@@ -56,6 +56,10 @@ export interface SubscriptionPayment {
     status: 'pending' | 'completed' | 'failed' | 'refunded';
     payment_method: string | null;
     transaction_id: string | null;
+    /** online = payé par la clinique via Paxity ; manual = saisi par le super-admin. */
+    source?: 'online' | 'manual';
+    charged_amount?: number | null;
+    charged_currency?: string | null;
     paid_at: string | null;
     created_at?: string;
 }

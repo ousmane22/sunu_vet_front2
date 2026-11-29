@@ -13,10 +13,10 @@ import { formatPrice } from '../../../../core/utils/format.util';
     <div class="rounded-2xl border border-gray-100 bg-white p-5 md:p-6 shadow-sm h-full">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
         <div>
-          <h2 class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Revenus plateforme</h2>
-          <p class="text-sm font-semibold text-gray-900 mt-0.5">7 derniers jours</p>
+          <h2 class="text-[11px] font-bold text-black uppercase tracking-wider">Revenus plateforme</h2>
+          <p class="text-sm font-semibold text-black mt-0.5">7 derniers jours</p>
         </div>
-        <p class="text-xs font-medium text-gray-400">Abonnements encaissés</p>
+        <p class="text-xs font-medium text-black">Abonnements encaissés</p>
       </div>
       <div class="h-56 md:h-64">
         <canvas baseChart [type]="'line'" [data]="chartData" [options]="chartOptions"></canvas>

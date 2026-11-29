@@ -12,7 +12,7 @@ export interface SaleItem {
 export interface SalePayment {
     id: number;
     amount: number;
-    payment_method: 'cash' | 'card' | 'mobile_money';
+    payment_method: string;
     note?: string | null;
     paid_at: string;
     user?: { id: number; name: string };
@@ -35,7 +35,7 @@ export interface SaleClient {
 export interface SaleListItem {
     id: number;
     status: 'completed' | 'partial' | 'cancelled';
-    payment_method: 'cash' | 'card' | 'mobile_money';
+    payment_method: string;
     created_at: string;
     total_amount: number;
     discount_amount: number;
@@ -49,7 +49,7 @@ export interface SaleListItem {
 export interface Sale {
     id: number;
     status: 'completed' | 'partial' | 'cancelled';
-    payment_method: 'cash' | 'card' | 'mobile_money';
+    payment_method: string;
     created_at: string;
 
     // Client
@@ -84,8 +84,22 @@ export interface Client {
     created_at?: string;
 }
 
+export interface ClientStats {
+    total_clients: number;
+    new_this_month: number;
+    clients_with_debt: number;
+    total_debt: number;
+}
+
 export interface ClientListResponse {
     data: Client[];
+    meta?: {
+        current_page: number;
+        last_page: number;
+        per_page: number;
+        total: number;
+    };
+    stats?: ClientStats;
 }
 
 import type { Consultation } from './consultation.model';
@@ -124,7 +138,7 @@ export interface SaleSingleResponse {
 
 export interface CreateSalePayload {
     client_id?: number | null;
-    payment_method: 'cash' | 'card' | 'mobile_money';
+    payment_method: string;
     amount_paid: number;
     discount_type?: 'amount' | 'percent' | null;
     discount_value?: number;
@@ -136,7 +150,7 @@ export interface CreateSalePayload {
 
 export interface AddPaymentPayload {
     amount: number;
-    payment_method: 'cash' | 'card' | 'mobile_money';
+    payment_method: string;
     note?: string;
 }
 

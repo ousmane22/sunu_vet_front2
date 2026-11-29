@@ -16,6 +16,8 @@ import { SunuDialogService } from '../../../../shared/services/sunu-dialog.servi
 import { OpenRegisterPromptService } from '../../services/open-register-prompt.service';
 import { OpenRegisterPromptComponent } from '../../../../shared/components/open-register-prompt/open-register-prompt.component';
 
+import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
+
 type ConsultPeriod = 'today' | 'all' | 'custom';
 
 @Component({
@@ -30,6 +32,7 @@ type ConsultPeriod = 'today' | 'all' | 'custom';
     ConsultationDetailComponent,
     FormatPricePipe,
     OpenRegisterPromptComponent,
+    PaginationComponent,
   ],
   templateUrl: './consultations-list.component.html',
 })
@@ -56,8 +59,12 @@ export class ConsultationsListComponent implements OnInit, OnDestroy {
   currentPage = signal(1);
   totalPages = signal(1);
   totalItems = signal(0);
+  perPage = signal(15);
   totalCollected = signal(0);
   totalBilled = signal(0);
+  totalDue = signal(0);
+  completedCount = signal(0);
+  partialCount = signal(0);
 
   selectedPeriod = signal<ConsultPeriod>('today');
 
@@ -72,18 +79,6 @@ export class ConsultationsListComponent implements OnInit, OnDestroy {
       case 'custom': return this.filterForm.value.date || 'Par date';
     }
   });
-
-  partialCount = computed(() =>
-    this.consultations().filter((c) => c.status === 'partial').length
-  );
-
-  totalDue = computed(() =>
-    this.consultations().reduce((sum, c) => sum + (c.amount_due ?? 0), 0)
-  );
-
-  completedCount = computed(() =>
-    this.consultations().filter((c) => c.status === 'completed').length
-  );
 
   showModal = signal(false);
   consultationToEdit = signal<Consultation | null>(null);
@@ -146,7 +141,7 @@ export class ConsultationsListComponent implements OnInit, OnDestroy {
         : this.filterForm.value.date || this.today;
 
     this.consultationService
-      .getAll({ page, date })
+      .getAll({ page, per_page: this.perPage(), date })
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
         next: (res) => {
@@ -162,15 +157,28 @@ export class ConsultationsListComponent implements OnInit, OnDestroy {
             this.totalPages.set(1);
             this.totalItems.set(list.length);
           }
-          this.totalCollected.set(res?.summary?.total_collected ?? 0);
-          this.totalBilled.set(res?.summary?.total_amount ?? 0);
+          const s = res?.summary;
+          this.totalCollected.set(s?.total_collected ?? 0);
+          this.totalBilled.set(s?.total_amount ?? 0);
+          this.totalDue.set(s?.total_due ?? Math.max(0, (s?.total_amount ?? 0) - (s?.total_collected ?? 0)));
+          this.completedCount.set(s?.completed_count ?? list.filter((c) => c.status === 'completed').length);
+          this.partialCount.set(s?.partial_count ?? list.filter((c) => c.status === 'partial').length);
         },
         error: () => {
           this.consultations.set([]);
           this.totalCollected.set(0);
           this.totalBilled.set(0);
+          this.totalDue.set(0);
+          this.completedCount.set(0);
+          this.partialCount.set(0);
         },
       });
+  }
+
+  changePage(page: number): void {
+    if (page >= 1 && page <= this.totalPages()) {
+      this.loadConsultations(page);
+    }
   }
 
   nextPage(): void {

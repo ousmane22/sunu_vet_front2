@@ -4,13 +4,23 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import type { Payment } from '../models';
 
+export interface PaymentStats {
+    total_amount: number;
+    total_count: number;
+    cash_amount: number;
+    digital_amount: number;
+}
+
 export interface PaymentListResponse {
     data: Payment[];
     meta: {
         current_page: number;
         last_page: number;
+        per_page?: number;
         total: number;
     };
+    stats?: PaymentStats;
+    summary?: PaymentStats;
 }
 
 @Injectable({

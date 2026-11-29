@@ -6,7 +6,7 @@
     <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
       <form [formGroup]="form" (ngSubmit)="onSubmit()" class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
         <h3 class="text-lg font-bold text-gray-900 mb-6">
-          {{ category() ? 'Modifier la catégorie' : 'Nouvelle catégorie' }}
+          {{ (category() ? 'stock.products.category_form.edit' : 'stock.products.category_form.new') | transloco }}
         </h3>
 
         @if (errorMessage()) {
@@ -17,27 +17,27 @@
 
         <div class="space-y-4">
           <div>
-            <label for="cat_name" class="block text-sm font-medium text-gray-700">Nom</label>
+            <label for="cat_name" class="block text-sm font-medium text-gray-700">{{ 'stock.products.category_form.name' | transloco }}</label>
             <input type="text" id="cat_name" formControlName="name" class="mt-1 block w-full border-gray-300 rounded-xl shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm p-2.5 border">
           </div>
 
           <div>
-            <label for="cat_desc" class="block text-sm font-medium text-gray-700">Description (optionnelle)</label>
+            <label for="cat_desc" class="block text-sm font-medium text-gray-700">{{ 'stock.products.category_form.description' | transloco }}</label>
             <textarea id="cat_desc" formControlName="description" rows="3" class="mt-1 block w-full border-gray-300 rounded-xl shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm p-2.5 border resize-none"></textarea>
           </div>
 
           <div class="flex items-center">
             <input type="checkbox" id="cat_active" formControlName="is_active" class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded">
-            <label for="cat_active" class="ml-2 block text-sm text-gray-900">Catégorie active</label>
+            <label for="cat_active" class="ml-2 block text-sm text-gray-900">{{ 'stock.products.category_form.active' | transloco }}</label>
           </div>
         </div>
 
         <div class="mt-8 flex justify-end gap-3">
           <button type="button" (click)="onCancel()" class="bg-white py-2 px-4 border border-gray-300 rounded-xl shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
-            Annuler
+            {{ 'stock.products.category_form.cancel' | transloco }}
           </button>
           <button type="submit" [disabled]="form.invalid || isSaving()" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-xl text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50">
-            {{ isSaving() ? 'Enregistrement...' : 'Enregistrer' }}
+            {{ (isSaving() ? 'stock.products.category_form.saving' : 'stock.products.category_form.save') | transloco }}
           </button>
         </div>
       </form>

@@ -1,9 +1,13 @@
+import { Chart } from 'chart.js';
+import { persistSignal } from '../../../core/utils/view-state.util';
 import 'chart.js/auto';
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 
 import { FormsModule } from '@angular/forms';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { getActiveLocale } from '../../../core/i18n/language.service';
 import { ReportService } from '../services/report.service';
 import { TreasuryReport, StockReport, MedicalReport, DebtsReport } from '../models/report.model';
 import { FormatPricePipe } from '../../../core/pipes';
@@ -21,7 +25,13 @@ import { formatPrice } from '../../../core/utils/format.util';
 import { PerformanceReportComponent } from './components/performance-report.component';
 import { PerformanceReport } from '../models/report.model';
 
+Chart.defaults.color = '#000000';
+Chart.defaults.font.weight = 600;
+
+type ReportPreset = 'today' | 'week' | 'days30' | 'month' | 'custom';
 type ReportTab = 'performance' | 'treasury' | 'stock' | 'medical' | 'debts';
+
+import { PaymentMethodsService } from '../services/payment-methods.service';
 
 @Component({
     selector: 'app-reports',
@@ -29,6 +39,7 @@ type ReportTab = 'performance' | 'treasury' | 'stock' | 'medical' | 'debts';
     imports: [
         CommonModule,
         FormsModule,
+        TranslocoPipe,
         TreasuryReportComponent,
         StockReportComponent,
         MedicalReportComponent,
@@ -40,39 +51,53 @@ type ReportTab = 'performance' | 'treasury' | 'stock' | 'medical' | 'debts';
 })
 export class ReportsComponent implements OnInit {
     private reportService = inject(ReportService);
+    private paymentMethodsService = inject(PaymentMethodsService);
     private profileService = inject(BusinessProfileService);
+    private t = inject(TranslocoService);
     strategyService = inject(BusinessStrategyService);
 
-    businessName = signal<string>('Votre clinique');
+    businessName = signal<string>('');
 
-    readonly tabs: { id: ReportTab; label: string; icon: string }[] = [
-        { id: 'performance', label: 'Performance', icon: 'fas fa-chart-line' },
-        { id: 'treasury', label: 'Trésorerie', icon: 'fas fa-cash-register' },
-        { id: 'stock', label: 'Stock', icon: 'fas fa-pills' },
-        { id: 'medical', label: 'Soins', icon: 'fas fa-stethoscope' },
-        { id: 'debts', label: 'Créances', icon: 'fas fa-user-clock' },
+    readonly tabs: { id: ReportTab; labelKey: string; icon: string }[] = [
+        { id: 'performance', labelKey: 'ops.reports.tabs.performance', icon: 'fas fa-chart-line' },
+        { id: 'treasury', labelKey: 'ops.reports.tabs.treasury', icon: 'fas fa-cash-register' },
+        { id: 'stock', labelKey: 'ops.reports.tabs.stock', icon: 'fas fa-pills' },
+        { id: 'medical', labelKey: 'ops.reports.tabs.care', icon: 'fas fa-stethoscope' },
+        { id: 'debts', labelKey: 'ops.reports.tabs.debts', icon: 'fas fa-user-clock' },
     ];
 
-    activeTab = signal<ReportTab>('performance');
+    activeTab = persistSignal('reports.tab', signal<ReportTab>('performance'));
     isLoading = signal(false);
 
     // Filtres (par défaut : semaine courante)
-    startDate = signal(this.getDefaultStartDate());
-    endDate = signal(this.getDefaultEndDate());
+    startDate = persistSignal('reports.start', signal(this.getDefaultStartDate()));
+    endDate = persistSignal('reports.end', signal(this.getDefaultEndDate()));
 
     treasuryData = signal<TreasuryReport | null>(null);
     stockData = signal<StockReport | null>(null);
     medicalData = signal<MedicalReport | null>(null);
     debtsData = signal<DebtsReport | null>(null);
     performanceData = signal<PerformanceReport | null>(null);
+    /** Même rapport sur la période précédente (de durée identique) — sert aux variations « vs période préc. ». */
+    previousPerformance = signal<PerformanceReport | null>(null);
+    previousTreasury = signal<TreasuryReport | null>(null);
+
+    readonly presets: { id: ReportPreset; labelKey: string }[] = [
+        { id: 'today', labelKey: 'ops.reports.presets.today' },
+        { id: 'week', labelKey: 'ops.reports.presets.week' },
+        { id: 'days30', labelKey: 'ops.reports.presets.days30' },
+        { id: 'month', labelKey: 'ops.reports.presets.month' },
+        { id: 'custom', labelKey: 'ops.reports.presets.custom' },
+    ];
+    preset = persistSignal('reports.preset', signal<ReportPreset>('week'));
 
     ngOnInit(): void {
-        this.tabs[2].label = this.strategyService.isVet() ? 'Pharmacie' : 'Stock';
+        this.tabs[2].labelKey = this.strategyService.isVet() ? 'ops.reports.tabs.pharmacy' : 'ops.reports.tabs.stock';
         this.tabs[2].icon = this.strategyService.isVet() ? 'fas fa-pills' : 'fas fa-boxes';
-        this.tabs[3].label = this.strategyService.isVet() ? 'Soins' : 'Activité';
+        this.tabs[3].labelKey = this.strategyService.isVet() ? 'ops.reports.tabs.care' : 'ops.reports.tabs.activity';
         this.tabs[3].icon = this.strategyService.isVet() ? 'fas fa-stethoscope' : 'fas fa-chart-line';
         this.loadProfile();
-        this.switchTab('performance');
+        this.switchTab(this.activeTab());
     }
 
     loadProfile(): void {
@@ -102,7 +127,42 @@ export class ReportsComponent implements OnInit {
     }
 
     onDateChange(): void {
+        this.preset.set('custom');
         this.loadData();
+    }
+
+    applyPreset(id: ReportPreset): void {
+        this.preset.set(id);
+        if (id === 'custom') return;
+        const iso = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+        const today = new Date();
+        let start = new Date(today);
+        let end = new Date(today);
+        if (id === 'week') {
+            start = new Date(this.getDefaultStartDate());
+            end = new Date(this.getDefaultEndDate());
+        } else if (id === 'days30') {
+            start.setDate(today.getDate() - 29);
+        } else if (id === 'month') {
+            start = new Date(today.getFullYear(), today.getMonth(), 1);
+            end = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+        }
+        this.startDate.set(iso(start));
+        this.endDate.set(iso(end));
+        this.loadData();
+    }
+
+    /** Période de même durée qui précède immédiatement la période affichée. */
+    private previousRange(): { start_date: string; end_date: string } {
+        const start = new Date(this.startDate());
+        const end = new Date(this.endDate());
+        const days = Math.round((end.getTime() - start.getTime()) / 86400000) + 1;
+        const prevEnd = new Date(start);
+        prevEnd.setDate(prevEnd.getDate() - 1);
+        const prevStart = new Date(prevEnd);
+        prevStart.setDate(prevStart.getDate() - (days - 1));
+        const iso = (d: Date) => d.toISOString().split('T')[0];
+        return { start_date: iso(prevStart), end_date: iso(prevEnd) };
     }
 
     switchTab(tab: ReportTab): void {
@@ -120,8 +180,16 @@ export class ReportsComponent implements OnInit {
         };
 
         const obs: Record<ReportTab, () => void> = {
-            performance: () => this.reportService.getPerformance(params).subscribe((d: any) => { this.performanceData.set(d); this.finishLoad(); }),
-            treasury: () => this.reportService.getTreasury(params).subscribe((d: any) => { this.treasuryData.set(d); this.finishLoad(); }),
+            performance: () => {
+                this.previousPerformance.set(null);
+                this.reportService.getPerformance(params).subscribe((d: any) => { this.performanceData.set(d); this.finishLoad(); });
+                this.reportService.getPerformance(this.previousRange()).subscribe({ next: (d: any) => this.previousPerformance.set(d), error: () => undefined });
+            },
+            treasury: () => {
+                this.previousTreasury.set(null);
+                this.reportService.getTreasury(params).subscribe((d: any) => { this.treasuryData.set(d); this.finishLoad(); });
+                this.reportService.getTreasury(this.previousRange()).subscribe({ next: (d: any) => this.previousTreasury.set(d), error: () => undefined });
+            },
             stock: () => this.reportService.getStock(params).subscribe((d: any) => { this.stockData.set(d); this.finishLoad(); }),
             medical: () => this.reportService.getMedical(params).subscribe((d: any) => { this.medicalData.set(d); this.finishLoad(); }),
             debts: () => this.reportService.getDebts().subscribe((d: any) => { this.debtsData.set(d); this.finishLoad(); }),
@@ -138,8 +206,8 @@ export class ReportsComponent implements OnInit {
     exportPdf(): void {
         const doc = new jsPDF();
         const tab = this.activeTab();
-        const dateRange = `Période: ${this.startDate()} au ${this.endDate()}`;
-        const bName = this.businessName();
+        const dateRange = this.t.translate('ops.reports.pdf.period', { start: this.startDate(), end: this.endDate() });
+        const bName = this.businessName() || this.t.translate('ops.reports.pdf.your_clinic');
 
         // Header
         doc.setFillColor(30, 41, 59); // Slate 800
@@ -152,7 +220,7 @@ export class ReportsComponent implements OnInit {
 
         doc.setFontSize(10);
         doc.setFont('helvetica', 'normal');
-        doc.text(`Rapport: ${this.getTabLabel(tab)}`, 14, 30);
+        doc.text(this.t.translate('ops.reports.pdf.report', { name: this.getTabLabel(tab) }), 14, 30);
         doc.text(dateRange, 196, 30, { align: 'right' });
 
         doc.setTextColor(0, 0, 0);
@@ -162,34 +230,34 @@ export class ReportsComponent implements OnInit {
 
             doc.setFontSize(14);
             doc.setFont('helvetica', 'bold');
-            doc.text('Performance Globale', 14, 55);
+            doc.text(this.t.translate('ops.reports.pdf.perf_heading'), 14, 55);
 
             autoTable(doc, {
                 startY: 60,
-                head: [['Chiffres Clés', 'Quantité', 'Montant Net']],
+                head: [[this.t.translate('ops.reports.pdf.key_figures'), this.t.translate('ops.reports.pdf.quantity'), this.t.translate('ops.reports.pdf.net_amount')]],
                 body: [
-                    ['Ventes de Médicaments', `${data.summary.sales_count}`, formatPrice(data.summary.sales_net)],
-                    ['Consultations / Actes', `${data.summary.consultations_count}`, formatPrice(data.summary.consultations_net)],
-                    ['TOTAL RÉCOLTÉ (Net)', '', formatPrice(data.summary.total_net)],
-                    ['Nouveaux Crédits Client', '', formatPrice(data.new_debts)],
+                    [this.t.translate('ops.reports.pdf.sales_meds'), `${data.summary.sales_count}`, formatPrice(data.summary.sales_net)],
+                    [this.t.translate('ops.reports.pdf.consult_acts'), `${data.summary.consultations_count}`, formatPrice(data.summary.consultations_net)],
+                    [this.t.translate('ops.reports.pdf.total_collected_net'), '', formatPrice(data.summary.total_net)],
+                    [this.t.translate('ops.reports.pdf.new_credits_client'), '', formatPrice(data.new_debts)],
                 ],
                 theme: 'striped',
                 headStyles: { fillColor: [79, 70, 229] }
             });
 
-            doc.text('Répartition des Encaissements', 14, (doc as any).lastAutoTable.finalY + 15);
+            doc.text(this.t.translate('ops.reports.pdf.payments_breakdown'), 14, (doc as any).lastAutoTable.finalY + 15);
             autoTable(doc, {
                 startY: (doc as any).lastAutoTable.finalY + 20,
-                head: [['Mode de paiement', 'Total Encaissé']],
+                head: [[this.t.translate('ops.reports.pdf.payment_mode'), this.t.translate('ops.reports.pdf.total_collected')]],
                 body: data.payments.map(p => [this.getPaymentMethodLabel(p.payment_method), formatPrice(p.total)]),
                 theme: 'grid'
             });
 
             doc.addPage();
-            doc.text('Top 10 Articles / Prestations', 14, 20);
+            doc.text(this.t.translate('ops.reports.pdf.top10_items'), 14, 20);
             autoTable(doc, {
                 startY: 25,
-                head: [['Produit', 'Quantité', 'Total']],
+                head: [[this.t.translate('ops.reports.pdf.product'), this.t.translate('ops.reports.pdf.quantity'), this.t.translate('ops.reports.pdf.total')]],
                 body: data.top_articles.map(a => [a.name, `${a.qty}`, formatPrice(a.total)]),
                 theme: 'striped'
             });
@@ -200,25 +268,25 @@ export class ReportsComponent implements OnInit {
             // Summary Info
             doc.setFontSize(14);
             doc.setFont('helvetica', 'bold');
-            doc.text('Synthèse Financière', 14, 55);
+            doc.text(this.t.translate('ops.reports.pdf.financial_summary'), 14, 55);
 
             autoTable(doc, {
                 startY: 60,
-                head: [['Rubrique', 'Montant']],
+                head: [[this.t.translate('ops.reports.pdf.item'), this.t.translate('ops.reports.pdf.amount')]],
                 body: [
-                    ['Total Recettes', formatPrice(data.total_revenue)],
-                    ['Total Dépenses', formatPrice(data.total_expenses)],
-                    ['Marge Net', formatPrice(data.net_margin)],
+                    [this.t.translate('ops.reports.pdf.total_revenue'), formatPrice(data.total_revenue)],
+                    [this.t.translate('ops.reports.pdf.total_expenses'), formatPrice(data.total_expenses)],
+                    [this.t.translate('ops.reports.pdf.net_margin'), formatPrice(data.net_margin)],
                 ],
                 theme: 'striped',
                 headStyles: { fillColor: [79, 70, 229] }
             });
 
             // Details
-            doc.text('Dépenses par Catégorie', 14, (doc as any).lastAutoTable.finalY + 15);
+            doc.text(this.t.translate('ops.reports.pdf.expenses_by_category'), 14, (doc as any).lastAutoTable.finalY + 15);
             autoTable(doc, {
                 startY: (doc as any).lastAutoTable.finalY + 20,
-                head: [['Catégorie', 'Total']],
+                head: [[this.t.translate('ops.reports.pdf.category'), this.t.translate('ops.reports.pdf.total')]],
                 body: data.expenses_by_category.map(c => [this.getCategoryLabel(c.category), formatPrice(c.total)]),
                 theme: 'grid'
             });
@@ -228,23 +296,23 @@ export class ReportsComponent implements OnInit {
 
             doc.setFontSize(14);
             doc.setFont('helvetica', 'bold');
-            doc.text('État des Stocks', 14, 55);
+            doc.text(this.t.translate('ops.reports.pdf.stock_state'), 14, 55);
 
             autoTable(doc, {
                 startY: 60,
-                head: [['Indicateur', 'Valeur']],
+                head: [[this.t.translate('ops.reports.pdf.indicator'), this.t.translate('ops.reports.pdf.value')]],
                 body: [
-                    ['Valeur Totale Stock (Prix vente)', formatPrice(data.total_valuation)],
-                    ['Articles en stock bas', `${data.low_stock_count}`],
-                    ['Articles bientôt périmés', `${data.expiring_soon_count}`],
+                    [this.t.translate('ops.reports.pdf.stock_valuation'), formatPrice(data.total_valuation)],
+                    [this.t.translate('ops.reports.pdf.low_stock_items'), `${data.low_stock_count}`],
+                    [this.t.translate('ops.reports.pdf.expiring_items'), `${data.expiring_soon_count}`],
                 ],
                 headStyles: { fillColor: [79, 70, 229] }
             });
 
-            doc.text('Top 10 Ventes (en quantité)', 14, (doc as any).lastAutoTable.finalY + 15);
+            doc.text(this.t.translate('ops.reports.pdf.top10_sales_qty'), 14, (doc as any).lastAutoTable.finalY + 15);
             autoTable(doc, {
                 startY: (doc as any).lastAutoTable.finalY + 20,
-                head: [['Produit', 'Quantité vendue']],
+                head: [[this.t.translate('ops.reports.pdf.product'), this.t.translate('ops.reports.pdf.qty_sold')]],
                 body: data.top_sellers.map(s => [s.name, `${s.total_sold}`]),
                 theme: 'striped'
             });
@@ -254,20 +322,20 @@ export class ReportsComponent implements OnInit {
 
             doc.setFontSize(14);
             doc.setFont('helvetica', 'bold');
-            doc.text('Activité Médicale', 14, 55);
+            doc.text(this.t.translate('ops.reports.pdf.medical_activity'), 14, 55);
 
             // Consultations by species
             autoTable(doc, {
                 startY: 60,
-                head: [['Espèce', 'Nombre de consultations']],
+                head: [[this.t.translate('ops.reports.pdf.species'), this.t.translate('ops.reports.pdf.consultations_count')]],
                 body: data.by_species.map(s => [s.animal_species, `${s.count}`]),
                 headStyles: { fillColor: [79, 70, 229] }
             });
 
-            doc.text('Évolution Mensuelle (Consultations)', 14, (doc as any).lastAutoTable.finalY + 15);
+            doc.text(this.t.translate('ops.reports.pdf.monthly_trend'), 14, (doc as any).lastAutoTable.finalY + 15);
             autoTable(doc, {
                 startY: (doc as any).lastAutoTable.finalY + 20,
-                head: [['Mois', 'Nombre total']],
+                head: [[this.t.translate('ops.reports.pdf.month'), this.t.translate('ops.reports.pdf.total_count')]],
                 body: data.monthly_volume.map(v => [v.month, `${v.total}`]),
                 theme: 'grid'
             });
@@ -277,22 +345,22 @@ export class ReportsComponent implements OnInit {
 
             doc.setFontSize(14);
             doc.setFont('helvetica', 'bold');
-            doc.text('Gestion des Créances', 14, 55);
+            doc.text(this.t.translate('ops.reports.pdf.debts_mgmt'), 14, 55);
 
             autoTable(doc, {
                 startY: 60,
-                head: [['Indicateur', 'Valeur']],
+                head: [[this.t.translate('ops.reports.pdf.indicator'), this.t.translate('ops.reports.pdf.value')]],
                 body: [
-                    ['Total des Créances clients', formatPrice(data.total_outstanding)],
-                    ['Nombre de débiteurs actifs', `${data.debtors_count}`],
+                    [this.t.translate('ops.reports.pdf.total_receivables'), formatPrice(data.total_outstanding)],
+                    [this.t.translate('ops.reports.pdf.active_debtors'), `${data.debtors_count}`],
                 ],
                 headStyles: { fillColor: [79, 70, 229] }
             });
 
-            doc.text('Top des Débiteurs', 14, (doc as any).lastAutoTable.finalY + 15);
+            doc.text(this.t.translate('ops.reports.pdf.top_debtors'), 14, (doc as any).lastAutoTable.finalY + 15);
             autoTable(doc, {
                 startY: (doc as any).lastAutoTable.finalY + 20,
-                head: [['Client', 'Téléphone', 'Solde Dû']],
+                head: [[this.t.translate('ops.reports.pdf.client'), this.t.translate('ops.reports.pdf.phone'), this.t.translate('ops.reports.pdf.balance_due')]],
                 body: data.top_debtors.map(d => [d.name, d.phone || '—', formatPrice(d.balance_due)]),
                 headStyles: { fillColor: [220, 38, 38] } // Red for debts
             });
@@ -304,40 +372,29 @@ export class ReportsComponent implements OnInit {
             doc.setPage(i);
             doc.setFontSize(8);
             doc.setTextColor(150);
-            doc.text(`Généré par SunuVet le ${new Date().toLocaleString()} - Page ${i} sur ${pageCount}`, 105, 285, { align: 'center' });
+            doc.text(this.t.translate('ops.reports.pdf.footer', { date: new Date().toLocaleString(getActiveLocale()), page: i, pages: pageCount }), 105, 285, { align: 'center' });
         }
 
-        doc.save(`rapport_${tab}_${this.startDate()}_${this.endDate()}.pdf`);
+        doc.save(`${this.t.translate('ops.reports.pdf.file_prefix')}_${tab}_${this.startDate()}_${this.endDate()}.pdf`);
     }
 
     private getPaymentMethodLabel(method: string): string {
-        const labels: Record<string, string> = {
-            'cash': 'Espèces',
-            'card': 'Carte Bancaire',
-            'mobile_money': 'Mobile Money (Wave/OM)',
-        };
-        return labels[method] || method;
+        return this.paymentMethodsService.label(method);
     }
 
     private getCategoryLabel(cat: string): string {
-        const labels: Record<string, string> = {
-            'achats': 'Achats de stock',
-            'salaires': 'Salaires et Charges',
-            'factures': 'Factures (Loyer, Elec, etc)',
-            'entretien': 'Entretien & Réparations',
-            'remboursements': 'Remboursements client',
-            'autres': 'Autres dépenses'
-        };
-        return labels[cat] || cat;
+        const known = ['achats', 'salaires', 'factures', 'entretien', 'remboursements', 'autres'];
+        return known.includes(cat) ? this.t.translate('ops.reports.pdf.categories.' + cat) : cat;
     }
 
     private getTabLabel(tab: ReportTab): string {
+        const vet = this.strategyService.isVet();
         switch (tab) {
-            case 'performance': return 'Bilan de Performance';
-            case 'treasury': return 'Trésorerie';
-            case 'stock': return this.strategyService.isVet() ? 'Pharmacie' : 'Stock';
-            case 'medical': return 'Activité Médicale';
-            case 'debts': return 'Créances & Dettes';
+            case 'performance': return this.t.translate('ops.reports.pdf.tab_title.performance');
+            case 'treasury': return this.t.translate('ops.reports.pdf.tab_title.treasury');
+            case 'stock': return this.t.translate(vet ? 'ops.reports.pdf.tab_title.pharmacy' : 'ops.reports.pdf.tab_title.stock');
+            case 'medical': return this.t.translate('ops.reports.pdf.tab_title.medical');
+            case 'debts': return this.t.translate('ops.reports.pdf.tab_title.debts');
             default: return tab;
         }
     }
@@ -346,89 +403,102 @@ export class ReportsComponent implements OnInit {
     exportExcel(): void {
         const tab = this.activeTab();
         const wb = XLSX.utils.book_new();
+        const rev = this.t.translate('ops.reports.excel.revenue');
+        const colTotal = this.t.translate('ops.reports.pdf.total');
+        const colProduct = this.t.translate('ops.reports.pdf.product');
+        const colQty = this.t.translate('ops.reports.pdf.quantity');
+        const colItem = this.t.translate('ops.reports.pdf.item');
+        const colAmount = this.t.translate('ops.reports.pdf.amount');
+        const colCategory = this.t.translate('ops.reports.pdf.category');
+        const colInd = this.t.translate('ops.reports.pdf.indicator');
+        const colVal = this.t.translate('ops.reports.pdf.value');
+        const colSpecies = this.t.translate('ops.reports.pdf.species');
+        const colMonth = this.t.translate('ops.reports.pdf.month');
+        const colPhone = this.t.translate('ops.reports.pdf.phone');
+        const colBalance = this.t.translate('ops.reports.pdf.balance_due');
 
         if (tab === 'performance' && this.performanceData()) {
             const data = this.performanceData()!;
             const summary = [
-                { 'Chiffre d\'Affaires': 'Ventes Net', Montant: data.summary.sales_net },
-                { 'Chiffre d\'Affaires': 'Consultations Net', Montant: data.summary.consultations_net },
-                { 'Chiffre d\'Affaires': 'TOTAL NET', Montant: data.summary.total_net },
-                { 'Chiffre d\'Affaires': 'Nouveaux Crédits', Montant: data.new_debts },
+                { [rev]: this.t.translate('ops.reports.excel.sales_net'), Montant: data.summary.sales_net },
+                { [rev]: this.t.translate('ops.reports.excel.consult_net'), Montant: data.summary.consultations_net },
+                { [rev]: this.t.translate('ops.reports.excel.total_net'), Montant: data.summary.total_net },
+                { [rev]: this.t.translate('ops.reports.excel.new_credits'), Montant: data.new_debts },
             ];
             const payments = data.payments.map(p => ({
-                'Mode de Paiement': this.getPaymentMethodLabel(p.payment_method),
-                Total: p.total
+                [this.t.translate('ops.reports.excel.payment_method')]: this.getPaymentMethodLabel(p.payment_method),
+                [colTotal]: p.total
             }));
             const top = data.top_articles.map(a => ({
-                Produit: a.name,
-                Quantité: a.qty,
-                Total: a.total
+                [colProduct]: a.name,
+                [colQty]: a.qty,
+                [colTotal]: a.total
             }));
 
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), 'Synthèse');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(payments), 'Encaissements');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(top), 'Top Ventes');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), this.t.translate('ops.reports.excel.sheet_summary'));
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(payments), this.t.translate('ops.reports.excel.sheet_payments'));
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(top), this.t.translate('ops.reports.excel.sheet_top_sales'));
 
         } else if (tab === 'treasury' && this.treasuryData()) {
             const data = this.treasuryData()!;
             const summary = [
-                { Rubrique: 'Total Recettes', Montant: data.total_revenue },
-                { Rubrique: 'Total Dépenses', Montant: data.total_expenses },
-                { Rubrique: 'Marge Net', Montant: data.net_margin }
+                { [colItem]: this.t.translate('ops.reports.pdf.total_revenue'), [colAmount]: data.total_revenue },
+                { [colItem]: this.t.translate('ops.reports.pdf.total_expenses'), [colAmount]: data.total_expenses },
+                { [colItem]: this.t.translate('ops.reports.pdf.net_margin'), [colAmount]: data.net_margin }
             ];
             const categories = data.expenses_by_category.map(c => ({
-                Catégorie: this.getCategoryLabel(c.category),
-                Total: c.total
+                [colCategory]: this.getCategoryLabel(c.category),
+                [colTotal]: c.total
             }));
 
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), 'Synthèse');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(categories), 'Détail Dépenses');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), this.t.translate('ops.reports.excel.sheet_summary'));
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(categories), this.t.translate('ops.reports.excel.sheet_expense_detail'));
 
         } else if (tab === 'stock' && this.stockData()) {
             const data = this.stockData()!;
             const summary = [
-                { Indicateur: 'Valeur Totale Stock', Valeur: data.total_valuation },
-                { Indicateur: 'Stocks Bas', Valeur: data.low_stock_count },
-                { Indicateur: 'Bientôt Périmés', Valeur: data.expiring_soon_count }
+                { [colInd]: this.t.translate('ops.reports.excel.stock_total_value'), [colVal]: data.total_valuation },
+                { [colInd]: this.t.translate('ops.reports.excel.low_stock'), [colVal]: data.low_stock_count },
+                { [colInd]: this.t.translate('ops.reports.excel.expiring'), [colVal]: data.expiring_soon_count }
             ];
             const topSellers = data.top_sellers.map(s => ({
-                Produit: s.name,
-                'Quantité Vendue': s.total_sold
+                [colProduct]: s.name,
+                [this.t.translate('ops.reports.excel.qty_sold')]: s.total_sold
             }));
 
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), 'Indicateurs');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(topSellers), 'Top Ventes');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), this.t.translate('ops.reports.excel.sheet_indicators'));
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(topSellers), this.t.translate('ops.reports.excel.sheet_top_sales'));
 
         } else if (tab === 'medical' && this.medicalData()) {
             const data = this.medicalData()!;
             const species = data.by_species.map(s => ({
-                Espèce: s.animal_species,
-                'Volume Consultations': s.count
+                [colSpecies]: s.animal_species,
+                [this.t.translate('ops.reports.excel.consult_volume')]: s.count
             }));
             const volume = data.monthly_volume.map(v => ({
-                Mois: v.month,
-                Total: v.total
+                [colMonth]: v.month,
+                [colTotal]: v.total
             }));
 
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(species), 'Par Espèce');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(volume), 'Évolution Mensuelle');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(species), this.t.translate('ops.reports.excel.sheet_by_species'));
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(volume), this.t.translate('ops.reports.excel.sheet_monthly'));
 
         } else if (tab === 'debts' && this.debtsData()) {
             const data = this.debtsData()!;
             const summary = [
-                { Indicateur: 'Total Créances', Valeur: data.total_outstanding },
-                { Indicateur: 'Nombre Débiteurs', Valeur: data.debtors_count }
+                { [colInd]: this.t.translate('ops.reports.excel.total_receivables'), [colVal]: data.total_outstanding },
+                { [colInd]: this.t.translate('ops.reports.excel.debtors_count'), [colVal]: data.debtors_count }
             ];
             const debtors = data.top_debtors.map(d => ({
-                Nom: d.name,
-                Téléphone: d.phone,
-                'Solde Dû': d.balance_due
+                [this.t.translate('ops.reports.excel.name')]: d.name,
+                [colPhone]: d.phone,
+                [colBalance]: d.balance_due
             }));
 
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), 'Synthèse');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(debtors), 'Liste Débiteurs');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), this.t.translate('ops.reports.excel.sheet_summary'));
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(debtors), this.t.translate('ops.reports.excel.sheet_debtors'));
         }
 
-        XLSX.writeFile(wb, `rapport_${tab}_${this.startDate()}_${this.endDate()}.xlsx`);
+        XLSX.writeFile(wb, `${this.t.translate('ops.reports.pdf.file_prefix')}_${tab}_${this.startDate()}_${this.endDate()}.xlsx`);
     }
 }

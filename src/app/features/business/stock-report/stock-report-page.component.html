@@ -1,7 +1,7 @@
 <div class="p-4 md:p-8 max-w-[1400px] mx-auto space-y-6">
   <div>
-    <h1 class="text-2xl md:text-3xl font-black text-gray-900 tracking-tight">Inventaire analytique</h1>
-    <p class="text-gray-500 text-sm mt-0.5">Rapport sur une période : combien on avait, combien on a acheté, combien on a vendu, combien il reste.</p>
+    <h1 class="text-2xl md:text-3xl font-black text-gray-900 tracking-tight">{{ 'ops.stock_report.title' | transloco }}</h1>
+    <p class="text-gray-500 text-sm mt-0.5">{{ 'ops.stock_report.subtitle' | transloco }}</p>
   </div>
 
   <div class="flex flex-col gap-4 p-4 rounded-xl border border-slate-200 bg-slate-50/50">
@@ -13,7 +13,7 @@
           [class.ring-2]="period() === 'day'"
           [class.ring-primary-500]="period() === 'day'"
           class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold hover:bg-white bg-white">
-          Jour
+          {{ 'ops.stock_report.day' | transloco }}
         </button>
         <button
           type="button"
@@ -21,7 +21,7 @@
           [class.ring-2]="period() === 'week'"
           [class.ring-primary-500]="period() === 'week'"
           class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold hover:bg-white bg-white">
-          Semaine
+          {{ 'ops.stock_report.week' | transloco }}
         </button>
         <button
           type="button"
@@ -29,7 +29,7 @@
           [class.ring-2]="period() === 'month'"
           [class.ring-primary-500]="period() === 'month'"
           class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold hover:bg-white bg-white">
-          Mois
+          {{ 'ops.stock_report.month' | transloco }}
         </button>
         <button
           type="button"
@@ -37,17 +37,17 @@
           [class.ring-2]="period() === 'year'"
           [class.ring-primary-500]="period() === 'year'"
           class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold hover:bg-white bg-white">
-          Année
+          {{ 'ops.stock_report.year' | transloco }}
         </button>
       </div>
       <div class="flex flex-wrap items-center gap-3">
-        <label class="text-sm font-semibold text-slate-700">Du</label>
+        <label class="text-sm font-semibold text-slate-700">{{ 'ops.stock_report.from' | transloco }}</label>
         <input
           type="date"
           [value]="startDate()"
           (input)="startDate.set($any($event.target).value)"
           class="px-3 py-2 rounded-lg border border-slate-200 text-sm font-medium">
-        <label class="text-sm font-semibold text-slate-700">Au</label>
+        <label class="text-sm font-semibold text-slate-700">{{ 'ops.stock_report.to' | transloco }}</label>
         <input
           type="date"
           [value]="endDate()"
@@ -57,11 +57,11 @@
           type="button"
           (click)="applyCustomDates()"
           class="px-4 py-2 rounded-xl bg-primary-600 text-white text-sm font-semibold hover:bg-primary-700">
-          Appliquer
+          {{ 'ops.stock_report.apply' | transloco }}
         </button>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <label class="text-sm font-semibold text-slate-700">Produit</label>
+        <label class="text-sm font-semibold text-slate-700">{{ 'ops.stock_report.product' | transloco }}</label>
         <div class="relative min-w-[240px]">
           <input
             type="text"
@@ -69,7 +69,7 @@
             (input)="productSearchQuery.set($any($event.target).value)"
             (focus)="openProductDropdown()"
             (blur)="onProductComboboxBlur()"
-            placeholder="Rechercher ou sélectionner un produit"
+            [placeholder]="'ops.stock_report.search_placeholder' | transloco"
             class="w-full px-3 py-2 pr-8 rounded-lg border border-slate-200 text-sm font-medium placeholder-gray-400 bg-white">
           <span class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -83,7 +83,7 @@
                 (mousedown)="selectProduct(null); $event.preventDefault()"
                 [class.bg-primary-50]="productId() === null"
                 class="w-full px-3 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-50">
-                Tous les produits
+                {{ 'ops.stock_report.all_products' | transloco }}
               </button>
               @for (p of filteredProducts(); track p.id) {
                 <button
@@ -95,7 +95,7 @@
                 </button>
               }
               @if (filteredProducts().length === 0) {
-                <div class="px-3 py-2 text-sm text-slate-500">Aucun produit trouvé</div>
+                <div class="px-3 py-2 text-sm text-slate-500">{{ 'ops.stock_report.no_product_found' | transloco }}</div>
               }
             </div>
           }
@@ -112,15 +112,15 @@
 
   @if (isLoading()) {
     <div class="rounded-xl border border-slate-100 bg-slate-50 p-8 text-center text-slate-500 font-medium">
-      Chargement…
+      {{ 'ops.stock_report.loading' | transloco }}
     </div>
   } @else if (report()) {
     <div class="rounded-xl border border-slate-200 bg-white overflow-hidden">
       <div class="px-4 py-3 border-b border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3">
         <span class="text-sm text-slate-600">
-          Période : {{ report()!.period.start | date:'dd/MM/yyyy' }} → {{ report()!.period.end | date:'dd/MM/yyyy' }}
+          {{ 'ops.stock_report.period' | transloco: { start: (report()!.period.start | date:'dd/MM/yyyy'), end: (report()!.period.end | date:'dd/MM/yyyy') } }}
           @if (productId()) {
-            <span class="ml-2 font-medium">· Un seul produit</span>
+            <span class="ml-2 font-medium">{{ 'ops.stock_report.single_product' | transloco }}</span>
           }
         </span>
         <div class="flex gap-2">
@@ -128,13 +128,13 @@
             type="button"
             (click)="exportPdf()"
             class="px-3 py-2 rounded-lg border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50">
-            Export PDF
+            {{ 'ops.stock_report.export_pdf' | transloco }}
           </button>
           <button
             type="button"
             (click)="exportExcel()"
             class="px-3 py-2 rounded-lg border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50">
-            Export Excel
+            {{ 'ops.stock_report.export_excel' | transloco }}
           </button>
         </div>
       </div>
@@ -142,13 +142,13 @@
         <table class="w-full text-left">
           <thead>
             <tr class="border-b border-slate-200 bg-slate-50">
-              <th class="px-4 py-3 text-xs font-black text-slate-500 uppercase tracking-wider">Produit</th>
-              <th class="px-4 py-3 text-xs font-black text-slate-500 uppercase tracking-wider text-right">On avait</th>
-              <th class="px-4 py-3 text-xs font-black text-slate-500 uppercase tracking-wider text-right">Acheté</th>
-              <th class="px-4 py-3 text-xs font-black text-slate-500 uppercase tracking-wider text-right">Vendu</th>
-              <th class="px-4 py-3 text-xs font-black text-slate-500 uppercase tracking-wider text-right">Il reste</th>
-              <th class="px-4 py-3 text-xs font-black text-slate-500 uppercase tracking-wider text-right">Prix achat</th>
-              <th class="px-4 py-3 text-xs font-black text-slate-500 uppercase tracking-wider text-right">Valeur stock</th>
+              <th class="px-4 py-3 text-xs font-black text-slate-500 uppercase tracking-wider">{{ 'ops.stock_report.col_product' | transloco }}</th>
+              <th class="px-4 py-3 text-xs font-black text-slate-500 uppercase tracking-wider text-right">{{ 'ops.stock_report.col_start' | transloco }}</th>
+              <th class="px-4 py-3 text-xs font-black text-slate-500 uppercase tracking-wider text-right">{{ 'ops.stock_report.col_in' | transloco }}</th>
+              <th class="px-4 py-3 text-xs font-black text-slate-500 uppercase tracking-wider text-right">{{ 'ops.stock_report.col_sold' | transloco }}</th>
+              <th class="px-4 py-3 text-xs font-black text-slate-500 uppercase tracking-wider text-right">{{ 'ops.stock_report.col_left' | transloco }}</th>
+              <th class="px-4 py-3 text-xs font-black text-slate-500 uppercase tracking-wider text-right">{{ 'ops.stock_report.col_cost' | transloco }}</th>
+              <th class="px-4 py-3 text-xs font-black text-slate-500 uppercase tracking-wider text-right">{{ 'ops.stock_report.col_value' | transloco }}</th>
             </tr>
           </thead>
           <tbody>
@@ -172,12 +172,12 @@
         </table>
       </div>
       @if (report()!.lines.length === 0) {
-        <div class="px-4 py-8 text-center text-slate-500 text-sm">Aucun produit sur la période.</div>
+        <div class="px-4 py-8 text-center text-slate-500 text-sm">{{ 'ops.stock_report.no_products' | transloco }}</div>
       } @else {
         @if (lastPage() > 1) {
           <div class="px-4 py-4 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between gap-3">
             <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">
-              Page {{ currentPage() }} / {{ lastPage() }} ({{ total() }} produits)
+              {{ 'ops.stock_report.page' | transloco: { page: currentPage(), last: lastPage(), total: total() } }}
             </p>
             <div class="flex gap-2">
               <button
@@ -185,28 +185,28 @@
                 (click)="load(currentPage() - 1)"
                 [disabled]="currentPage() <= 1"
                 class="px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-semibold disabled:opacity-50 hover:bg-white bg-white">
-                Précédent
+                {{ 'ops.stock_report.previous' | transloco }}
               </button>
               <button
                 type="button"
                 (click)="load(currentPage() + 1)"
                 [disabled]="currentPage() >= lastPage()"
                 class="px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-semibold disabled:opacity-50 hover:bg-white bg-white">
-                Suivant
+                {{ 'ops.stock_report.next' | transloco }}
               </button>
             </div>
           </div>
         }
         <div class="px-4 py-4 border-t border-slate-200 bg-slate-50/70">
-          <p class="text-xs font-black text-slate-500 uppercase tracking-wider mb-3">Totaux</p>
+          <p class="text-xs font-black text-slate-500 uppercase tracking-wider mb-3">{{ 'ops.stock_report.totals' | transloco }}</p>
           <table class="w-full max-w-xs">
             <tbody>
               <tr class="border-b border-slate-100">
-                <td class="py-2 pr-4 text-sm font-medium text-slate-700">Quantité totale en stock</td>
+                <td class="py-2 pr-4 text-sm font-medium text-slate-700">{{ 'ops.stock_report.total_qty' | transloco }}</td>
                 <td class="py-2 text-right font-bold text-slate-900">{{ totalQuantityStock() }}</td>
               </tr>
               <tr>
-                <td class="py-2 pr-4 text-sm font-medium text-slate-700">Valeur totale du stock</td>
+                <td class="py-2 pr-4 text-sm font-medium text-slate-700">{{ 'ops.stock_report.total_value' | transloco }}</td>
                 <td class="py-2 text-right font-bold text-slate-900">{{ totalValeurStock() | formatPrice }}</td>
               </tr>
             </tbody>

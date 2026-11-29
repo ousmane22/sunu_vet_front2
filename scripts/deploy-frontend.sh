@@ -9,27 +9,31 @@ DEPLOY_HOST="${DEPLOY_HOST:-180.149.198.229}"
 DEPLOY_USER="${DEPLOY_USER:-ousmane}"
 DEPLOY_BASE="${DEPLOY_BASE:-/var/www/projects/sunuvet-pro}"
 DEPLOY_STATIC="${DEPLOY_STATIC:-${DEPLOY_BASE}/static}"
-# La préproduction LWS est servie derrière Caddy sous /pro/.
-# La valeur peut être remplacée par BASE_HREF=/ lors de la migration du domaine.
-BASE_HREF="${BASE_HREF:-/pro/}"
-BUILD_CONFIG="${BUILD_CONFIG:-vps-pro}"
-SSH_KEY="${SSH_KEY:-$HOME/.ssh/id_ed25519}"
+# Préprod historique : BASE_HREF=/pro/ BUILD_CONFIG=vps-pro
+BASE_HREF="${BASE_HREF:-/}"
+BUILD_CONFIG="${BUILD_CONFIG:-production}"
+SSH_KEY="${SSH_KEY:-$HOME/.ssh/gitlab_ci_deploy}"
 PUBLIC_URL="https://www.sunuvet.com"
 
 DIST_DIR="$ROOT_DIR/dist/frontend2/browser"
-REMOTE="${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_STATIC}/"
+REMOTE_UPLOAD="${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_BASE}/static-upload/"
 
 echo "→ Build ${BUILD_CONFIG} (base-href=${BASE_HREF})"
 npm run build -- --configuration "${BUILD_CONFIG}" --base-href "${BASE_HREF}"
 
-echo "→ Sync vers ${REMOTE}"
+echo "→ Sync vers ${REMOTE_UPLOAD}"
 ssh -i "${SSH_KEY}" -o StrictHostKeyChecking=accept-new -o BatchMode=yes \
-  "${DEPLOY_USER}@${DEPLOY_HOST}" "mkdir -p '${DEPLOY_STATIC}'"
+  "${DEPLOY_USER}@${DEPLOY_HOST}" "mkdir -p '${DEPLOY_BASE}/static-upload'"
 
 rsync -avz --delete \
   -e "ssh -i ${SSH_KEY} -o StrictHostKeyChecking=accept-new" \
   "${DIST_DIR}/" \
-  "${REMOTE}"
+  "${REMOTE_UPLOAD}"
+
+echo "→ Publication dans ${DEPLOY_STATIC} (volume nginx, droits root via Docker)"
+ssh -i "${SSH_KEY}" -o StrictHostKeyChecking=accept-new -o BatchMode=yes \
+  "${DEPLOY_USER}@${DEPLOY_HOST}" \
+  "cd '${DEPLOY_BASE}' && docker run --rm -v \"\$(pwd)/static:/target\" -v \"\$(pwd)/static-upload:/source:ro\" alpine:3.20 sh -c 'rm -rf /target/* /target/.[!.]* 2>/dev/null || true; cp -a /source/. /target/'"
 
 echo "→ Fichiers stack SunuVet (docker-compose, nginx)"
 scp -i "${SSH_KEY}" -o StrictHostKeyChecking=accept-new \
@@ -41,7 +45,7 @@ scp -i "${SSH_KEY}" -o StrictHostKeyChecking=accept-new \
 
 ssh -i "${SSH_KEY}" -o StrictHostKeyChecking=accept-new -o BatchMode=yes \
   "${DEPLOY_USER}@${DEPLOY_HOST}" \
-  "chmod +x '${DEPLOY_BASE}/setup-sunuvet-once.sh' '${DEPLOY_BASE}/sync-caddy-sunuvet.sh' && cd '${DEPLOY_BASE}' && docker compose up -d && docker exec sunuvet_front_pro nginx -s reload && bash '${DEPLOY_BASE}/sync-caddy-sunuvet.sh'"
+  "chmod +x '${DEPLOY_BASE}/setup-sunuvet-once.sh' '${DEPLOY_BASE}/sync-caddy-sunuvet.sh' && cd '${DEPLOY_BASE}' && docker compose up -d && docker exec sunuvet_front_pro nginx -s reload && (bash '${DEPLOY_BASE}/sync-caddy-sunuvet.sh' || true)"
 
 echo ""
 echo "✓ SunuVet déployé"

@@ -1,0 +1,62 @@
+@if (updateService.isUpdateAvailable() && !updateService.dismissed()) {
+<div
+  class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[100] max-w-sm w-[calc(100%-2rem)] sm:w-96 bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-primary-200/90 p-4 transition-all duration-300 animate-in fade-in slide-in-from-bottom-5"
+  role="status"
+  aria-live="polite"
+>
+  <div class="flex items-start gap-3">
+    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary-600 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+      </svg>
+    </div>
+
+    <div class="flex-1 min-w-0 pr-1">
+      <div class="flex items-center justify-between">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-primary-700">{{ 'shared.update.ready' | transloco }}</h4>
+        <button
+          type="button"
+          (click)="updateService.dismiss()"
+          class="text-gray-400 hover:text-gray-600 p-0.5 rounded-lg hover:bg-gray-100 transition-colors"
+          [title]="'common.close' | transloco"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="text-xs text-gray-600 mt-1 leading-relaxed">
+        {{ 'shared.update.text' | transloco }}
+      </p>
+
+      <div class="mt-3 flex items-center gap-2">
+        <button
+          type="button"
+          (click)="updateService.applyUpdate()"
+          [disabled]="updateService.isUpdating()"
+          class="px-3.5 py-1.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5 disabled:opacity-50 active:scale-95"
+        >
+          @if (updateService.isUpdating()) {
+            <span class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+            <span>{{ 'shared.update.installing' | transloco }}</span>
+          } @else {
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>{{ 'shared.update.apply' | transloco }}</span>
+          }
+        </button>
+
+        <button
+          type="button"
+          (click)="updateService.dismiss()"
+          class="px-3 py-1.5 rounded-xl text-gray-600 hover:text-gray-800 hover:bg-gray-100 text-xs font-medium transition-colors"
+        >
+          {{ 'shared.update.later' | transloco }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+}

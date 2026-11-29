@@ -14,10 +14,9 @@
         </svg>
       </div>
       <div class="min-w-0 flex-1">
-        <h2 id="open-register-title" class="text-lg font-bold text-gray-900 leading-snug">Aucune caisse ouverte</h2>
+        <h2 id="open-register-title" class="text-lg font-bold text-gray-900 leading-snug">{{ 'shared.open_register.title' | transloco }}</h2>
         <p class="mt-2 text-sm text-gray-600 leading-relaxed">
-          Le cabinet exige une session caisse ouverte avant d'enregistrer {{ activityLabel() }}.
-          Demandez à un collègue d'ouvrir la caisse du jour, ou ouvrez-la vous-même.
+          {{ 'shared.open_register.text' | transloco: { activity: activityLabel() } }}
         </p>
       </div>
     </div>
@@ -28,14 +27,14 @@
         (click)="cancel.emit()"
         class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white border border-gray-200 hover:bg-gray-100 text-sm font-bold text-gray-700 transition-colors"
       >
-        Annuler
+        {{ 'common.cancel' | transloco }}
       </button>
       <button
         type="button"
         (click)="openRegister.emit()"
         class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-500 text-sm font-bold text-white transition-colors shadow-sm"
       >
-        Ouvrir la caisse
+        {{ 'shared.open_register.open' | transloco }}
       </button>
     </div>
   </div>

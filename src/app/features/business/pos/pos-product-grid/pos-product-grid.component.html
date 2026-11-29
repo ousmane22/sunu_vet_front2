@@ -1,7 +1,7 @@
 <div class="flex flex-1 flex-col min-w-0 min-h-0 bg-zinc-50/80 rounded-2xl border border-zinc-200/80 overflow-hidden">
   <app-open-register-prompt
     [open]="showRegisterPrompt()"
-    activityLabel="une vente"
+    [activityLabel]="'ops.pos.grid.activity_sale' | transloco"
     (openRegister)="onOpenRegisterFromPrompt()"
     (cancel)="showRegisterPrompt.set(false)"
   />
@@ -17,10 +17,10 @@
       </div>
       <div class="min-w-0">
         <h1 class="text-base sm:text-lg font-bold text-black tracking-tight truncate">
-          Vente {{ strategyService.getLabel('products') }}
+          {{ 'ops.pos.grid.title' | transloco: { products: strategyService.getLabel('products') } }}
         </h1>
         @if (meta(); as m) {
-          <p class="text-xs font-medium text-zinc-600">{{ m.total }} produit{{ m.total > 1 ? 's' : '' }}</p>
+          <p class="text-xs font-medium text-zinc-600">{{ (m.total > 1 ? 'ops.pos.grid.count_other' : 'ops.pos.grid.count_one') | transloco: { count: m.total } }}</p>
         }
       </div>
     </div>
@@ -35,7 +35,7 @@
       <input
         type="search"
         [formControl]="searchControl"
-        placeholder="Rechercher un produit…"
+        [placeholder]="'ops.pos.grid.search' | transloco"
         class="w-full h-11 sm:h-12 pl-10 sm:pl-11 pr-4 rounded-xl border border-zinc-200 bg-white text-sm sm:text-base font-medium text-black placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition"
       />
     </div>
@@ -46,12 +46,12 @@
     @if (loading()) {
       <div class="flex flex-col items-center justify-center py-16 gap-3">
         <div class="w-10 h-10 border-[3px] border-zinc-200 border-t-primary-600 rounded-full animate-spin"></div>
-        <p class="text-sm font-medium text-zinc-600">Chargement des produits…</p>
+        <p class="text-sm font-medium text-zinc-600">{{ 'ops.pos.grid.loading' | transloco }}</p>
       </div>
     } @else if (products().length === 0) {
       <div class="flex flex-col items-center justify-center py-16 text-center px-4">
-        <p class="text-base font-bold text-black">Aucun produit trouvé</p>
-        <p class="text-sm text-zinc-600 mt-1 max-w-sm">Modifiez la recherche ou activez des produits dans le stock.</p>
+        <p class="text-base font-bold text-black">{{ 'ops.pos.grid.empty_title' | transloco }}</p>
+        <p class="text-sm text-zinc-600 mt-1 max-w-sm">{{ 'ops.pos.grid.empty_hint' | transloco }}</p>
       </div>
     } @else {
       <div class="pos-products-grid">
@@ -71,7 +71,7 @@
                 {{ getBadgeLabel(med) }}
               </span>
               @if (med.stock_quantity <= 0) {
-                <span class="shrink-0 rounded-md bg-red-100 px-1.5 py-0.5 text-[11px] font-bold text-red-700">Rupture</span>
+                <span class="shrink-0 rounded-md bg-red-100 px-1.5 py-0.5 text-[11px] font-bold text-red-700">{{ 'ops.pos.grid.out_of_stock' | transloco }}</span>
               }
             </div>
 
@@ -88,7 +88,7 @@
                   [class.text-emerald-700]="med.stock_quantity > 10"
                   [class.text-amber-700]="med.stock_quantity > 0 && med.stock_quantity <= 10"
                   [class.text-red-700]="med.stock_quantity <= 0">
-                  Stock {{ med.stock_quantity }}
+                  {{ 'ops.pos.grid.stock' | transloco: { count: med.stock_quantity } }}
                 </p>
                 <span
                   class="shrink-0 w-8 h-8 rounded-full bg-primary-600 text-white flex items-center justify-center shadow-sm shadow-primary-600/20 group-hover:bg-primary-700 transition"
@@ -114,9 +114,9 @@
           >
             @if (loading()) {
               <span class="w-4 h-4 border-2 border-zinc-300 border-t-primary-600 rounded-full animate-spin"></span>
-              Chargement…
+              {{ 'ops.pos.grid.loading_short' | transloco }}
             } @else {
-              Voir plus
+              {{ 'ops.pos.grid.load_more' | transloco }}
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>

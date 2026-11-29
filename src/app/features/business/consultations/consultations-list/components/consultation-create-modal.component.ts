@@ -1,6 +1,6 @@
 import { Component, inject, signal, OnInit, computed, OnDestroy, output, input, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators, FormControl } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 import { ConsultationService } from '../../../services/consultation.service';
@@ -13,13 +13,22 @@ import { AiTextAssistBtnComponent } from '../../../shared/components/ai-text-ass
 import type { ConsultationAiContext, ConsultationAiField } from '../../../models/consultation-ai.types';
 import { animalDisplayName } from '../../../utils/animal-display.util';
 
+import { PaymentMethodRadiosComponent } from '../../../../../shared/components/payment-method-radios/payment-method-radios.component';
+
+import { CurrencySymbolPipe } from '../../../../../core/pipes/currency-symbol.pipe';
+
 @Component({
   selector: 'app-consultation-create-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormatPricePipe, AiTextAssistBtnComponent],
+  imports: [CurrencySymbolPipe, PaymentMethodRadiosComponent, CommonModule, ReactiveFormsModule, FormatPricePipe, AiTextAssistBtnComponent],
   templateUrl: './consultation-create-modal.component.html',
 })
 export class ConsultationCreateModalComponent implements OnInit, OnDestroy {
+  /** Contrôle du mode de paiement, partagé avec le composant de choix. */
+  get paymentMethodControl(): FormControl<any> {
+    return this.form.get('payment_method') as FormControl<any>;
+  }
+
   private consultationService = inject(ConsultationService);
   private clientService       = inject(ClientService);
   private animalService       = inject(AnimalService);
@@ -59,7 +68,7 @@ export class ConsultationCreateModalComponent implements OnInit, OnDestroy {
     client_search:     [''],
     total_amount:      [0 as number, [Validators.required, Validators.min(0)]],
     amount_paid:       [0 as number, [Validators.required, Validators.min(0)]],
-    payment_method:    ['cash' as 'cash' | 'card' | 'mobile_money', Validators.required],
+    payment_method:    ['cash' as string, Validators.required],
     animal_id:         [null as number | null],
     animal_species:    ['' as string],
     animal_weight_kg:  [null as number | null],
@@ -119,7 +128,7 @@ export class ConsultationCreateModalComponent implements OnInit, OnDestroy {
       if (!c) return;
       this.form.patchValue({
         total_amount:     c.total_amount,
-        payment_method:   (c.payment_method as 'cash' | 'card' | 'mobile_money') ?? 'cash',
+        payment_method:   (c.payment_method as string) ?? 'cash',
         animal_id:        c.animal_id ?? null,
         animal_species:   c.animal_species ?? '',
         animal_weight_kg: c.animal_weight_kg ?? null,

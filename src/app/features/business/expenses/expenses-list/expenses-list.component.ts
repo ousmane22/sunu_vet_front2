@@ -1,5 +1,8 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { persistSignal, persistControl } from '../../../../core/utils/view-state.util';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { PaymentMethodsService } from '../../services/payment-methods.service';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { FormatPricePipe, FormatDatePipe } from '../../../../core/pipes';
 import { ExpenseService } from '../../services/expense.service';
@@ -11,10 +14,12 @@ import { SunuDialogService } from '../../../../shared/services/sunu-dialog.servi
 import { OpenRegisterPromptService } from '../../services/open-register-prompt.service';
 import { OpenRegisterPromptComponent } from '../../../../shared/components/open-register-prompt/open-register-prompt.component';
 
+import { formatPrice } from '../../../../core/utils/format.util';
+
 @Component({
     selector: 'app-expenses-list',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, FormatPricePipe, FormatDatePipe, ExpenseCreateModalComponent, OpenRegisterPromptComponent],
+    imports: [CommonModule, TranslocoPipe, ReactiveFormsModule, FormatPricePipe, FormatDatePipe, ExpenseCreateModalComponent, OpenRegisterPromptComponent],
     templateUrl: './expenses-list.component.html',
 })
 export class ExpensesListComponent implements OnInit {
@@ -23,6 +28,8 @@ export class ExpensesListComponent implements OnInit {
     private authService = inject(AuthService);
     private dialog = inject(SunuDialogService);
     private registerPrompt = inject(OpenRegisterPromptService);
+    private t = inject(TranslocoService);
+    paymentMethods = inject(PaymentMethodsService);
 
     can(perm: string): boolean {
         return this.authService.hasPermission(perm);
@@ -37,21 +44,16 @@ export class ExpensesListComponent implements OnInit {
     showRegisterPrompt = signal(false);
 
     // Filters
-    filterForm = this.fb.group({
+    filterForm = persistControl('expenses.filters', this.fb.group({
         date: [''],
         category: [''],
         status: [''],
-    });
+    }));
 
 
-    readonly categories = [
-        { value: 'achats', label: 'Achats (Fournitures, Médicaments)' },
-        { value: 'salaires', label: 'Salaires / Avances' },
-        { value: 'factures', label: 'Factures (Élec, Eau, Internet)' },
-        { value: 'entretien', label: 'Entretien / Maintenance' },
-        { value: 'remboursements', label: 'Remboursements Clients' },
-        { value: 'autres', label: 'Autres' }
-    ];
+    /** Catégories : le libellé est la clé `ops.expenses.categories.<value>` (et `_short` pour la version courte). */
+    readonly categories = ['achats', 'salaires', 'factures', 'entretien', 'remboursements', 'autres']
+        .map((value) => ({ value }));
 
     totalAmount = computed(() => {
         return this.expenses()
@@ -127,24 +129,24 @@ export class ExpensesListComponent implements OnInit {
         if (expense.status === 'cancelled') return;
 
         const confirmed = await this.dialog.confirm(
-            `Êtes-vous sûr de vouloir annuler cette dépense de ${expense.amount} CFA ?`,
-            { title: 'Annuler la dépense', destructive: true },
+            this.t.translate('ops.expenses.cancel_confirm', { amount: formatPrice(expense.amount) }),
+            { title: this.t.translate('ops.expenses.cancel_title'), destructive: true },
         );
         if (!confirmed) return;
 
         this.expenseService.cancel(expense.id).subscribe({
             next: () => this.loadExpenses(),
             error: async (err) => {
-                await this.dialog.alert(err.error?.message || "Erreur lors de l'annulation", {
+                await this.dialog.alert(err.error?.message || this.t.translate('ops.expenses.cancel_error'), {
                     type: 'danger',
-                    title: 'Erreur',
+                    title: this.t.translate('ops.expenses.error_title'),
                 });
             },
         });
     }
 
     getCategoryLabel(val: string): string {
-        return this.categories.find(c => c.value === val)?.label || val;
+        return this.categories.some(c => c.value === val) ? this.t.translate('ops.expenses.categories.' + val) : val;
     }
 }
 

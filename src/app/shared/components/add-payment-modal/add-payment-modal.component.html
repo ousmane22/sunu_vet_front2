@@ -33,7 +33,7 @@
       <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Somme reçue
-            (CFA)</label>
+            ({{ '' | currencySymbol }})</label>
           <input type="number" formControlName="amount" min="1" step="1"
             class="w-full rounded-xl border border-slate-200 px-4 py-3 text-slate-900 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none" />
           @if (form.get('amount')?.invalid && form.get('amount')?.touched) {
@@ -44,17 +44,17 @@
         <div>
           <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Mode de
             règlement</label>
-          <div class="grid grid-cols-3 gap-2">
-            @for (m of paymentMethodOptions; track m) {
-            <button type="button" (click)="setPaymentMethod(m)"
-              [class.bg-primary-600]="form.get('payment_method')?.value === m"
-              [class.text-white]="form.get('payment_method')?.value === m"
-              [class.border-primary-600]="form.get('payment_method')?.value === m"
-              [class.bg-white]="form.get('payment_method')?.value !== m"
-              [class.text-slate-600]="form.get('payment_method')?.value !== m"
-              [class.border-slate-200]="form.get('payment_method')?.value !== m"
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            @for (m of paymentMethodOptions(); track m.code) {
+            <button type="button" (click)="setPaymentMethod(m.code)"
+              [class.bg-primary-600]="form.get('payment_method')?.value === m.code"
+              [class.text-white]="form.get('payment_method')?.value === m.code"
+              [class.border-primary-600]="form.get('payment_method')?.value === m.code"
+              [class.bg-white]="form.get('payment_method')?.value !== m.code"
+              [class.text-slate-600]="form.get('payment_method')?.value !== m.code"
+              [class.border-slate-200]="form.get('payment_method')?.value !== m.code"
               class="py-2.5 px-2 rounded-xl border text-xs font-bold uppercase transition-all hover:border-primary-400">
-              {{ m === 'cash' ? 'Espèces' : m === 'card' ? 'Carte' : 'Mobile' }}
+              {{ m.label }}
             </button>
             }
           </div>

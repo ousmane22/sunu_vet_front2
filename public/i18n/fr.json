@@ -1,0 +1,26 @@
+{
+  "common": {
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "add": "Ajouter",
+    "search": "Rechercher",
+    "loading": "Chargement…",
+    "back": "Retour",
+    "confirm": "Confirmer",
+    "yes": "Oui",
+    "no": "Non",
+    "none": "Aucun",
+    "all": "Tous",
+    "actions": "Actions",
+    "status": "Statut",
+    "date": "Date",
+    "name": "Nom",
+    "phone": "Téléphone",
+    "email": "E-mail",
+    "total": "Total",
+    "error_generic": "Une erreur est survenue. Réessayez."
+  }
+}

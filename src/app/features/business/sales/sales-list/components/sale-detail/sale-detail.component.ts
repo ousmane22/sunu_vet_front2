@@ -1,16 +1,18 @@
-import { Component, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormatPricePipe, FormatDatePipe } from '../../../../../../core/pipes';
 import { DetailSlideOverComponent } from '../../../../../../shared/components/detail-slide-over/detail-slide-over.component';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import type { Sale } from '../../../../models';
 
 @Component({
     selector: 'app-sale-detail',
     standalone: true,
-    imports: [CommonModule, FormatPricePipe, FormatDatePipe, DetailSlideOverComponent],
+    imports: [CommonModule, FormatPricePipe, FormatDatePipe, DetailSlideOverComponent, TranslocoPipe],
     templateUrl: './sale-detail.component.html',
 })
 export class SaleDetailComponent {
+    private t = inject(TranslocoService);
     sale = input<Sale | null>(null);
     loading = input<boolean>(false);
     canDeposit = input<boolean>(false);
@@ -27,9 +29,9 @@ export class SaleDetailComponent {
             return `${sale.discount_value} %`;
         }
         if (sale.discount_type === 'amount') {
-            return 'montant fixe';
+            return this.t.translate('ops.sales.discount_fixed');
         }
-        return 'remise';
+        return this.t.translate('ops.sales.discount_generic');
     }
 
     getStatusClass(status: string): string {

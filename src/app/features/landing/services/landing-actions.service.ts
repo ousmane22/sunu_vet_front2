@@ -57,7 +57,7 @@ export class LandingActionsService {
       const root = document.querySelector('app-landing');
       if (!target || !root) return;
 
-      const headerOffset = 72;
+      const headerOffset = 96;
       const top = target.getBoundingClientRect().top + root.scrollTop - headerOffset;
       root.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     };

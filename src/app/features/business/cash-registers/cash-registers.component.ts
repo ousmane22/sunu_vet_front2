@@ -1,5 +1,6 @@
 import { Component, inject, signal, OnInit, computed, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ActivatedRoute } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CashRegisterService } from '../services/cash-register.service';
@@ -18,6 +19,7 @@ import { sumPhysicalCashTheoreticalBalance } from './utils/cash-transaction.util
     standalone: true,
     imports: [
         CommonModule,
+        TranslocoPipe,
         ReactiveFormsModule,
         CashRegisterOpenFormComponent,
         CashRegisterActiveBlockComponent,
@@ -33,6 +35,7 @@ export class CashRegistersComponent implements OnInit {
     private reportPdf = inject(CashRegisterReportPdfService);
     private route = inject(ActivatedRoute);
     private destroyRef = inject(DestroyRef);
+    private t = inject(TranslocoService);
 
     /** Redirection depuis une route protégée (consultations / dépenses) sans caisse ouverte. */
     openRegisterRequiredNotice = signal(false);
@@ -106,10 +109,10 @@ export class CashRegistersComponent implements OnInit {
             next: (res) => {
                 this.activeRegister.set(res.data);
                 this.isSubmitting.set(false);
-                this.successMessage.set(res.message ?? 'Caisse ouverte.');
+                this.successMessage.set(res.message ?? this.t.translate('ops.cash.messages.opened'));
             },
             error: (err) => {
-                this.errorMessage.set(err.error?.message ?? 'Impossible d\'ouvrir la caisse.');
+                this.errorMessage.set(err.error?.message ?? this.t.translate('ops.cash.messages.open_error'));
                 this.isSubmitting.set(false);
             },
         });
@@ -134,11 +137,11 @@ export class CashRegistersComponent implements OnInit {
                 this.activeRegister.set(null);
                 this.isSubmitting.set(false);
                 this.showCloseModal.set(false);
-                this.successMessage.set(res.message ?? 'Caisse fermée.');
+                this.successMessage.set(res.message ?? this.t.translate('ops.cash.messages.closed'));
                 this.loadHistory();
             },
             error: (err) => {
-                this.errorMessage.set(err.error?.message ?? 'Impossible de clôturer la caisse.');
+                this.errorMessage.set(err.error?.message ?? this.t.translate('ops.cash.messages.close_error'));
                 this.isSubmitting.set(false);
             },
         });
@@ -181,10 +184,10 @@ export class CashRegistersComponent implements OnInit {
                 }
                 this.isSubmitting.set(false);
                 this.registerToCorrect.set(null);
-                this.successMessage.set('Montant de fermeture corrigé.');
+                this.successMessage.set(this.t.translate('ops.cash.messages.corrected'));
             },
             error: (err) => {
-                this.errorMessage.set(err.error?.message ?? 'Impossible de corriger le montant.');
+                this.errorMessage.set(err.error?.message ?? this.t.translate('ops.cash.messages.correct_error'));
                 this.isSubmitting.set(false);
             },
         });

@@ -1,22 +1,31 @@
 import { Component, Input, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BaseChartDirective } from 'ng2-charts';
 import { PerformanceReport } from '../../models/report.model';
 import { FormatPricePipe } from '../../../../core/pipes';
 import { BusinessStrategyService } from '../../../../core/services/business-strategy.service';
+import { valueLabelsPlugin } from '../shared/report-chart.util';
+import { formatPrice } from '../../../../core/utils/format.util';
+import { ReportDeltaComponent } from '../shared/report-delta.component';
 import { ReportKpiCardComponent } from '../shared/report-kpi-card.component';
 import { ReportPanelComponent } from '../shared/report-panel.component';
 import { ReportEmptyStateComponent } from '../shared/report-empty-state.component';
 
+import { PaymentMethodsService } from '../../services/payment-methods.service';
+
 @Component({
     selector: 'app-performance-report',
     standalone: true,
-    imports: [CommonModule, FormatPricePipe, BaseChartDirective, ReportKpiCardComponent, ReportPanelComponent, ReportEmptyStateComponent],
+    imports: [CommonModule, TranslocoPipe, FormatPricePipe, BaseChartDirective, ReportKpiCardComponent, ReportDeltaComponent, ReportPanelComponent, ReportEmptyStateComponent],
     templateUrl: './performance-report.component.html',
 })
 export class PerformanceReportComponent {
     @Input({ required: true }) data!: PerformanceReport;
+    @Input() previous: PerformanceReport | null = null;
     strategyService = inject(BusinessStrategyService);
+    private t = inject(TranslocoService);
+    private paymentMethodsService = inject(PaymentMethodsService);
 
     get collectionRate(): number {
         const net = this.data?.summary?.total_net ?? 0;
@@ -32,7 +41,7 @@ export class PerformanceReportComponent {
         }
         const labels = d.payments.map(p => this.getPaymentLabel(p.payment_method));
         const values = d.payments.map(p => p.total);
-        const colors = ['#059669', '#2563eb', '#7c3aed'];
+        const colors = ['#006d77', '#83c5be', '#e29578', '#475569', '#94a3b8'];
         return {
             labels,
             datasets: [{ data: values, backgroundColor: colors.slice(0, values.length), borderWidth: 0, hoverOffset: 6 }],
@@ -45,30 +54,33 @@ export class PerformanceReportComponent {
         cutout: '62%',
         plugins: {
             legend: { display: false },
-            tooltip: { backgroundColor: '#0f172a', padding: 12, cornerRadius: 8 },
+            tooltip: { backgroundColor: '#ffffff', titleColor: '#000000', bodyColor: '#000000', borderColor: '#cbd5e1', borderWidth: 1, padding: 12, cornerRadius: 8 },
         },
     };
 
     get topArticlesChartData() {
         const d = this.data;
         if (!d?.top_articles?.length) {
-            return { labels: [] as string[], datasets: [{ label: 'CA', data: [] as number[] }] };
+            return { labels: [] as string[], datasets: [{ label: this.t.translate('ops.reports.performance.chart_revenue_short'), data: [] as number[] }] };
         }
         const labels = d.top_articles.map(a => (a.name.length > 22 ? a.name.slice(0, 22) + '…' : a.name));
         const values = d.top_articles.map(a => a.total);
         return {
             labels,
             datasets: [{
-                label: 'Chiffre d\'affaires',
+                label: this.t.translate('ops.reports.performance.chart_revenue'),
                 data: values,
-                backgroundColor: 'rgba(37, 99, 235, 0.75)',
+                backgroundColor: '#006d77',
                 borderRadius: 6,
                 borderSkipped: false,
             }],
         };
     }
 
+    labelsPlugin = [valueLabelsPlugin(v => formatPrice(v))];
+
     topArticlesChartOptions = {
+        layout: { padding: { right: 90 } },
         responsive: true,
         maintainAspectRatio: false,
         indexAxis: 'y' as const,
@@ -80,12 +92,7 @@ export class PerformanceReportComponent {
     };
 
     getPaymentLabel(method: string): string {
-        const labels: Record<string, string> = {
-            cash: 'Espèces',
-            card: 'Carte',
-            mobile_money: 'Mobile Money',
-        };
-        return labels[method] || method;
+        return this.paymentMethodsService.label(method);
     }
 
     paymentColor(method: string): string {
@@ -94,7 +101,7 @@ export class PerformanceReportComponent {
             card: 'bg-blue-500',
             mobile_money: 'bg-violet-500',
         };
-        return map[method] ?? 'bg-slate-400';
+        return map[method] ?? this.paymentMethodsService.chartColor(method);
     }
 
     paymentShare(total: number): number {

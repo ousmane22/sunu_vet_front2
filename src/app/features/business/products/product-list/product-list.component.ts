@@ -1,5 +1,9 @@
-import { Component, inject, signal, OnInit, viewChild } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, viewChild } from '@angular/core';
+import { persistSignal, persistControl } from '../../../../core/utils/view-state.util';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { getActiveLocale } from '../../../../core/i18n/language.service';
+import { ActivatedRoute } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { ProductService } from '../../services/product.service';
@@ -15,15 +19,17 @@ import { SunuDialogService } from '../../../../shared/services/sunu-dialog.servi
 @Component({
   selector: 'app-product-list',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormatPricePipe, ProductFormComponent, StockAdjustmentModalComponent, AddFromCatalogueModalComponent],
+  imports: [CommonModule, TranslocoPipe, ReactiveFormsModule, FormatPricePipe, ProductFormComponent, StockAdjustmentModalComponent, AddFromCatalogueModalComponent],
   templateUrl: './product-list.component.html',
 })
 export class ProductListComponent implements OnInit {
   private service = inject(ProductService);
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
+  private route = inject(ActivatedRoute);
   strategyService = inject(BusinessStrategyService);
   private dialog = inject(SunuDialogService);
+  private t = inject(TranslocoService);
 
   can(perm: string): boolean {
     return this.authService.hasPermission(perm);
@@ -40,7 +46,7 @@ export class ProductListComponent implements OnInit {
   products = signal<Product[]>([]);
   stats = signal<ProductStats | null>(null);
   isLoading = signal(true);
-  currentPage = signal(1);
+  currentPage = persistSignal('products.page', signal(1));
   lastPage = signal(1);
   total = signal(0);
   
@@ -51,13 +57,35 @@ export class ProductListComponent implements OnInit {
   selectedProduct = signal<Product | undefined>(undefined);
 
   catalogueModal = viewChild(AddFromCatalogueModalComponent);
-  searchControl = this.fb.control('');
-  lowStockFilter = signal(false);
+  searchControl = persistControl('products.search', this.fb.control(''));
+  lowStockFilter = persistSignal('products.lowStock', signal(false));
   /** expired | expiring_soon | '' = aucun filtre */
-  expiryFilter = signal<'expired' | 'expiring_soon' | ''>('');
+  expiryFilter = persistSignal('products.expiry', signal<'expired' | 'expiring_soon' | ''>(''));
+
+  hasActiveFilters = computed(() => {
+    return !!(this.searchControl.value && this.searchControl.value.trim().length > 0) ||
+      this.lowStockFilter() ||
+      !!this.expiryFilter();
+  });
 
   ngOnInit(): void {
     this.loadStats();
+
+    // Liens depuis les notifications : /business/products?expiry=expired | expiring_soon, ?low_stock=1
+    const initial = this.route.snapshot.queryParams;
+    // Un lien de notification remplace les filtres mémorisés
+    if (initial['expiry'] || initial['low_stock']) {
+      this.expiryFilter.set('');
+      this.lowStockFilter.set(false);
+      this.currentPage.set(1);
+    }
+    if (initial['expiry'] === 'expired' || initial['expiry'] === 'expiring_soon') {
+      this.expiryFilter.set(initial['expiry']);
+    }
+    if (initial['low_stock'] === '1') {
+      this.lowStockFilter.set(true);
+    }
+
     this.loadProducts();
 
     this.searchControl.valueChanges
@@ -66,6 +94,14 @@ export class ProductListComponent implements OnInit {
         this.currentPage.set(1);
         this.loadProducts();
       });
+
+    this.route.queryParams.subscribe(params => {
+      if (params['openCatalogue'] === 'true') {
+        setTimeout(() => {
+          this.openCatalogueModal();
+        }, 300);
+      }
+    });
   }
 
   loadStats(): void {
@@ -133,7 +169,7 @@ export class ProductListComponent implements OnInit {
 
   formatExpiryDate(date?: string): string {
     if (!date) return '—';
-    return new Date(date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    return new Date(date).toLocaleDateString(getActiveLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' });
   }
 
   changePage(page: number): void {
@@ -222,10 +258,10 @@ export class ProductListComponent implements OnInit {
   }
 
   async deleteProduct(product: Product): Promise<void> {
-    const confirmed = await this.dialog.confirm(`Supprimer « ${product.name} » ?`, {
-      title: 'Supprimer le produit',
+    const confirmed = await this.dialog.confirm(this.t.translate('stock.products.list.delete_confirm', { name: product.name }), {
+      title: this.t.translate('stock.products.list.delete_title'),
       destructive: true,
-      confirmText: 'Supprimer',
+      confirmText: this.t.translate('stock.products.list.delete'),
     });
     if (!confirmed) return;
 
@@ -235,7 +271,7 @@ export class ProductListComponent implements OnInit {
         this.loadStats();
       },
       error: async () => {
-        await this.dialog.alert('Erreur lors de la suppression.', { type: 'danger', title: 'Erreur' });
+        await this.dialog.alert(this.t.translate('stock.products.list.delete_error'), { type: 'danger', title: this.t.translate('stock.products.list.error_title') });
       },
     });
   }

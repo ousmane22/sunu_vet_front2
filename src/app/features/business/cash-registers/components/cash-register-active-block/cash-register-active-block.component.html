@@ -10,17 +10,17 @@
         </div>
         <div class="flex-1 min-w-0">
             <div class="flex items-center justify-between gap-3">
-                <h2 class="text-lg font-bold text-black">Caisse ouverte</h2>
+                <h2 class="text-lg font-bold text-black">{{ 'ops.cash.active.title' | transloco }}</h2>
                 <span class="px-3 py-1 bg-emerald-200 text-emerald-900 text-xs font-bold rounded-full shrink-0">
-                    Ouvert
+                    {{ 'ops.cash.active.badge' | transloco }}
                 </span>
             </div>
             <p class="text-sm font-medium text-gray-700 mt-0.5">
                 @if (isOwnRegister()) {
-                Depuis {{ openedAtLabel() }}
+                {{ 'ops.cash.active.since' | transloco: { time: openedAtLabel() } }}
                 } @else {
-                Ouverte par <span class="text-black font-semibold">{{ cashierLabel() }}</span>
-                · depuis {{ openedAtLabel() }}
+                {{ 'ops.cash.active.opened_by' | transloco }} <span class="text-black font-semibold">{{ cashierLabel() }}</span>
+                · {{ 'ops.cash.active.since_lower' | transloco: { time: openedAtLabel() } }}
                 }
                 @if (elapsedLabel()) {
                 <span class="text-black font-semibold"> · {{ elapsedLabel() }}</span>
@@ -28,7 +28,7 @@
             </p>
             @if (!isOwnRegister()) {
             <p class="text-xs font-medium text-amber-800 mt-1">
-                Session ouverte par un collègue — vous pouvez encaisser, seul le caissier peut clôturer.
+                {{ 'ops.cash.active.colleague_notice' | transloco }}
             </p>
             }
         </div>
@@ -38,27 +38,30 @@
     <div class="p-6 space-y-5">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="p-4 bg-white rounded-xl border-2 border-gray-200">
-                <p class="text-xs font-bold text-black uppercase tracking-wide">Fond initial</p>
+                <p class="text-xs font-bold text-black uppercase tracking-wide">{{ 'ops.cash.active.initial_float' | transloco }}</p>
                 <p class="text-lg font-bold text-slate-800 mt-1">{{ register().opening_balance | formatPrice }}</p>
             </div>
             <div class="p-4 bg-white rounded-xl border-2 border-emerald-200">
-                <p class="text-xs font-bold text-emerald-900 uppercase tracking-wide">Encaissé net aujourd'hui</p>
+                <p class="text-xs font-bold text-emerald-900 uppercase tracking-wide">{{ 'ops.cash.active.net_today' | transloco }}</p>
                 <p class="text-lg font-bold text-emerald-800 mt-1">{{ netIncomeToday() | formatPrice }}</p>
                 @if (refundsToday() > 0) {
                 <p class="text-[11px] font-medium text-amber-800 mt-1">
-                    Remboursements : −{{ refundsToday() | formatPrice }}
+                    {{ 'ops.cash.active.refunds' | transloco }} −{{ refundsToday() | formatPrice }}
                 </p>
                 }
                 <div class="mt-2 flex flex-wrap gap-1.5 text-[10px] font-semibold">
-                    <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-800 border border-gray-200">Espèces {{ cashIncomeToday() | formatPrice }}</span>
-                    <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">Carte {{ cardIncomeToday() | formatPrice }}</span>
-                    <span class="px-2 py-0.5 rounded-full bg-violet-50 text-violet-800 border border-violet-200">Mobile {{ mobileIncomeToday() | formatPrice }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-800 border border-gray-200">{{ 'ops.cash.active.cash' | transloco }} {{ cashIncomeToday() | formatPrice }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">{{ 'ops.cash.active.card' | transloco }} {{ cardIncomeToday() | formatPrice }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-violet-50 text-violet-800 border border-violet-200">{{ 'ops.cash.active.mobile' | transloco }} {{ mobileIncomeToday() | formatPrice }}</span>
+                    @if (otherIncomeToday() > 0) {
+                    <span class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">{{ 'ops.cash.active.other' | transloco }} {{ otherIncomeToday() | formatPrice }}</span>
+                    }
                 </div>
             </div>
             <div class="p-4 bg-white rounded-xl border-2 border-primary-200">
-                <p class="text-xs font-bold text-primary-900 uppercase tracking-wide">Solde théorique tiroir</p>
+                <p class="text-xs font-bold text-primary-900 uppercase tracking-wide">{{ 'ops.cash.active.theoretical_drawer' | transloco }}</p>
                 <p class="text-lg font-bold text-primary-800 mt-1">{{ theoreticalBalance() | formatPrice }}</p>
-                <p class="text-[11px] font-medium text-primary-700/80 mt-1">Espèces uniquement (clôture caisse)</p>
+                <p class="text-[11px] font-medium text-primary-700/80 mt-1">{{ 'ops.cash.active.cash_only' | transloco }}</p>
             </div>
         </div>
 
@@ -72,7 +75,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
-                Fermer la caisse
+                {{ 'ops.cash.active.close_button' | transloco }}
             </button>
             }
             <button type="button" (click)="openMovements.emit()"
@@ -83,7 +86,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                 </svg>
-                Mouvements
+                {{ 'ops.cash.active.movements' | transloco }}
             </button>
         </div>
     </div>

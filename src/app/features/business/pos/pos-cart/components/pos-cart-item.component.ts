@@ -1,4 +1,5 @@
 import { Component, input, output, inject } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { CommonModule } from '@angular/common';
 import { BusinessStrategyService } from '../../../../../core/services/business-strategy.service';
 import { FormatPricePipe } from '../../../../../core/pipes';
@@ -7,7 +8,7 @@ import type { CartItem } from '../../../services/cart.service';
 @Component({
     selector: 'app-pos-cart-item',
     standalone: true,
-    imports: [CommonModule, FormatPricePipe],
+    imports: [TranslocoPipe, CommonModule, FormatPricePipe],
     host: { 'class': 'block w-full' },
     templateUrl: './pos-cart-item.component.html',
 })

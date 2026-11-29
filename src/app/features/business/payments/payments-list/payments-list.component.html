@@ -1,20 +1,95 @@
 <div class="p-4 md:p-8 max-w-[1400px] mx-auto space-y-6">
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <h1 class="text-3xl md:text-4xl font-bold text-black tracking-tight">Paiements</h1>
-            <p class="text-gray-700 mt-1 font-medium">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">Paiements</h1>
+            <p class="text-slate-600 mt-1 font-medium text-sm md:text-base">
                 Historique des encaissements (ventes, consultations, etc.).
             </p>
         </div>
-        <div
-            class="bg-primary-900 text-white px-7 py-4 rounded-xl border border-primary-800 flex flex-col items-center md:items-end">
-            <p class="text-xs font-bold text-white/90 uppercase tracking-wide mb-1">
-                Total paiements · {{ filterForm.value.date === today ? "Aujourd'hui" : (filterForm.value.date || 'Période') }}
-            </p>
-            <p class="text-3xl font-bold tracking-tight text-emerald-300">{{ filteredTotal() | formatPrice }}</p>
-            <p class="text-sm font-semibold text-white mt-1">
-                {{ totalCount() }} paiement{{ totalCount() > 1 ? 's' : '' }}
-            </p>
+    </div>
+
+    <!-- 4 Unified Stat Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+        <!-- Stat 1: Total Encaissé -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+            <div class="flex items-center justify-between gap-3">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Encaissé</span>
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+                <span class="text-3xl font-extrabold text-emerald-600 tracking-tight tabular-nums">
+                    {{ filteredTotal() | formatPrice }}
+                </span>
+            </div>
+            <div class="mt-2 text-xs text-slate-500 font-medium">
+                Période : {{ periodLabel() }}
+            </div>
+        </div>
+
+        <!-- Stat 2: Nombre de Paiements -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+            <div class="flex items-center justify-between gap-3">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Transactions</span>
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                    </svg>
+                </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+                <span class="text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums">
+                    {{ stats()?.total_count ?? totalCount() }}
+                </span>
+                <span class="text-xs font-semibold text-slate-500">encaissement{{ (stats()?.total_count ?? totalCount()) > 1 ? 's' : '' }}</span>
+            </div>
+            <div class="mt-2 text-xs text-slate-500 font-medium">
+                Nombre total d'opérations
+            </div>
+        </div>
+
+        <!-- Stat 3: En Espèces -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+            <div class="flex items-center justify-between gap-3">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Espèces</span>
+                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+                <span class="text-3xl font-extrabold text-amber-700 tracking-tight tabular-nums">
+                    {{ (stats()?.cash_amount ?? 0) | formatPrice }}
+                </span>
+            </div>
+            <div class="mt-2 text-xs text-slate-500 font-medium">
+                Règlements physiques en caisse
+            </div>
+        </div>
+
+        <!-- Stat 4: Carte & Mobile Money -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+            <div class="flex items-center justify-between gap-3">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Digital & CB</span>
+                <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+                <span class="text-3xl font-extrabold text-purple-700 tracking-tight tabular-nums">
+                    {{ (stats()?.digital_amount ?? 0) | formatPrice }}
+                </span>
+            </div>
+            <div class="mt-2 text-xs text-slate-500 font-medium">
+                Mobile Money & Cartes bancaires
+            </div>
         </div>
     </div>
 
@@ -33,9 +108,9 @@
                 <select formControlName="payment_method"
                     class="w-full px-4 py-2.5 bg-white border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-sm font-semibold text-black appearance-none cursor-pointer">
                     <option value="">Tous les modes</option>
-                    <option value="cash">Espèces</option>
-                    <option value="card">Carte bancaire</option>
-                    <option value="mobile_money">Mobile Money</option>
+                    @for (m of paymentMethodFilterOptions(); track m.code) {
+                    <option [value]="m.code">{{ m.label }}{{ m.enabled ? '' : ' (désactivé)' }}</option>
+                    }
                 </select>
             </div>
 
@@ -214,13 +289,14 @@
             </table>
         </div>
 
-        <div class="px-6 py-4 bg-gray-50 border-t-2 border-gray-300 flex items-center justify-between">
-            <p class="text-sm text-gray-700 font-medium">
-                <span class="font-bold text-black">{{ payments().length }}</span>
-                paiement{{ payments().length > 1 ? 's' : '' }} affiché{{ payments().length > 1 ? 's' : '' }}
-                · Total <span class="font-bold text-emerald-800">{{ filteredTotal() | formatPrice }}</span>
-            </p>
-        </div>
+        <app-pagination
+            [currentPage]="currentPage()"
+            [lastPage]="lastPage()"
+            [total]="totalCount()"
+            [perPage]="perPage()"
+            itemLabel="paiement"
+            [filteredBy]="periodLabel()"
+            (pageChange)="changePage($event)" />
         }
     </div>
 </div>

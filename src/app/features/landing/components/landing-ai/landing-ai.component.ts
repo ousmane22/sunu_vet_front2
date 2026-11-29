@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { LandingActionsService } from '../../services/landing-actions.service';
 
 type ChatPhase = 0 | 1 | 2;
@@ -7,7 +8,7 @@ type ChatPhase = 0 | 1 | 2;
 @Component({
   selector: 'app-landing-ai',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   templateUrl: './landing-ai.component.html',
   styleUrl: './landing-ai.component.scss',
 })
@@ -26,16 +27,13 @@ export class LandingAiComponent implements AfterViewInit, OnDestroy {
 
   highlights = [
     {
-      title: 'SunuVet Assistant',
-      text: 'Posez vos questions sur ventes, consultations et stock — réponses basées sur vos chiffres du jour.',
+      key: 'assistant',
     },
     {
-      title: 'Aide à la rédaction',
-      text: 'Motif de visite, examen, diagnostic et traitement : l’IA vous propose un brouillon à valider.',
+      key: 'writing',
     },
     {
-      title: 'Encaissé vs facturé',
-      text: 'SunuVet Assistant distingue ce qui est payé de ce qui reste dû, comme dans vos rapports.',
+      key: 'paid_vs_billed',
     },
   ];
 

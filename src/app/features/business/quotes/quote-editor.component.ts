@@ -10,10 +10,12 @@ import type { Quote, Product, Client, CreateQuotePayload } from '../models';
 import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 
+import { CurrencySymbolPipe } from '../../../core/pipes/currency-symbol.pipe';
+
 @Component({
     selector: 'app-quote-editor',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, RouterLink, FormatPricePipe],
+    imports: [CurrencySymbolPipe, CommonModule, ReactiveFormsModule, RouterLink, FormatPricePipe],
     templateUrl: './quote-editor.component.html',
 })
 export class QuoteEditorComponent implements OnInit {

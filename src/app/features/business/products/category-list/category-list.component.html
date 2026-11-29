@@ -1,8 +1,8 @@
 <div class="p-8 w-full max-w-[1200px] mx-auto">
   <div class="flex items-center justify-between mb-8">
     <div>
-      <h1 class="text-2xl font-bold text-gray-900">Catégories de Produits</h1>
-      <p class="text-sm text-gray-500 mt-1">Organisez vos produits par catégories pour une meilleure gestion.</p>
+      <h1 class="text-2xl font-bold text-gray-900">{{ 'stock.products.categories.title' | transloco }}</h1>
+      <p class="text-sm text-gray-500 mt-1">{{ 'stock.products.categories.subtitle' | transloco }}</p>
     </div>
     <button
       (click)="openCreateModal()"
@@ -10,7 +10,7 @@
       <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
       </svg>
-      Nouvelle catégorie
+      {{ 'stock.products.categories.new' | transloco }}
     </button>
   </div>
 
@@ -21,18 +21,18 @@
       </div>
     } @else if (categories().length === 0) {
       <div class="text-center py-20">
-        <h3 class="mt-2 text-sm font-medium text-gray-900">Aucune catégorie</h3>
-        <p class="mt-1 text-sm text-gray-500">Commencez par ajouter votre première catégorie.</p>
+        <h3 class="mt-2 text-sm font-medium text-gray-900">{{ 'stock.products.categories.empty' | transloco }}</h3>
+        <p class="mt-1 text-sm text-gray-500">{{ 'stock.products.categories.empty_hint' | transloco }}</p>
       </div>
     } @else {
       <table class="min-w-full divide-y divide-gray-200">
         <thead class="bg-gray-50">
           <tr>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nom</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Produits</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Statut</th>
-            <th class="relative px-6 py-3"><span class="sr-only">Actions</span></th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ 'stock.products.categories.name' | transloco }}</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ 'stock.products.categories.description' | transloco }}</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ 'stock.products.categories.products' | transloco }}</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ 'stock.products.categories.status' | transloco }}</th>
+            <th class="relative px-6 py-3"><span class="sr-only">{{ 'stock.products.categories.actions' | transloco }}</span></th>
           </tr>
         </thead>
         <tbody class="bg-white divide-y divide-gray-200">
@@ -42,17 +42,17 @@
               <td class="px-6 py-4 text-gray-500">{{ cat.description || '—' }}</td>
               <td class="px-6 py-4">
                 <span class="bg-blue-50 text-blue-700 px-2 py-1 rounded-lg text-xs font-bold">
-                  {{ cat.products_count || 0 }} produits
+                  {{ 'stock.products.categories.products_count' | transloco: { count: cat.products_count || 0 } }}
                 </span>
               </td>
               <td class="px-6 py-4">
                 <span [class]="cat.is_active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'" class="px-2.5 py-0.5 rounded-full text-xs font-medium">
-                  {{ cat.is_active ? 'Actif' : 'Inactif' }}
+                  {{ (cat.is_active ? 'stock.products.categories.active' : 'stock.products.categories.inactive') | transloco }}
                 </span>
               </td>
               <td class="px-6 py-4 text-right font-medium">
-                <button (click)="openEditModal(cat)" class="text-primary-600 hover:text-primary-900 mr-4">Modifier</button>
-                <button (click)="deleteCategory(cat)" class="text-red-600 hover:text-red-900">Supprimer</button>
+                <button (click)="openEditModal(cat)" class="text-primary-600 hover:text-primary-900 mr-4">{{ 'stock.products.categories.edit' | transloco }}</button>
+                <button (click)="deleteCategory(cat)" class="text-red-600 hover:text-red-900">{{ 'stock.products.categories.delete' | transloco }}</button>
               </td>
             </tr>
           }

@@ -1,50 +1,51 @@
-<div class="space-y-6">
+<div class="space-y-8">
     <div class="rounded-2xl bg-amber-50 ring-1 ring-amber-200/80 p-4 flex items-start gap-3">
         <div class="shrink-0 w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center">
             <i class="fas fa-circle-info text-sm"></i>
         </div>
         <p class="text-sm text-amber-900 leading-relaxed">
-            <strong>Créances :</strong> état actuel des impayés clients, indépendamment de la période sélectionnée en haut de page.
+            <strong>{{ 'ops.reports.debts.note_label' | transloco }}</strong> {{ 'ops.reports.debts.note' | transloco }}
         </p>
     </div>
 
-    <div class="rounded-2xl bg-gradient-to-br from-rose-600 to-rose-700 text-white p-6 md:p-8 relative overflow-hidden">
-        <i class="fas fa-hand-holding-dollar absolute -right-6 -bottom-6 text-[8rem] text-white/10"></i>
-        <p class="text-[11px] font-bold uppercase tracking-wider text-rose-100">Créances totales</p>
-        <p class="mt-2 text-4xl md:text-5xl font-black leading-none">{{ data.total_outstanding | formatPrice }}</p>
-        <p class="mt-4 text-sm text-rose-100">
-            <span class="inline-flex items-center rounded-lg bg-white/15 px-2.5 py-1 font-black mr-2">{{ debtorCount }}</span>
-            client{{ debtorCount !== 1 ? 's' : '' }} avec solde impayé
+    <div class="rounded-2xl bg-white ring-1 ring-slate-200/70 p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-black">{{ 'ops.reports.debts.total' | transloco }}</p>
+            <p class="mt-2 text-4xl md:text-5xl font-black text-black leading-none">{{ data.total_outstanding | formatPrice }}</p>
+        </div>
+        <p class="text-sm text-black">
+            <span class="inline-flex items-center rounded-lg bg-rose-50 text-rose-800 px-2.5 py-1 font-black mr-2">{{ debtorCount }}</span>
+            {{ (debtorCount !== 1 ? 'ops.reports.debts.owner_other' : 'ops.reports.debts.owner_one') | transloco }}
         </p>
     </div>
 
-    <app-report-panel title="Principaux débiteurs" subtitle="Classement par montant dû" icon="fas fa-users">
+    <app-report-panel [title]="'ops.reports.debts.top_title' | transloco" [subtitle]="'ops.reports.debts.top_subtitle' | transloco" icon="fas fa-users">
         @if (displayedDebtors.length) {
         <div class="h-64 mb-5">
-            <canvas baseChart [type]="'bar'" [data]="debtorsChartData" [options]="debtorsChartOptions"></canvas>
+            <canvas baseChart [type]="'bar'" [data]="debtorsChartData" [options]="debtorsChartOptions" [plugins]="labelsPlugin"></canvas>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full min-w-[480px] text-left">
                 <thead>
                     <tr class="border-b border-slate-100">
-                        <th class="pb-3 pr-4 text-[10px] font-black uppercase tracking-wider text-slate-400">Client</th>
-                        <th class="pb-3 pr-4 text-[10px] font-black uppercase tracking-wider text-slate-400">Contact</th>
-                        <th class="pb-3 text-[10px] font-black uppercase tracking-wider text-rose-600 text-right">Solde dû</th>
+                        <th class="pb-3 pr-4 text-[10px] font-black uppercase tracking-wider text-black">{{ 'ops.reports.debts.col_client' | transloco }}</th>
+                        <th class="pb-3 pr-4 text-[10px] font-black uppercase tracking-wider text-black">{{ 'ops.reports.debts.col_contact' | transloco }}</th>
+                        <th class="pb-3 text-[10px] font-black uppercase tracking-wider text-black text-right">{{ 'ops.reports.debts.col_balance' | transloco }}</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-50">
+                <tbody class="divide-y divide-slate-100 [&>tr:nth-child(even)]:bg-slate-50/60">
                     @for (client of displayedDebtors; track client.id) {
                     <tr class="hover:bg-rose-50/40">
-                        <td class="py-3 pr-4 font-semibold text-slate-900">{{ client.name }}</td>
-                        <td class="py-3 pr-4 text-sm text-slate-500">{{ client.phone || '—' }}</td>
-                        <td class="py-3 text-right font-black text-rose-600">{{ client.balance_due | formatPrice }}</td>
+                        <td class="py-3 pr-4 font-semibold text-black">{{ client.name }}</td>
+                        <td class="py-3 pr-4 text-sm text-black">{{ client.phone || '—' }}</td>
+                        <td class="py-3 text-right"><span class="inline-flex rounded-full bg-rose-50 px-2.5 py-1 text-sm font-black text-rose-800">{{ client.balance_due | formatPrice }}</span></td>
                     </tr>
                     }
                 </tbody>
             </table>
         </div>
         } @else {
-        <app-report-empty-state message="Aucune créance enregistrée. Félicitations !" icon="fas fa-check-circle" />
+        <app-report-empty-state [message]="'ops.reports.debts.none' | transloco" icon="fas fa-check-circle" />
         }
     </app-report-panel>
 </div>

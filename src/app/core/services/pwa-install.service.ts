@@ -9,7 +9,12 @@ interface BeforeInstallPromptEvent extends Event {
 /** Détecte l'éligibilité PWA et déclenche l'installation native. */
 @Injectable({ providedIn: 'root' })
 export class PwaInstallService {
+  private static readonly AUTO_PROMPT_DISMISSED_KEY = 'sunuvet_pwa_auto_prompt_dismissed_at';
+  /** Après un refus, on ne redemande pas avant ce délai. */
+  private static readonly AUTO_PROMPT_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
+
   private deferredPrompt: BeforeInstallPromptEvent | null = null;
+  private prompting = false;
 
   /** Le navigateur a capturé l'événement d'installation. */
   readonly installReady = signal(false);
@@ -82,20 +87,75 @@ export class PwaInstallService {
     });
   }
 
-  /** Lance le prompt natif d'installation. */
+  /** Lance le prompt natif d'installation (doit être appelé depuis un geste de l'utilisateur). */
   async promptInstall(): Promise<'accepted' | 'dismissed' | 'unavailable'> {
-    if (!this.deferredPrompt) return 'unavailable';
+    const event = this.deferredPrompt;
+    if (!event || this.prompting) return 'unavailable';
 
-    await this.deferredPrompt.prompt();
-    const { outcome } = await this.deferredPrompt.userChoice;
+    this.prompting = true;
+    // L'événement n'est utilisable qu'une fois : on le libère avant d'attendre la réponse.
+    this.deferredPrompt = null;
+    this.installReady.set(false);
 
-    if (outcome === 'accepted') {
-      this.deferredPrompt = null;
-      this.installReady.set(false);
-      this.isStandalone.set(true);
+    try {
+      await event.prompt();
+      const { outcome } = await event.userChoice;
+
+      if (outcome === 'accepted') {
+        this.isStandalone.set(true);
+      }
+
+      return outcome;
+    } finally {
+      this.prompting = false;
+    }
+  }
+
+  /**
+   * Ouvre la fenêtre d'installation native dès le premier geste de l'utilisateur sur la page
+   * (clic, toucher ou touche) : Chrome et Edge interdisent de l'ouvrir sans geste.
+   * Pas de redemande pendant 7 jours après un refus, et rien si l'app est déjà installée.
+   * Retourne la fonction de nettoyage.
+   */
+  enableAutoPrompt(): () => void {
+    if (typeof window === 'undefined' || this.isStandalone() || this.recentlyDismissed()) {
+      return () => undefined;
     }
 
-    return outcome;
+    const onGesture = (): void => {
+      if (!this.installReady()) return; // l'événement natif n'est pas encore arrivé : on attend le geste suivant
+      cleanup();
+      void this.promptInstall().then((outcome) => {
+        if (outcome === 'dismissed') this.rememberDismissal();
+      });
+    };
+
+    const cleanup = (): void => {
+      document.removeEventListener('pointerup', onGesture, true);
+      document.removeEventListener('keydown', onGesture, true);
+    };
+
+    document.addEventListener('pointerup', onGesture, true);
+    document.addEventListener('keydown', onGesture, true);
+
+    return cleanup;
+  }
+
+  private recentlyDismissed(): boolean {
+    try {
+      const at = Number(localStorage.getItem(PwaInstallService.AUTO_PROMPT_DISMISSED_KEY) ?? 0);
+      return at > 0 && Date.now() - at < PwaInstallService.AUTO_PROMPT_COOLDOWN_MS;
+    } catch {
+      return false;
+    }
+  }
+
+  private rememberDismissal(): void {
+    try {
+      localStorage.setItem(PwaInstallService.AUTO_PROMPT_DISMISSED_KEY, String(Date.now()));
+    } catch {
+      // Stockage indisponible : on pourra redemander, sans gravité
+    }
   }
 
   private detectStandalone(): boolean {

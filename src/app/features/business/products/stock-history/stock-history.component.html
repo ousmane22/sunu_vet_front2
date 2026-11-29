@@ -11,18 +11,18 @@
           </div>
         } @else if (movements().length === 0) {
           <div class="text-center py-10 text-gray-500">
-            Aucun mouvement de stock enregistré.
+            {{ 'stock.products.history.empty' | transloco }}
           </div>
         } @else {
           <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
               <tr>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantité</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Avant / Après</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Raison</th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Utilisateur</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ 'stock.products.history.date' | transloco }}</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ 'stock.products.history.type' | transloco }}</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ 'stock.products.history.quantity' | transloco }}</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ 'stock.products.history.before_after' | transloco }}</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ 'stock.products.history.reason' | transloco }}</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ 'stock.products.history.user' | transloco }}</th>
               </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
@@ -48,7 +48,7 @@
                     {{ movement.reason || '-' }}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {{ movement.user || 'Système' }}
+                    {{ movement.user || ('stock.products.history.system' | transloco) }}
                   </td>
                 </tr>
               }
@@ -65,31 +65,31 @@
       <div class="flex-1 flex justify-between sm:hidden">
         <button (click)="prevPage()" [disabled]="currentPage() === 1" 
           class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50">
-          Précédent
+          {{ 'stock.products.history.previous' | transloco }}
         </button>
         <button (click)="nextPage()" [disabled]="currentPage() === totalPages()"
           class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50">
-          Suivant
+          {{ 'stock.products.history.next' | transloco }}
         </button>
       </div>
       <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
         <div>
           <p class="text-sm text-gray-700">
-            Affichage de <span class="font-medium">{{ (currentPage() - 1) * 15 + 1 }}</span> à <span class="font-medium">{{ (currentPage() - 1) * 15 + movements().length }}</span> sur <span class="font-medium">{{ totalItems() }}</span> résultats
+            {{ 'stock.products.history.showing' | transloco: { from: (currentPage() - 1) * 15 + 1, to: (currentPage() - 1) * 15 + movements().length, total: totalItems() } }}
           </p>
         </div>
         <div>
-          <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+          <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" [attr.aria-label]="'stock.products.history.pagination' | transloco">
             <button (click)="prevPage()" [disabled]="currentPage() === 1"
               class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50">
-              <span class="sr-only">Précédent</span>
+              <span class="sr-only">{{ 'stock.products.history.previous' | transloco }}</span>
               <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                 <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
               </svg>
             </button>
             <button (click)="nextPage()" [disabled]="currentPage() === totalPages()"
               class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50">
-              <span class="sr-only">Suivant</span>
+              <span class="sr-only">{{ 'stock.products.history.next' | transloco }}</span>
               <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                 <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
               </svg>

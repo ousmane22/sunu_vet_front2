@@ -1,4 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
+import { clearViewState } from '../../../core/utils/view-state.util';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap, catchError, throwError } from 'rxjs';
 import { Router } from '@angular/router';
@@ -24,10 +25,14 @@ import { environment } from '../../../../environments/environment';
 
 const IMPERSONATION_BACKUP_KEY = 'super_admin_impersonation_backup';
 
+import { CurrencyService } from '../../../core/services/currency.service';
+
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
+  private currencyService = inject(CurrencyService);
+
   private http = inject(HttpClient);
   private router = inject(Router);
 
@@ -194,6 +199,8 @@ export class AuthService {
   }
 
   private clearAuthData() {
+    this.currencyService.reset();
+    clearViewState();
     localStorage.removeItem('auth_token');
     localStorage.removeItem('auth_user');
     sessionStorage.removeItem(IMPERSONATION_BACKUP_KEY);

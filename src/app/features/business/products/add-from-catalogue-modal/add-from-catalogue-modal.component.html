@@ -7,15 +7,14 @@
     class="relative bg-white rounded-2xl text-left overflow-hidden shadow-xl w-full max-w-[95vw] sm:max-w-5xl lg:max-w-6xl max-h-[90vh] flex flex-col">
     <div class="flex-1 min-h-0 overflow-y-auto px-4 pt-5 pb-4 sm:p-6">
         <h3 class="text-lg font-medium text-gray-900 mb-4">
-          Ajouter des médicaments depuis le catalogue
+          {{ 'stock.products.catalogue.title' | transloco }}
         </h3>
         <p class="text-sm text-gray-500 mb-4">
-          Cochez les références à ajouter, puis enregistrez. Vous pourrez ensuite compléter prix et stock en modifiant
-          chaque médicament.
+          {{ 'stock.products.catalogue.intro' | transloco }}
         </p>
 
         <div class="mb-4">
-          <input type="text" [formControl]="searchControl" placeholder="Rechercher par nom, DCI, fabricant..."
+          <input type="text" [formControl]="searchControl" [placeholder]="'stock.products.catalogue.search' | transloco"
             class="block w-full border border-gray-300 rounded-xl shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm p-2.5" />
         </div>
 
@@ -30,16 +29,16 @@
           <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-primary-600"></div>
         </div>
         } @else if (references().length === 0) {
-        <p class="text-sm text-gray-500 py-8 text-center">Aucune référence trouvée.</p>
+        <p class="text-sm text-gray-500 py-8 text-center">{{ 'stock.products.catalogue.none' | transloco }}</p>
         } @else {
         <div class="flex items-center justify-between gap-2 mb-2 text-sm">
-          <span class="text-gray-500">{{ catalogueTotal() }} référence(s)</span>
+          <span class="text-gray-500">{{ 'stock.products.catalogue.count' | transloco: { count: catalogueTotal() } }}</span>
           <div class="flex gap-2">
             <button type="button" (click)="selectAll()" class="text-primary-600 hover:text-primary-700 font-medium">
-              Tout sélectionner (page)
+              {{ 'stock.products.catalogue.select_all' | transloco }}
             </button>
             <button type="button" (click)="clearSelection()" class="text-gray-500 hover:text-gray-700">
-              Tout désélectionner
+              {{ 'stock.products.catalogue.clear' | transloco }}
             </button>
           </div>
         </div>
@@ -64,7 +63,7 @@
                   · {{ ref.manufacturer }}
                   }
                   @if (isAlreadyInBusiness(ref.id)) {
-                  <span class="ml-1 text-primary-600 font-medium">· Déjà en stock</span>
+                  <span class="ml-1 text-primary-600 font-medium">{{ 'stock.products.catalogue.already' | transloco }}</span>
                   }
                 </span>
               </div>
@@ -74,15 +73,15 @@
         </ul>
         @if (catalogueLastPage() > 1) {
         <div class="mt-3 flex items-center justify-between text-sm">
-          <span class="text-gray-500">Page {{ cataloguePage() }} / {{ catalogueLastPage() }}</span>
+          <span class="text-gray-500">{{ 'stock.products.catalogue.page' | transloco: { page: cataloguePage(), last: catalogueLastPage() } }}</span>
           <div class="flex gap-2">
             <button type="button" (click)="cataloguePrev()" [disabled]="cataloguePage() === 1"
               class="px-3 py-1 rounded-lg border border-gray-300 bg-white text-gray-700 disabled:opacity-50 hover:bg-gray-50">
-              Précédent
+              {{ 'stock.products.catalogue.previous' | transloco }}
             </button>
             <button type="button" (click)="catalogueNext()" [disabled]="cataloguePage() === catalogueLastPage()"
               class="px-3 py-1 rounded-lg border border-gray-300 bg-white text-gray-700 disabled:opacity-50 hover:bg-gray-50">
-              Suivant
+              {{ 'stock.products.catalogue.next' | transloco }}
             </button>
           </div>
         </div>
@@ -92,19 +91,19 @@
         <div class="flex items-center justify-between gap-4 mt-6 pt-4 border-t border-gray-200">
           <span class="text-sm text-gray-600">
             @if (selectedCount() > 0) {
-            {{ selectedCount() }} sélectionné(s)
+            {{ 'stock.products.catalogue.selected' | transloco: { count: selectedCount() } }}
             } @else {
-            Cochez les médicaments à ajouter
+            {{ 'stock.products.catalogue.tick_hint' | transloco }}
             }
           </span>
           <div class="flex gap-2">
             <button type="button" (click)="onCancel()"
               class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-xl hover:bg-gray-50">
-              Annuler
+              {{ 'stock.products.catalogue.cancel' | transloco }}
             </button>
             <button type="button" (click)="saveSelected()" [disabled]="selectedCount() === 0 || isSaving()"
               class="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-xl hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed">
-              {{ isSaving() ? 'Enregistrement...' : 'Enregistrer' }}
+              {{ (isSaving() ? 'stock.products.catalogue.saving' : 'stock.products.catalogue.save') | transloco }}
             </button>
           </div>
         </div>

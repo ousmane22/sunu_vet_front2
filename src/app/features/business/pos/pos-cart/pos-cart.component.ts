@@ -1,4 +1,5 @@
 import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { CommonModule } from '@angular/common';
 import { Subject, takeUntil } from 'rxjs';
 import { BusinessStrategyService } from '../../../../core/services/business-strategy.service';
@@ -8,7 +9,7 @@ import { CashRegisterService } from '../../services/cash-register.service';
 import { BusinessProfileService } from '../../services/business-profile.service';
 import type { CashRegister } from '../../models';
 
-type PaymentMethod = 'cash' | 'card' | 'mobile_money';
+type PaymentMethod = string;
 type DiscountType = 'amount' | 'percent';
 
 import { PosCartItemComponent } from './components/pos-cart-item.component';
@@ -19,7 +20,7 @@ import { FormatPricePipe } from '../../../../core/pipes';
 @Component({
     selector: 'app-pos-cart',
     standalone: true,
-    imports: [
+    imports: [TranslocoPipe, 
         CommonModule,
         PosCartItemComponent,
         PosSaleResultComponent,

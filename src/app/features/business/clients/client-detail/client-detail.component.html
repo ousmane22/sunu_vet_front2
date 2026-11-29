@@ -17,7 +17,7 @@
                 <div>
                     <h1 class="text-2xl font-bold text-gray-900">{{ client()!.name }}</h1>
                     @if (client()!.phone) {
-                        <p class="text-gray-600 mt-1">Tél. {{ client()!.phone }}</p>
+                        <p class="text-gray-600 mt-1">{{ 'clinic.clients.tel' | transloco: { phone: client()!.phone } }}</p>
                     }
                     @if (client()!.email) {
                         <p class="text-gray-600">{{ client()!.email }}</p>
@@ -28,7 +28,7 @@
                 </div>
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                     <div class="flex flex-col items-end gap-1">
-                        <span class="text-sm text-gray-500">Solde dû</span>
+                        <span class="text-sm text-gray-500">{{ 'clinic.clients.balance_due' | transloco }}</span>
                         <span [class]="hasDebt(client()?.balance_due) ? 'text-amber-600 font-bold text-xl' : 'text-gray-700 font-bold text-xl'">
                             {{ (client()!.balance_due || 0) | formatPrice }}
                         </span>
@@ -55,7 +55,7 @@
 
         <!-- Onglets -->
         <div class="border-b border-gray-200">
-            <nav class="flex gap-1" aria-label="Onglets">
+            <nav class="flex gap-1" [attr.aria-label]="'clinic.clients.tabs_aria' | transloco">
                 <button
                     type="button"
                     (click)="setTab('ventes')"
@@ -63,7 +63,7 @@
                         ? 'border-primary-500 text-primary-600 font-medium'
                         : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
                     class="px-4 py-3 border-b-2 transition-colors">
-                    Ventes ({{ sales().length }})
+                    {{ 'clinic.clients.tab_sales' | transloco: { count: sales().length } }}
                 </button>
                 <button
                     type="button"
@@ -72,7 +72,7 @@
                         ? 'border-primary-500 text-primary-600 font-medium'
                         : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
                     class="px-4 py-3 border-b-2 transition-colors">
-                    Consultations ({{ consultations().length }})
+                    {{ 'clinic.clients.tab_consultations' | transloco: { count: consultations().length } }}
                 </button>
                 <button
                     type="button"
@@ -81,7 +81,7 @@
                         ? 'border-primary-500 text-primary-600 font-medium'
                         : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
                     class="px-4 py-3 border-b-2 transition-colors">
-                    Clinique ({{ clientAnimals().length }})
+                    {{ 'clinic.clients.tab_patients' | transloco: { count: clientAnimals().length } }}
                 </button>
                 <button
                     type="button"
@@ -109,7 +109,7 @@
                                     <div class="flex justify-between items-start mb-2">
                                         <div>
                                             <p class="text-[11px] font-black text-gray-400 uppercase tracking-widest mb-0.5">{{ s.created_at | formatDate }}</p>
-                                            <p class="font-bold text-gray-900">Vente #{{ s.id }}</p>
+                                            <p class="font-bold text-gray-900">{{ 'clinic.clients.sale_number' | transloco: { id: s.id } }}</p>
                                         </div>
                                         <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-lg"
                                             [class]="s.status === 'completed' ? 'bg-green-50 text-green-700' : s.status === 'partial' ? 'bg-amber-50 text-amber-700' : 'bg-gray-100 text-gray-500'">
@@ -118,7 +118,7 @@
                                     </div>
                                     <div class="flex justify-between items-center mt-3">
                                         <p class="text-sm font-black text-gray-900">{{ (s.net_amount || 0) | formatPrice }}</p>
-                                        <p class="text-[11px] text-gray-500">Payé: {{ (s.amount_paid || 0) | formatPrice }}</p>
+                                        <p class="text-[11px] text-gray-500">{{ 'clinic.clients.paid_amount' | transloco: { amount: ((s.amount_paid || 0) | formatPrice) } }}</p>
                                     </div>
                                 </div>
                             }
@@ -164,7 +164,7 @@
                                     <div class="flex justify-between items-start mb-2">
                                         <div>
                                             <p class="text-[11px] font-black text-gray-400 uppercase tracking-widest mb-0.5">{{ c.created_at | formatDate }}</p>
-                                            <p class="font-bold text-gray-900">Consultation #{{ c.id }}</p>
+                                            <p class="font-bold text-gray-900">{{ 'clinic.clients.consultation_number' | transloco: { id: c.id } }}</p>
                                         </div>
                                         <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-lg"
                                             [class]="c.status === 'completed' ? 'bg-green-50 text-green-700' : c.status === 'partial' ? 'bg-amber-50 text-amber-700' : 'bg-gray-100 text-gray-500'">
@@ -173,7 +173,7 @@
                                     </div>
                                     <div class="flex justify-between items-center mt-3">
                                         <p class="text-sm font-black text-gray-900">{{ (c.net_amount || 0) | formatPrice }}</p>
-                                        <p class="text-[11px] text-gray-500">Payé: {{ (c.amount_paid || 0) | formatPrice }}</p>
+                                        <p class="text-[11px] text-gray-500">{{ 'clinic.clients.paid_amount' | transloco: { amount: ((c.amount_paid || 0) | formatPrice) } }}</p>
                                     </div>
                                 </div>
                             }
@@ -311,7 +311,7 @@
 <app-add-payment-modal
     [open]="showPaymentModal()"
     [amountDue]="client()?.balance_due ?? 0"
-    [referenceLabel]="client() ? 'Solde client ' + client()!.name : ''"
+    [referenceLabel]="client() ? ('clinic.clients.ref_balance' | transloco: { name: client()!.name }) : ''"
     [clientName]="client()?.name ?? null"
     [isSubmitting]="isSubmittingPayment()"
     [maxAmount]="client()?.balance_due ?? null"

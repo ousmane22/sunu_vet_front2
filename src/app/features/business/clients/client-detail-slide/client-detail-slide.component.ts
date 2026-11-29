@@ -124,7 +124,7 @@ export class ClientDetailSlideComponent {
     const c = this.client();
     if (!c) return;
 
-    const confirmed = await this.dialog.confirm(`Supprimer le client « ${c.name} » ?`, {
+    const confirmed = await this.dialog.confirm(this.t.translate('clinic.clients.delete_confirm', { name: c.name }), {
       title: 'Supprimer le client',
       destructive: true,
       confirmText: 'Supprimer',

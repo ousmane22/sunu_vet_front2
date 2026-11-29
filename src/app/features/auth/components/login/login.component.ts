@@ -2,6 +2,7 @@ import { Component, inject, signal, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../../services/auth.service';
 
 import { AlertComponent } from '../../../../shared/components/alert/alert/alert.component';
@@ -11,7 +12,7 @@ const RESEND_DELAY_SECONDS = 30;
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [RouterLink, ReactiveFormsModule, CommonModule, AlertComponent],
+  imports: [RouterLink, ReactiveFormsModule, CommonModule, AlertComponent, TranslocoPipe],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss'
 })
@@ -20,6 +21,7 @@ export class LoginComponent implements OnDestroy {
   private authService = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private t = inject(TranslocoService);
 
   redirectMessage = signal<string | null>(null);
   showForgotModal = signal(false);
@@ -100,7 +102,7 @@ export class LoginComponent implements OnDestroy {
     this.authService.sendResetCode(email).subscribe({
       next: () => {
         this.forgotEmail.set(email);
-        this.forgotSuccess.set('Un code à 6 chiffres a été envoyé à votre adresse email.');
+        this.forgotSuccess.set(this.t.translate('auth.login.code_sent'));
         this.forgotStep.set(2);
         this.startResendCountdown();
         this.isLoading.set(false);
@@ -129,7 +131,7 @@ export class LoginComponent implements OnDestroy {
       next: () => {
         this.isLoading.set(false);
         this.closeForgotModal();
-        this.resetSuccessMessage.set('Mot de passe réinitialisé. Vous pouvez vous connecter avec votre nouveau mot de passe.');
+        this.resetSuccessMessage.set(this.t.translate('auth.login.reset_done'));
       },
       error: (err) => {
         this.setForgotError(err);
@@ -141,9 +143,9 @@ export class LoginComponent implements OnDestroy {
   private setForgotError(err: { status?: number; error?: { message?: string; errors?: Record<string, string[]> } }): void {
     if (err.status === 422 && err.error?.errors) {
       const first = Object.values(err.error.errors).flat()[0];
-      this.forgotError.set(first || 'Erreur de validation.');
+      this.forgotError.set(first || this.t.translate('auth.login.validation_error'));
     } else {
-      this.forgotError.set(err.error?.message || 'Une erreur est survenue. Veuillez réessayer.');
+      this.forgotError.set(err.error?.message || this.t.translate('auth.login.generic_error'));
     }
   }
 
@@ -176,7 +178,7 @@ export class LoginComponent implements OnDestroy {
     this.forgotError.set(null);
     this.authService.sendResetCode(this.forgotEmail()).subscribe({
       next: () => {
-        this.forgotSuccess.set('Un nouveau code a été envoyé à votre adresse email.');
+        this.forgotSuccess.set(this.t.translate('auth.login.new_code_sent'));
         this.startResendCountdown();
         this.isResending.set(false);
       },
@@ -194,9 +196,9 @@ export class LoginComponent implements OnDestroy {
   constructor() {
     this.route.queryParams.subscribe((params) => {
       if (params['subscriptionExpired'] === '1') {
-        this.redirectMessage.set('Votre période d\'essai ou votre abonnement est terminé. Renouvelez votre abonnement pour accéder à l\'espace entreprise.');
+        this.redirectMessage.set(this.t.translate('auth.login.subscription_expired'));
       } else if (params['businessDisabled'] === '1') {
-        this.redirectMessage.set('Votre entreprise a été désactivée. L\'accès à l\'espace entreprise est refusé. Contactez l\'administrateur.');
+        this.redirectMessage.set(this.t.translate('auth.login.business_disabled'));
       }
     });
   }
@@ -214,13 +216,17 @@ export class LoginComponent implements OnDestroy {
 
     this.authService.login({ email, password }).subscribe({
       next: (response) => {
-        // Super-admin → espace super-admin ; utilisateur avec entreprise → dashboard entreprise
-        if (this.hasSuperAdminRole(response.user.roles)) {
-          this.router.navigate(['/super-admin']);
+        const redirect = this.safeRedirectPath(
+          this.route.snapshot.queryParamMap.get('redirect')
+        );
+        if (redirect) {
+          void this.router.navigateByUrl(redirect);
+        } else if (this.hasSuperAdminRole(response.user.roles)) {
+          void this.router.navigate(['/super-admin']);
         } else if (response.user.business_id) {
-          this.router.navigate(['/business', 'dashboard']);
+          void this.router.navigate(['/business', 'dashboard']);
         } else {
-          this.router.navigate(['/']);
+          void this.router.navigate(['/']);
         }
 
         this.isLoading.set(false);
@@ -235,14 +241,22 @@ export class LoginComponent implements OnDestroy {
           } else if (errors.password) {
             this.errorMessage.set(errors.password[0]);
           } else {
-            this.errorMessage.set("Erreur de validation");
+            this.errorMessage.set(this.t.translate('auth.login.validation_error_short'));
           }
         } else {
-          this.errorMessage.set("Une erreur s'est produite lors de la connexion. Veuillez réessayer.");
+          this.errorMessage.set(this.t.translate('auth.login.login_error'));
         }
         this.isLoading.set(false);
       }
     });
+  }
+
+  /** Chemin interne uniquement (évite les redirections ouvertes). */
+  private safeRedirectPath(raw: string | null): string | null {
+    if (!raw || !raw.startsWith('/') || raw.startsWith('//')) {
+      return null;
+    }
+    return raw;
   }
 
   private hasSuperAdminRole(roles: unknown): boolean {

@@ -47,7 +47,8 @@ export class SeoService {
         const isPrivate =
           path.startsWith('/business') ||
           path.startsWith('/super-admin') ||
-          path.startsWith('/profile');
+          path.startsWith('/profile') ||
+          path.startsWith('/launch');
 
         this.updateTags({
           title: title ? `${title} — SunuVet` : this._defaultTitle,

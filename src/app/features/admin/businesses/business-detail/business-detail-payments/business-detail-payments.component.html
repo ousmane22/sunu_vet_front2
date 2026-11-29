@@ -1,6 +1,6 @@
 <div class="space-y-4">
     <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-gray-900">Paiements</h3>
+        <h3 class="text-lg font-bold text-black">Paiements</h3>
         <button (click)="modalService.open(M_PAY)" [disabled]="!business().subscriptions?.length"
             class="flex items-center space-x-2 bg-primary-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-primary-700 disabled:opacity-50 transition shadow-sm">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -12,16 +12,16 @@
 
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-            <p class="text-xs font-semibold uppercase text-gray-400">Total transactions</p>
-            <p class="text-3xl font-extrabold text-gray-900 mt-1">{{ allPayments().length }}</p>
+            <p class="text-xs font-semibold uppercase text-black">Total transactions</p>
+            <p class="text-3xl font-extrabold text-black mt-1">{{ allPayments().length }}</p>
         </div>
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-            <p class="text-xs font-semibold uppercase text-gray-400">Revenu généré</p>
+            <p class="text-xs font-semibold uppercase text-black">Revenu généré</p>
             <p class="text-3xl font-extrabold text-primary-700 mt-1">{{ totalRevenue() | number:'1.0-0' }} XOF</p>
         </div>
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-            <p class="text-xs font-semibold uppercase text-gray-400">Dernier paiement</p>
-            <p class="text-xl font-extrabold text-gray-900 mt-1">
+            <p class="text-xs font-semibold uppercase text-black">Dernier paiement</p>
+            <p class="text-xl font-extrabold text-black mt-1">
                 @if (allPayments().length > 0) {
                     {{ allPayments()[0].paid_at | date:'dd MMM yyyy' }}
                 } @else {
@@ -35,28 +35,36 @@
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Date</th>
-                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Plan</th>
-                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Montant</th>
-                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Méthode</th>
-                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Statut</th>
-                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">ID Transaction</th>
-                    <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase min-w-[8rem]">Actions</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-black uppercase">Date</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-black uppercase">Plan</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-black uppercase">Montant</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-black uppercase">Méthode</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-black uppercase">Statut</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-black uppercase">ID Transaction</th>
+                    <th class="px-6 py-3 text-right text-xs font-semibold text-black uppercase min-w-[8rem]">Actions</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-200">
                 @for (p of allPayments(); track p.id) {
                     <tr class="hover:bg-gray-50 transition-colors">
-                        <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">{{ p.paid_at | date:'dd MMMM yyyy' }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">{{ p.planName ?? '—' }}</td>
-                        <td class="px-6 py-4 text-sm font-bold text-gray-900 whitespace-nowrap">{{ p.amount | number:'1.0-0' }} {{ p.currency }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">{{ p.payment_method || '—' }}</td>
+                        <td class="px-6 py-4 text-sm text-black whitespace-nowrap">{{ p.paid_at | date:'dd MMMM yyyy' }}</td>
+                        <td class="px-6 py-4 text-sm text-black whitespace-nowrap">{{ p.planName ?? '—' }}</td>
+                        <td class="px-6 py-4 text-sm font-bold text-black whitespace-nowrap">{{ p.amount | number:'1.0-0' }} {{ p.currency }}</td>
+                        <td class="px-6 py-4 text-sm text-black whitespace-nowrap">{{ methodLabel(p.payment_method) }}
+                            <span class="ml-1.5 inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                                [class]="p.source === 'online' ? 'bg-primary-50 text-primary-800' : 'bg-gray-100 text-black'">
+                                {{ p.source === 'online' ? 'En ligne' : 'Manuel' }}
+                            </span>
+                            @if (p.charged_currency && p.charged_currency !== p.currency) {
+                                <span class="block text-xs text-black">Débité : {{ p.charged_amount | number:'1.0-2' }} {{ p.charged_currency }}</span>
+                            }
+                        </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                             <span
                                 [class]="{ 'bg-green-100 text-green-800': p.status === 'completed', 'bg-yellow-100 text-yellow-800': p.status === 'pending', 'bg-red-100 text-red-800': p.status === 'failed' }"
                                 class="px-2.5 py-1 rounded-full text-xs font-semibold capitalize">{{ p.status }}</span>
                         </td>
-                        <td class="px-6 py-4 text-xs text-gray-400 font-mono whitespace-nowrap">{{ p.transaction_id || '—' }}</td>
+                        <td class="px-6 py-4 text-xs text-black font-mono whitespace-nowrap">{{ p.transaction_id || '—' }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-right min-w-[8rem]">
                             <div class="flex items-center justify-end gap-1">
                                 <button type="button" (click)="openEditPayment(p)" title="Modifier"
@@ -77,7 +85,7 @@
                 }
                 @if (allPayments().length === 0) {
                     <tr>
-                        <td colspan="7" class="px-6 py-8 text-center text-sm text-gray-400">Aucun paiement enregistré.</td>
+                        <td colspan="7" class="px-6 py-8 text-center text-sm text-black">Aucun paiement enregistré.</td>
                     </tr>
                 }
             </tbody>

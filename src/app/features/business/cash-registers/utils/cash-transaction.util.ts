@@ -1,7 +1,11 @@
 /** Catégories de sortie caisse qui sont des remboursements (pas des dépenses métier). */
 const REFUND_CATEGORIES = new Set(['refund', 'annulation']);
 
-export type RegisterPaymentMethod = 'cash' | 'card' | 'mobile_money';
+/** Code d'un mode de paiement : cash, card, mobile_money ou custom_xxx (modes de la clinique). */
+export type RegisterPaymentMethod = string;
+
+/** Modes par défaut, regroupés individuellement ; tout le reste est « autres modes ». */
+const DEFAULT_METHODS = ['cash', 'card', 'mobile_money'];
 
 export interface CashTransactionLike {
     type: string;
@@ -27,15 +31,12 @@ export function isPhysicalCashIncome(tx: CashTransactionLike): boolean {
     return tx.type === 'income' && getTransactionPaymentMethod(tx) === 'cash';
 }
 
-export function paymentMethodLabel(method: RegisterPaymentMethod | null | undefined): string {
-    switch (method) {
-        case 'card':
-            return 'Carte';
-        case 'mobile_money':
-            return 'Mobile';
-        default:
-            return 'Espèces';
-    }
+/** Encaissements des modes personnalisés (ni espèces, ni carte, ni mobile). */
+export function sumIncomeOtherMethods(transactions: CashTransactionLike[] | null | undefined): number {
+    return transactions?.filter((t) => {
+        const method = getTransactionPaymentMethod(t);
+        return t.type === 'income' && method !== null && !DEFAULT_METHODS.includes(method);
+    }).reduce((s, t) => s + Number(t.amount), 0) ?? 0;
 }
 
 /** Tous les encaissements session (espèces + carte + mobile). */

@@ -1,4 +1,5 @@
 import { Component, input, output } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormControl, FormGroup } from '@angular/forms';
 import { FormatPricePipe } from '../../../../../core/pipes';
@@ -7,7 +8,7 @@ import type { Client } from '../../../models';
 @Component({
     selector: 'app-pos-cart-client-selector',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, FormatPricePipe],
+    imports: [TranslocoPipe, CommonModule, ReactiveFormsModule, FormatPricePipe],
     host: { 'class': 'block w-full' },
     templateUrl: './pos-cart-client-selector.component.html',
 })

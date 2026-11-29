@@ -1,38 +1,90 @@
 /**
  * Formatage centralisé (DRY) — utilisé par les pipes et le code TS.
+ * Les dates et nombres suivent la langue de l'interface (voir core/i18n/language.service).
  */
+import { getActiveLocale } from '../i18n/language.service';
 
-const PRICE_FORMATTER = new Intl.NumberFormat('fr-FR', {
-    style: 'decimal',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-});
-
-
-/** Montant en CFA (affichage liste/détail). */
-export function formatPrice(value: number | null | undefined): string {
-    return PRICE_FORMATTER.format(Number(value) || 0) + ' CFA';
+/** Devise d'une clinique : symbole affiché après le montant et nombre de décimales des montants. */
+export interface Currency {
+    code: string;
+    name: string;
+    symbol: string;
+    decimals: number;
 }
 
-/** Remise en FCFA (entier) — même règle que PaymentProcessor::calculateDiscountAndStatus. */
+/** XOF (franc CFA) : devise par défaut tant que celle de la clinique n'est pas chargée. */
+export const DEFAULT_CURRENCY: Currency = { code: 'XOF', name: 'Franc CFA (UEMOA)', symbol: 'CFA', decimals: 0 };
+
+let activeCurrency: Currency = DEFAULT_CURRENCY;
+let priceFormatter = buildFormatter(DEFAULT_CURRENCY);
+
+function buildFormatter(currency: Currency): Intl.NumberFormat {
+    return new Intl.NumberFormat(getActiveLocale(), {
+        style: 'decimal',
+        minimumFractionDigits: currency.decimals,
+        maximumFractionDigits: currency.decimals,
+    });
+}
+
+/** Définit la devise utilisée par tous les formats et calculs (appelé par CurrencyService). */
+export function setActiveCurrency(currency: Currency): void {
+    activeCurrency = currency;
+    priceFormatter = buildFormatter(currency);
+}
+
+/** À appeler quand la langue change : les séparateurs de milliers et décimales suivent la locale. */
+export function refreshNumberFormat(): void {
+    priceFormatter = buildFormatter(activeCurrency);
+}
+
+export function getActiveCurrency(): Currency {
+    return activeCurrency;
+}
+
+/** Arrondit un montant au nombre de décimales de la devise (entier pour le FCFA, 2 décimales pour l'euro…). */
+export function roundMoney(value: number): number {
+    const factor = 10 ** activeCurrency.decimals;
+    return Math.round((Number(value) || 0) * factor) / factor;
+}
+
+/** Montant dans la devise de la clinique (ex. « 12 500 CFA », « 12 500,50 € »). */
+export function formatPrice(value: number | null | undefined): string {
+    // U+202F (fine insécable de fr-FR) est absente de plusieurs polices : on la remplace par l'espace insécable.
+    return priceFormatter.format(Number(value) || 0).replace(/\u202f/g, '\u00a0') + '\u00a0' + activeCurrency.symbol;
+}
+
+/** Montant dans une devise précise (ex. prix d'un plan en XOF affiché dans une clinique en USD). */
+export function formatAmountIn(value: number | null | undefined, currency: string | null | undefined): string {
+  const code = (currency || 'XOF').toUpperCase();
+  try {
+    return new Intl.NumberFormat(getActiveLocale(), { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol' })
+      .format(Number(value) || 0)
+      .replace(/[\u202f\u00a0]/g, '\u00a0')
+      .replace('F\u00a0CFA', 'FCFA');
+  } catch {
+    return `${Number(value) || 0}\u00a0${code}`;
+  }
+}
+
+/** Remise arrondie à la devise de la clinique — même règle que PaymentProcessor::calculateDiscountAndStatus. */
 export function calculateDiscountAmount(
     subtotal: number,
     discountType: 'amount' | 'percent' | null | undefined,
     discountValue: number,
 ): number {
-    const total = Math.round(Number(subtotal) || 0);
+    const total = roundMoney(subtotal);
     const value = Number(discountValue) || 0;
     if (!discountType || value <= 0) return 0;
-    if (discountType === 'percent') return Math.round(total * (value / 100));
-    return Math.min(Math.round(value), total);
+    if (discountType === 'percent') return roundMoney(total * (value / 100));
+    return Math.min(roundMoney(value), total);
 }
 
-/** Net à payer après remise (FCFA entier). */
+/** Net à payer après remise (arrondi à la devise). */
 export function calculateNetAmount(subtotal: number, discountAmount: number): number {
-    return Math.round(Math.max(0, Math.round(subtotal) - discountAmount));
+    return roundMoney(Math.max(0, roundMoney(subtotal) - discountAmount));
 }
 
-/** Date/heure en français. */
+/** Date/heure dans la langue de l'interface. */
 export function formatDate(value: string | null | undefined, showTime: boolean = true): string {
     if (value == null || value === '') return '—';
 
@@ -47,7 +99,7 @@ export function formatDate(value: string | null | undefined, showTime: boolean =
         options.minute = '2-digit';
     }
 
-    return new Date(value).toLocaleDateString('fr-FR', options);
+    return new Date(value).toLocaleDateString(getActiveLocale(), options);
 }
 
 function parseDateOnly(value: string): Date | null {

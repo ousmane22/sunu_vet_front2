@@ -1,8 +1,10 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BaseChartDirective } from 'ng2-charts';
 import { TreasuryReport } from '../../models/report.model';
 import { FormatPricePipe } from '../../../../core/pipes';
+import { REPORT_TOOLTIP } from '../shared/report-chart.util';
 import { ReportKpiCardComponent } from '../shared/report-kpi-card.component';
 import { ReportPanelComponent } from '../shared/report-panel.component';
 import { ReportEmptyStateComponent } from '../shared/report-empty-state.component';
@@ -10,11 +12,13 @@ import { ReportEmptyStateComponent } from '../shared/report-empty-state.componen
 @Component({
     selector: 'app-treasury-report',
     standalone: true,
-    imports: [CommonModule, FormatPricePipe, BaseChartDirective, ReportKpiCardComponent, ReportPanelComponent, ReportEmptyStateComponent],
+    imports: [CommonModule, TranslocoPipe, FormatPricePipe, BaseChartDirective, ReportKpiCardComponent, ReportPanelComponent, ReportEmptyStateComponent],
     templateUrl: './treasury-report.component.html',
 })
 export class TreasuryReportComponent {
     @Input({ required: true }) data!: TreasuryReport;
+    @Input() previous: TreasuryReport | null = null;
+    private t = inject(TranslocoService);
 
     get expensesChartData() {
         const d = this.data;
@@ -23,7 +27,7 @@ export class TreasuryReportComponent {
         }
         const labels = d.expenses_by_category.map(c => this.getCategoryLabel(c.category));
         const values = d.expenses_by_category.map(c => c.total);
-        const colors = ['#2563eb', '#059669', '#d97706', '#dc2626', '#7c3aed', '#64748b'];
+        const colors = ['#006d77', '#83c5be', '#e29578', '#475569', '#94a3b8', '#cbd5e1'];
         return { labels, datasets: [{ data: values, backgroundColor: colors.slice(0, values.length), borderWidth: 0, hoverOffset: 6 }] };
     }
 
@@ -31,19 +35,12 @@ export class TreasuryReportComponent {
         responsive: true,
         maintainAspectRatio: false,
         cutout: '58%',
-        plugins: { legend: { display: false } },
+        plugins: { legend: { display: false }, tooltip: REPORT_TOOLTIP },
     };
 
     getCategoryLabel(cat: string): string {
-        const labels: Record<string, string> = {
-            achats: 'Achats stock',
-            salaires: 'Salaires',
-            factures: 'Factures fixes',
-            entretien: 'Entretien',
-            remboursements: 'Remboursements',
-            autres: 'Autres',
-        };
-        return labels[cat] || cat;
+        const known = ['achats', 'salaires', 'factures', 'entretien', 'remboursements', 'autres'];
+        return known.includes(cat) ? this.t.translate('ops.reports.treasury.categories.' + cat) : cat;
     }
 
     expenseShare(total: number): number {

@@ -1,16 +1,22 @@
 import { Component, inject, signal } from '@angular/core';
+import { NotificationBellComponent } from '../../../business/layout/notification-bell/notification-bell.component';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { AuthService } from '../../../auth/services/auth.service';
 
+import { CurrencyService } from '../../../../core/services/currency.service';
+
 @Component({
   selector: 'app-super-admin-layout',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, NotificationBellComponent],
   templateUrl: './super-admin-layout.component.html',
 })
 export class SuperAdminLayoutComponent {
+  /** Les écrans super-admin (abonnements SaaS) restent dans la devise par défaut, pas celle d'une clinique. */
+  private readonly _resetCurrency = inject(CurrencyService).reset();
+
   authService = inject(AuthService);
   private router = inject(Router);
   user = this.authService.currentUser;

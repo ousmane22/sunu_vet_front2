@@ -45,7 +45,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                     <!-- Name -->
                     <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">
+                        <label class="block text-sm font-semibold text-black mb-1.5">
                             Nom de la Entreprise <span class="text-red-500">*</span>
                         </label>
                         <input formControlName="name" type="text" placeholder="Ex: Entreprise Vétérinaire Dakar"
@@ -55,7 +55,7 @@
                     </div>
                     <!-- Email -->
                     <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">
+                        <label class="block text-sm font-semibold text-black mb-1.5">
                             Email Entreprise <span class="text-red-500">*</span>
                         </label>
                         <input formControlName="email" type="email" placeholder="contact@entreprise.sn"
@@ -67,12 +67,12 @@
 
                 <!-- Phone -->
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">
+                    <label class="block text-sm font-semibold text-black mb-1.5">
                         Téléphone <span class="text-red-500">*</span>
                     </label>
                     <div class="flex">
                         <span
-                            class="inline-flex items-center px-3 text-sm text-gray-500 bg-gray-50 border border-r-0 border-gray-300 rounded-l-xl">
+                            class="inline-flex items-center px-3 text-sm text-black bg-gray-50 border border-r-0 border-gray-300 rounded-l-xl">
                             🇸🇳 +221
                         </span>
                         <input formControlName="phone" type="tel" placeholder="77 000 00 00"
@@ -84,7 +84,7 @@
 
                 <!-- Address -->
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">
+                    <label class="block text-sm font-semibold text-black mb-1.5">
                         Adresse <span class="text-red-500">*</span>
                     </label>
                     <input formControlName="address" type="text" placeholder="Rue 10, Cité Keur Gorgui"
@@ -96,7 +96,7 @@
                 <!-- City + Country -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                     <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">
+                        <label class="block text-sm font-semibold text-black mb-1.5">
                             Ville <span class="text-red-500">*</span>
                         </label>
                         <input formControlName="city" type="text" placeholder="Dakar"
@@ -105,7 +105,7 @@
                         <p *ngIf="hasError(f.city)" class="mt-1 text-xs text-red-500">Ville requise.</p>
                     </div>
                     <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">Pays <span
+                        <label class="block text-sm font-semibold text-black mb-1.5">Pays <span
                                 class="text-red-500">*</span></label>
                         <select formControlName="country"
                             class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 transition">
@@ -121,7 +121,7 @@
 
                 <!-- Business Type -->
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">
+                    <label class="block text-sm font-semibold text-black mb-1.5">
                         Type de Business <span class="text-red-500">*</span>
                     </label>
                     <div class="grid grid-cols-3 gap-2 sm:gap-3">
@@ -134,7 +134,7 @@
                             <input type="radio" formControlName="business_type" value="veterinary" class="sr-only">
                             <div class="flex flex-col items-center justify-center w-full">
                                 <span class="text-xl mb-1">🏥</span>
-                                <span class="text-xs font-semibold text-gray-900">Clinique</span>
+                                <span class="text-xs font-semibold text-black">Clinique</span>
                             </div>
                         </label>
                         <label class="relative flex cursor-pointer rounded-xl border p-3 shadow-sm focus:outline-none transition"
@@ -146,7 +146,7 @@
                             <input type="radio" formControlName="business_type" value="retail" class="sr-only">
                             <div class="flex flex-col items-center justify-center w-full">
                                 <span class="text-xl mb-1">🛍️</span>
-                                <span class="text-xs font-semibold text-gray-900">Boutique</span>
+                                <span class="text-xs font-semibold text-black">Boutique</span>
                             </div>
                         </label>
                         <label class="relative flex cursor-pointer rounded-xl border p-3 shadow-sm focus:outline-none transition"
@@ -158,7 +158,7 @@
                             <input type="radio" formControlName="business_type" value="restaurant" class="sr-only">
                             <div class="flex flex-col items-center justify-center w-full">
                                 <span class="text-xl mb-1">🍽️</span>
-                                <span class="text-xs font-semibold text-gray-900">Resto</span>
+                                <span class="text-xs font-semibold text-black">Resto</span>
                             </div>
                         </label>
                     </div>
@@ -173,7 +173,7 @@
                 <!-- Actions -->
                 <div class="flex flex-col-reverse sm:flex-row sm:justify-between gap-3 pt-2">
                     <button type="button" (click)="cancel()"
-                        class="border border-gray-300 text-gray-600 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition w-full sm:w-auto">
+                        class="border border-gray-300 text-black px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition w-full sm:w-auto">
                         Annuler
                     </button>
                     <!-- Edit mode → submit directly; Create mode → next step -->
@@ -211,7 +211,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">
+                    <label class="block text-sm font-semibold text-black mb-1.5">
                         Email Administrateur <span class="text-red-500">*</span>
                     </label>
                     <input formControlName="admin_email" type="email" placeholder="admin@entreprise.sn"
@@ -222,7 +222,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">
+                    <label class="block text-sm font-semibold text-black mb-1.5">
                         Mot de passe <span class="text-red-500">*</span>
                     </label>
                     <input formControlName="admin_password" type="password" placeholder="Min. 8 caractères"
@@ -235,10 +235,10 @@
 
                 <!-- Summary -->
                 <div class="bg-gray-50 rounded-xl p-4 border border-gray-200 text-sm space-y-1">
-                    <p class="font-semibold text-gray-800 mb-2">Récapitulatif entreprise</p>
-                    <p><span class="font-medium text-gray-700">Nom :</span> {{ f.name.value }}</p>
-                    <p><span class="font-medium text-gray-700">Email :</span> {{ f.email.value }}</p>
-                    <p><span class="font-medium text-gray-700">Adresse :</span> {{ f.address.value }}, {{ f.city.value
+                    <p class="font-semibold text-black mb-2">Récapitulatif entreprise</p>
+                    <p><span class="font-medium text-black">Nom :</span> {{ f.name.value }}</p>
+                    <p><span class="font-medium text-black">Email :</span> {{ f.email.value }}</p>
+                    <p><span class="font-medium text-black">Adresse :</span> {{ f.address.value }}, {{ f.city.value
                         }}, {{ f.country.value }}</p>
                 </div>
 
@@ -255,7 +255,7 @@
                 <!-- Actions -->
                 <div class="flex flex-col-reverse sm:flex-row sm:justify-between gap-3 pt-2">
                     <button type="button" (click)="prevStep()"
-                        class="border border-gray-300 text-gray-700 px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition flex items-center justify-center space-x-2 w-full sm:w-auto">
+                        class="border border-gray-300 text-black px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition flex items-center justify-center space-x-2 w-full sm:w-auto">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                         </svg>

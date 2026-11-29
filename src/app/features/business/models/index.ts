@@ -78,6 +78,7 @@ export type {
   Client,
   ClientDetail,
   ClientListResponse,
+  ClientStats,
   ClientSingleResponse,
   SaleListResponse,
   SaleSingleResponse,
@@ -150,3 +151,12 @@ export type {
 
 
 
+
+export type {
+  AppNotification,
+  NotificationSeverity,
+  NotificationType,
+  NotificationsResponse,
+} from './notification.model';
+
+export type { PaymentMethodOption, PaymentMethodsResponse } from './payment-method.model';

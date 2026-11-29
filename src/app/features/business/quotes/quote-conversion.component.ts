@@ -6,13 +6,19 @@ import { QuoteService } from '../services/quote.service';
 import { FormatPricePipe } from '../../../core/pipes';
 import type { Quote } from '../models';
 
+import { PaymentMethodsService } from '../services/payment-methods.service';
+
+import { CurrencySymbolPipe } from '../../../core/pipes/currency-symbol.pipe';
+
 @Component({
     selector: 'app-quote-conversion',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, RouterLink, FormatPricePipe],
+    imports: [CurrencySymbolPipe, CommonModule, ReactiveFormsModule, RouterLink, FormatPricePipe],
     templateUrl: './quote-conversion.component.html',
 })
 export class QuoteConversionComponent implements OnInit {
+  paymentMethods = inject(PaymentMethodsService);
+
     private quoteService = inject(QuoteService);
     private fb = inject(FormBuilder);
     private route = inject(ActivatedRoute);

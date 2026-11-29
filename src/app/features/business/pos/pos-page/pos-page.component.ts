@@ -1,4 +1,5 @@
 import { Component, inject, signal, ViewChild, ElementRef, AfterViewInit, OnDestroy } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { CommonModule } from '@angular/common';
 import { CartService } from '../../services/cart.service';
 import { TabButtonComponent } from '../../../../shared/components/tab-button/tab-button.component';
@@ -8,7 +9,7 @@ import { PosCartComponent } from '../pos-cart/pos-cart.component';
 @Component({
   selector: 'app-pos-page',
   standalone: true,
-  imports: [CommonModule, TabButtonComponent, PosProductGridComponent, PosCartComponent],
+  imports: [TranslocoPipe, CommonModule, TabButtonComponent, PosProductGridComponent, PosCartComponent],
   templateUrl: './pos-page.component.html',
   host: { class: 'flex-1 min-h-0 flex flex-col overflow-hidden' },
 })

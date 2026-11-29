@@ -24,6 +24,7 @@ export interface RevenuePaymentItem {
   status: string;
   payment_method: string | null;
   transaction_id: string | null;
+  source?: 'online' | 'manual';
   paid_at: string | null;
   created_at: string;
 }
