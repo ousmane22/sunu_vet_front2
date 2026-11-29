@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideI18nTesting } from '../../../../../../testing/transloco.testing';
 
 import { StaffListComponent } from './staff-list.component';
 
@@ -8,6 +9,7 @@ describe('StaffListComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [provideI18nTesting()],
       imports: [StaffListComponent]
     })
     .compileComponents();

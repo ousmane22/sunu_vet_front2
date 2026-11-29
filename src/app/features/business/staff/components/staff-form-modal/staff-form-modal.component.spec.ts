@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideI18nTesting } from '../../../../../../testing/transloco.testing';
 
 import { StaffFormModalComponent } from './staff-form-modal.component';
 
@@ -8,6 +9,7 @@ describe('StaffFormModalComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [provideI18nTesting()],
       imports: [StaffFormModalComponent]
     })
     .compileComponents();

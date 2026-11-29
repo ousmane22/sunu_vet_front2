@@ -1,9 +1,13 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { provideI18nTesting } from '../testing/transloco.testing';
 import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [provideI18nTesting(), provideRouter([]), provideHttpClient()],
       imports: [AppComponent],
     }).compileComponents();
   });
