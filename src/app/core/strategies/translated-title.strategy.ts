@@ -2,6 +2,7 @@ import { Injectable, effect, inject } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
+import { filter } from 'rxjs';
 import { LanguageService } from '../i18n/language.service';
 
 /**
@@ -21,6 +22,8 @@ export class TranslatedTitleStrategy extends TitleStrategy {
       this.language.lang();
       this.apply();
     });
+    // Au premier chargement la langue est connue avant que son fichier ne soit arrivé : on réapplique à l'arrivée.
+    this.transloco.events$.pipe(filter((e) => e.type === 'translationLoadSuccess')).subscribe(() => this.apply());
   }
 
   override updateTitle(snapshot: RouterStateSnapshot): void {

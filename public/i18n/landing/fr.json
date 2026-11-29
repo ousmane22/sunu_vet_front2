@@ -13,7 +13,7 @@
     "home_aria": "SunuVet — accueil",
     "main_aria": "Navigation principale",
     "mobile_aria": "Navigation mobile",
-    "menu_aria": "Ouvrir ou fermer le menu",
+    "menu_aria": "Menu",
     "features": "Fonctionnalités",
     "pricing": "Tarifs",
     "demo": "Démo",
@@ -22,290 +22,66 @@
     "my_account": "Mon compte"
   },
   "features": {
-    "eyebrow": "Tout-en-un",
-    "title": "Tout ce qu’il faut pour",
-    "title_accent": "faire tourner votre clinique",
-    "lead": "Du premier rendez-vous au dernier encaissement, SunuVet réunit les outils de votre quotidien dans une interface simple.",
+    "eyebrow": "Fonctionnalités",
+    "title": "Toutes les fonctionnalités",
+    "title_accent": "dont vous avez besoin",
+    "lead": "Une solution complète pour gérer efficacement votre clinique vétérinaire au quotidien",
     "items": {
       "vaccination": {
-        "title": "Carnet vaccinal",
-        "description": "Rappels automatiques, historique complet et alertes avant chaque échéance."
+        "title": "Rappels de vaccins",
+        "description": "Carnet vaccinal par animal, calendrier des rappels à venir et en retard : plus aucun vaccin oublié, vos clients reviennent."
       },
       "consultation": {
-        "title": "Consultations",
-        "description": "Ordonnances, actes et comptes rendus liés à chaque animal."
+        "title": "Consultations & hospitalisation",
+        "description": "Fiches complètes, suivi des hospitalisations, paiements partiels, crédit client et aide IA pour rédiger motif, examen, diagnostic et traitement."
       },
       "stock": {
-        "title": "Stock",
-        "description": "Suivez les quantités, les lots et les dates de péremption sans effort."
+        "title": "Stock & médicaments",
+        "description": "Suivi des quantités, alertes stock bas, mouvements automatiques à chaque vente, historique par produit et inventaire physique contrôlé."
       },
       "pos": {
-        "title": "Caisse",
-        "description": "Encaissez rapidement, gérez les paiements partiels et les impayés."
+        "title": "Point de vente",
+        "description": "Caisse intuitive, remises, espèces / carte / mobile money, tickets et gestion des ventes partielles."
       },
       "clients": {
-        "title": "Clients et animaux",
-        "description": "Toutes les fiches, coordonnées et antécédents au même endroit."
+        "title": "Clients & animaux",
+        "description": "Fiches clients, historique ventes et consultations, solde dû et règlements ultérieurs."
       },
       "reports": {
-        "title": "Rapports",
-        "description": "Chiffre d’affaires, impayés, stock : des rapports clairs et exportables."
+        "title": "Rapports & tableau de bord",
+        "description": "Encaissé vs facturé, performance, médical et trésorerie — les mêmes chiffres que dans votre activité quotidienne."
       }
     }
   },
   "preview": {
-    "eyebrow": "Aperçu",
-    "title": "Votre clinique en un coup d’œil",
-    "lead": "Un tableau de bord clair, pensé pour le terrain : les chiffres qui comptent, tout de suite.",
-    "point_1": "Encaissements, consultations et alertes de stock en temps réel",
-    "point_2": "Fiches clients et animaux toujours à portée de main",
-    "point_3": "Rapports exportables pour piloter votre activité",
+    "eyebrow": "Aperçu du produit",
+    "title": "Pilotez votre clinique depuis un seul écran",
+    "lead": "Tableau de bord, point de vente, consultations, clients et médicaments : tout est regroupé dans une interface claire, pensée pour les équipes vétérinaires au quotidien.",
+    "point_1": "Indicateurs du jour : ventes, consultations, alertes stock",
+    "point_2": "Navigation par rôles : vente, soins, stock, finances",
+    "point_3": "Historique des activités et chiffres en F CFA",
     "cta_try": "Essayer gratuitement",
     "cta_pricing": "Voir les tarifs"
   },
-  "ai": {
-    "badge": "Assistant IA inclus",
-    "title": "Un assistant qui connaît votre clinique",
-    "lead": "Posez vos questions en français ou en anglais : SunuVet Assistant analyse vos ventes, votre stock et vos consultations pour vous répondre en quelques secondes.",
-    "cta_trial": "Essayer l’assistant",
-    "cta_demo": "Voir la démo",
-    "highlights": {
-      "assistant": {
-        "title": "Des réponses, pas des tableaux",
-        "text": "Interrogez vos données en langage naturel et obtenez des réponses prêtes à l’emploi."
-      },
-      "writing": {
-        "title": "Rédigez plus vite",
-        "text": "Comptes rendus, messages aux propriétaires : l’assistant propose, vous validez."
-      },
-      "paid_vs_billed": {
-        "title": "Encaissé ou facturé ?",
-        "text": "L’assistant distingue toujours ce qui a été encaissé de ce qui reste à recouvrer."
-      }
-    },
-    "chat_aria": "Aperçu d’une conversation avec SunuVet Assistant",
-    "chat_status": "Répond à vos questions sur votre clinique",
-    "live": "En direct",
-    "chat_question": "Quel a été mon chiffre d’affaires encaissé aujourd’hui ?",
-    "chat_loading": "L’assistant se prépare…",
-    "answer_1_before": "Aujourd’hui, vous avez encaissé",
-    "answer_1_after": "sur 14 ventes et consultations.",
-    "answer_2_before": "Il reste",
-    "answer_2_after": "à recouvrer sur les impayés."
-  },
-  "pricing": {
-    "title": "Des tarifs adaptés à votre clinique",
-    "lead": "Des tarifs simples, sans frais cachés. Commencez par 30 jours gratuits.",
-    "load_error": "Impossible de charger les tarifs. Les offres affichées restent indicatives.",
-    "popular": "Le plus choisi",
-    "free": "Gratuit",
-    "monthly_equivalent": "Soit {{amount}} F CFA par mois",
-    "questions": "Une question sur les tarifs ?",
-    "contact_us": "Contactez-nous",
-    "no_plans": "Aucune offre disponible pour le moment.",
-    "contact_for_pricing": "Demander un devis",
-    "features_empty": "Fonctionnalités à venir",
-    "plans": {
-      "trial": {
-        "name": "Essai gratuit",
-        "description": "30 jours pour découvrir SunuVet, sans carte bancaire."
-      },
-      "monthly": {
-        "name": "Mensuel",
-        "description": "Toutes les fonctionnalités, facturées chaque mois."
-      },
-      "yearly": {
-        "name": "Annuel",
-        "description": "Deux mois offerts par rapport au mensuel."
-      }
-    },
-    "features": {
-      "trial_full": "Accès complet pendant 30 jours",
-      "all_features": "Toutes les fonctionnalités",
-      "priority_support": "Support prioritaire",
-      "free_training": "Formation offerte",
-      "Accès complet pendant 30 jours": "Accès complet pendant 30 jours",
-      "Toutes les fonctionnalités incluses": "Toutes les fonctionnalités incluses",
-      "Support technique prioritaire": "Support technique prioritaire",
-      "Formation offerte": "Formation offerte"
-    },
-    "cta_free": "Commencer",
-    "cta_trial": "Démarrer l’essai",
-    "suffix_trial": "pendant 30 jours",
-    "suffix_month": "par mois",
-    "suffix_year": "par an"
-  },
-  "testimonials": {
-    "title": "Ils nous font confiance",
-    "lead": "Ils ont choisi SunuVet pour se concentrer sur leurs patients.",
-    "stars_aria": "Note de 5 étoiles sur 5",
-    "disclaimer": "Témoignages de cliniques partenaires. Les noms et établissements sont utilisés avec leur accord.",
-    "items": {
-      "t1": {
-        "comment": "Depuis SunuVet, nous ne perdons plus aucun rappel vaccinal et la caisse se clôture en cinq minutes.",
-        "role": "Directeur",
-        "business": "Clinique vétérinaire, Dakar"
-      },
-      "t2": {
-        "comment": "L’assistant répond à mes questions sur les encaissements sans que j’aie à ouvrir dix écrans.",
-        "role": "Vétérinaire",
-        "business": "LAMP-FALL-VET"
-      },
-      "t3": {
-        "comment": "Le stock et les péremptions sont enfin sous contrôle. Toute l’équipe a adopté l’outil en une semaine.",
-        "role": "Gérante",
-        "business": "Touba Fall Vet"
-      }
-    }
-  },
-  "contact": {
-    "eyebrow": "Parlons de votre clinique",
-    "title": "Une question ? Écrivez-nous",
-    "lead": "Notre équipe vous répond sous 24 h ouvrées pour vous accompagner dans la mise en place de SunuVet.",
-    "name": "Nom complet",
-    "name_placeholder": "Dr. Aminata Diop",
-    "name_required": "Merci d’indiquer votre nom.",
-    "email": "Adresse e-mail",
-    "email_placeholder": "vous@clinique.com",
-    "email_invalid": "Adresse e-mail invalide.",
-    "phone": "Téléphone",
-    "phone_placeholder": "77 123 45 67",
-    "clinic": "Clinique",
-    "clinic_placeholder": "Nom de votre clinique",
-    "message": "Message",
-    "message_placeholder": "Décrivez votre besoin, le nombre d’utilisateurs, vos priorités…",
-    "message_required": "Merci d’indiquer votre message.",
-    "honeypot": "Site web",
-    "send": "Envoyer le message",
-    "sending": "Envoi…",
-    "send_another": "Envoyer un autre message",
-    "sent_title": "Message envoyé",
-    "sent_text": "Merci ! Notre équipe vous répondra très vite.",
-    "error_generic": "L’envoi a échoué. Réessayez ou écrivez-nous sur WhatsApp.",
-    "error_rate_limit": "Trop de messages envoyés. Patientez quelques minutes avant de réessayer.",
-    "whatsapp_text": "Bonjour SunuVet, j’aimerais en savoir plus sur la gestion de ma clinique."
-  },
-  "contact_modal": {
-    "aria": "Nous contacter",
-    "title": "Parlons de votre projet",
-    "text": "Laissez-nous vos coordonnées ou contactez-nous directement : nous vous répondons rapidement.",
-    "close": "Fermer"
-  },
-  "cta": {
-    "title": "Prêt à simplifier votre clinique ?",
-    "lead": "Rejoignez les cliniques vétérinaires qui gèrent consultations, stock et caisse au même endroit.",
-    "start": "Démarrer l’essai gratuit",
-    "contact": "Parler à un conseiller",
-    "check_trial": "30 jours gratuits",
-    "check_support": "Support en français",
-    "check_assistant": "Assistant IA inclus",
-    "footer_blurb": "Le logiciel de gestion pensé pour les cliniques vétérinaires d’Afrique de l’Ouest.",
-    "col_product": "Produit",
-    "col_support": "Support",
-    "col_legal": "Mentions légales",
-    "link_features": "Fonctionnalités",
-    "link_pricing": "Tarifs",
-    "link_demo": "Démo",
-    "link_contact": "Nous contacter",
-    "link_privacy": "Confidentialité",
-    "link_terms": "Conditions d’utilisation",
-    "linkedin_aria": "SunuVet sur LinkedIn",
-    "rights": "Tous droits réservés."
-  },
-  "legal": {
-    "back_home": "Retour à l’accueil",
-    "create_account": "Créer un compte",
-    "faq": {
-      "title": "Questions fréquentes",
-      "intro": "Tout ce qu’il faut savoir avant de commencer avec SunuVet.",
-      "sections": {
-        "start": {
-          "title": "Comment démarrer ?",
-          "p_1": "Créez votre compte en renseignant le nom de votre clinique, votre adresse et vos coordonnées. Vous recevrez un code de vérification par e-mail, puis vous pourrez choisir votre mot de passe.",
-          "p_2": "Une fois connecté, ajoutez vos premiers clients, vos animaux et vos produits. SunuVet est prêt à l’emploi, sans installation."
-        },
-        "trial": {
-          "title": "Comment fonctionne l’essai gratuit ?",
-          "p_1": "L’essai dure 30 jours et donne accès à toutes les fonctionnalités, sans carte bancaire. À la fin de la période, vous choisissez librement l’offre qui vous convient ; vos données restent conservées."
-        },
-        "users": {
-          "title": "Combien d’utilisateurs puis-je ajouter ?",
-          "p_1": "Vous pouvez inviter toute votre équipe — vétérinaires, assistants et caissiers — et définir les accès de chacun selon son rôle."
-        },
-        "security": {
-          "title": "Mes données sont-elles protégées ?",
-          "p_1": "Vos données sont hébergées sur des serveurs sécurisés, sauvegardées régulièrement et accessibles uniquement aux personnes que vous autorisez."
-        },
-        "support": {
-          "title": "Comment obtenir de l’aide ?",
-          "p_1": "Notre équipe répond en français par e-mail et WhatsApp du lundi au samedi. Une formation à distance est incluse pour accompagner la mise en route de votre clinique."
-        }
-      }
-    },
-    "privacy": {
-      "title": "Politique de confidentialité",
-      "intro": "Nous protégeons les données de votre clinique et de vos clients avec le plus grand soin.",
-      "sections": {
-        "collected": {
-          "title": "Données collectées",
-          "p_1": "Nous collectons les informations nécessaires à la gestion de votre clinique : compte utilisateur, coordonnées de la clinique, fiches clients et animaux, consultations, ventes et mouvements de stock."
-        },
-        "usage": {
-          "title": "Utilisation des données",
-          "p_1": "Ces données servent uniquement à faire fonctionner le service, à produire vos rapports et à vous accompagner. Nous ne les vendons jamais à des tiers."
-        },
-        "retention": {
-          "title": "Conservation",
-          "p_1": "Vos données sont conservées pendant la durée de votre abonnement, puis pendant la période légale nécessaire. Vous pouvez demander leur export à tout moment."
-        },
-        "rights": {
-          "title": "Vos droits",
-          "p_1": "Vous pouvez consulter, corriger ou supprimer vos données, et retirer votre consentement. Écrivez-nous à contact@sunuvet.com pour toute demande."
-        }
-      }
-    },
-    "terms": {
-      "title": "Conditions d’utilisation",
-      "intro": "Les règles simples qui encadrent l’utilisation de SunuVet.",
-      "sections": {
-        "purpose": {
-          "title": "Objet du service",
-          "p_1": "SunuVet est un logiciel de gestion destiné aux cliniques vétérinaires. Il permet de gérer les clients, les animaux, les consultations, le stock, les ventes et la caisse."
-        },
-        "account": {
-          "title": "Compte et accès",
-          "p_1": "Vous êtes responsable de la confidentialité de vos identifiants et des actions réalisées depuis votre compte. Prévenez-nous immédiatement en cas d’accès non autorisé."
-        },
-        "liability": {
-          "title": "Responsabilité",
-          "p_1": "SunuVet met tout en œuvre pour assurer la disponibilité et la sécurité du service. Les décisions médicales et les données saisies restent sous la responsabilité de la clinique."
-        },
-        "termination": {
-          "title": "Résiliation",
-          "p_1": "Vous pouvez résilier votre abonnement à tout moment depuis votre espace ou en nous contactant. Vos données peuvent être exportées avant la clôture du compte."
-        }
-      }
-    }
-  },
   "dash": {
     "dashboard": "Tableau de bord",
-    "active": "En ligne",
+    "logout": "Déconnexion",
+    "active": "Actif",
     "greeting": "Bonjour,",
-    "subtitle": "Voici l’activité de votre clinique aujourd’hui.",
-    "chart_title": "Encaissements de la semaine",
-    "recent": "Activité récente",
-    "paid_today": "Encaissé aujourd’hui",
+    "subtitle": "Tableau de bord · Clinique vétérinaire",
+    "paid_today": "Encaissé aujourd'hui",
     "paid_month": "Encaissé ce mois",
-    "logout": "Se déconnecter",
+    "chart_title": "Encaissements · 7 jours",
+    "recent": "Activité récente",
     "groups": {
-      "sales": "Ventes",
-      "care": "Soins",
+      "sales": "Vente & Caisse",
+      "care": "Clients & Soins",
       "stock": "Stock"
     },
     "nav": {
       "dashboard": "Tableau de bord",
       "pos": "Point de vente",
-      "sales_history": "Historique des ventes",
+      "sales_history": "Historique Ventes",
       "clients": "Clients",
       "consultations": "Consultations",
       "medicines": "Médicaments"
@@ -316,16 +92,16 @@
         "suffix": "ventes"
       },
       "today_consultations": {
-        "label": "Consultations du jour",
-        "suffix": "aujourd’hui"
+        "label": "Consultations",
+        "suffix": "aujourd'hui"
       },
       "total_clients": {
-        "label": "Clients enregistrés",
-        "suffix": "au total"
+        "label": "Clients",
+        "suffix": "inscrits"
       },
       "low_stock_items": {
-        "label": "Alertes de stock",
-        "suffix": "produits"
+        "label": "Alertes Stock",
+        "suffix": "articles"
       }
     },
     "days": {
@@ -338,39 +114,259 @@
       "d_sun": "Dim"
     },
     "activity": {
-      "pos_sale": "Vente au comptoir",
+      "pos_sale": "Vente POS",
       "consultation": "Consultation",
-      "stock_alert": "Alerte de stock",
-      "cart_1842": "Panier n° 1842",
-      "max_labrador": "Max, labrador",
-      "amoxicillin": "Amoxicilline"
+      "stock_alert": "Alerte stock",
+      "cart_1842": "Panier #1842 · 45 000 F",
+      "max_labrador": "Max · Labrador · vaccin",
+      "amoxicillin": "Amoxicilline · reste 4"
     },
     "time": {
-      "12m": "il y a 12 min",
-      "1h": "il y a 1 h",
-      "2h": "il y a 2 h"
+      "12m": "12 min",
+      "1h": "1 h",
+      "2h": "2 h"
     },
     "actions": {
       "new_sale": "Nouvelle vente",
-      "consultation": "Nouvelle consultation",
-      "pos": "Ouvrir la caisse",
-      "low_stock": "Stock faible"
+      "consultation": "Consultation",
+      "pos": "Point de vente",
+      "low_stock": "Stock bas"
+    }
+  },
+  "ai": {
+    "badge": "Nouveauté",
+    "title": "SunuVet Assistant, intégré à la clinique",
+    "lead": "Un copilote disponible sur toutes les pages métier : comprendre vos indicateurs, préparer une consultation et gagner du temps sur la paperasse.",
+    "cta_trial": "Essayer avec mon essai gratuit",
+    "cta_demo": "Voir la démo",
+    "highlights": {
+      "assistant": {
+        "title": "SunuVet Assistant",
+        "text": "Posez vos questions sur ventes, consultations et stock — réponses basées sur vos chiffres du jour."
+      },
+      "writing": {
+        "title": "Aide à la rédaction",
+        "text": "Motif de visite, examen, diagnostic et traitement : l’IA vous propose un brouillon à valider."
+      },
+      "paid_vs_billed": {
+        "title": "Encaissé vs facturé",
+        "text": "SunuVet Assistant distingue ce qui est payé de ce qui reste dû, comme dans vos rapports."
+      }
+    },
+    "chat_aria": "Démonstration animée de SunuVet Assistant",
+    "chat_status": "En ligne · données de votre clinique",
+    "live": "Live",
+    "chat_question": "Quel est mon encaissé aujourd’hui ?",
+    "chat_loading": "Démo SunuVet Assistant…",
+    "answer_1_before": "Aujourd’hui vous avez encaissé",
+    "answer_1_after": "(12 ventes).",
+    "answer_2_before": "Il reste",
+    "answer_2_after": "à recouvrer sur 3 consultations."
+  },
+  "pricing": {
+    "title": "Tarifs simples et transparents",
+    "lead": "Essai gratuit de 30 jours, sans engagement. Annulez à tout moment.",
+    "load_error": "Tarifs indicatifs affichés — actualisation en cours indisponible.",
+    "popular": "Populaire",
+    "free": "Gratuit",
+    "monthly_equivalent": "soit {{amount}} XOF/mois",
+    "cta_free": "Commencer gratuitement",
+    "cta_trial": "Essayer 30 jours gratuits",
+    "suffix_trial": " · 30 jours",
+    "suffix_year": "/an",
+    "suffix_month": "/mois",
+    "features_empty": "Fonctionnalités incluses dans le plan.",
+    "no_plans": "Aucun plan disponible pour le moment.",
+    "contact_for_pricing": "Contactez-nous pour les tarifs",
+    "questions": "Des questions sur nos tarifs ?",
+    "contact_us": "Contactez-nous",
+    "plans": {
+      "trial": {
+        "name": "Essai Gratuit",
+        "description": "Période d'essai de 30 jours"
+      },
+      "monthly": {
+        "name": "Abonnement Mensuel",
+        "description": "Abonnement mensuel pour votre clinique vétérinaire"
+      },
+      "yearly": {
+        "name": "Abonnement Annuel",
+        "description": "Accès complet pendant 1 an (Économisez 30 000 XOF !)"
+      }
+    },
+    "features": {
+      "trial_full": "Accès complet pendant 30 jours",
+      "all_features": "Toutes les fonctionnalités incluses",
+      "priority_support": "Support technique prioritaire",
+      "free_training": "Formation offerte"
+    }
+  },
+  "testimonials": {
+    "title": "Ils nous font confiance",
+    "lead": "Retours de cliniques qui utilisent SunuVet au quotidien",
+    "stars_aria": "5 étoiles sur 5",
+    "disclaimer": "Témoignages recueillis auprès d’utilisateurs SunuVet. Noms modifiés ou initiales sur demande.",
+    "items": {
+      "t1": {
+        "role": "Vétérinaire",
+        "business": "Cabinet vétérinaire Kossy-Vet — Dakar",
+        "comment": "« SunuVet nous a permis de centraliser consultations et caisse. L’équipe gagne du temps chaque jour sur la paperasse. »"
+      },
+      "t2": {
+        "role": "Vétérinaire",
+        "business": "Cabinet vétérinaire LAMP-FALL-VET — Pikine",
+        "comment": "« Le suivi du stock et les alertes nous évitent les ruptures. Les rapports encaissé / facturé sont très clairs. »"
+      },
+      "t3": {
+        "role": "Cabinet vétérinaire",
+        "business": "Tivaouane",
+        "comment": "« Interface simple pour le staff, formation rapide. SunuVet Assistant aide déjà sur les fiches consultation. »"
+      }
+    }
+  },
+  "contact": {
+    "eyebrow": "Contact",
+    "title": "Nous contacter",
+    "lead": "Une question, une démonstration à planifier ou besoin d'aide pour démarrer ? Écrivez-nous, nous vous répondons rapidement.",
+    "sent_title": "Message envoyé",
+    "sent_text": "Merci ! Nous vous répondons très vite.",
+    "send_another": "Envoyer un autre message",
+    "name": "Nom",
+    "name_placeholder": "Dr. Awa Ndiaye",
+    "name_required": "Votre nom est obligatoire.",
+    "email": "Email",
+    "email_placeholder": "vous@exemple.sn",
+    "email_invalid": "Une adresse email valide est requise.",
+    "phone": "Téléphone",
+    "phone_placeholder": "77 000 00 00",
+    "clinic": "Clinique",
+    "clinic_placeholder": "Nom de votre clinique",
+    "message": "Message",
+    "message_placeholder": "Comment pouvons-nous vous aider ?",
+    "message_required": "Votre message est obligatoire (10 caractères minimum).",
+    "honeypot": "Ne pas remplir",
+    "sending": "Envoi…",
+    "send": "Envoyer le message",
+    "whatsapp_text": "Bonjour, je souhaite en savoir plus sur SunuVet.",
+    "error_rate_limit": "Trop de tentatives. Réessayez dans une minute.",
+    "error_generic": "Impossible d'envoyer votre message pour le moment. Appelez-nous au +221 70 644 61 43."
+  },
+  "contact_modal": {
+    "aria": "Contact essai gratuit",
+    "title": "Merci pour votre intérêt",
+    "text": "Pour activer votre essai gratuit 30 jours, merci de nous contacter :",
+    "close": "Fermer"
+  },
+  "cta": {
+    "title": "Prêt à transformer votre clinique vétérinaire ?",
+    "lead": "Rejoignez les cliniques vétérinaires qui ont choisi SunuVet pour simplifier leur gestion quotidienne.",
+    "start": "Commencer gratuitement",
+    "contact": "Nous contacter",
+    "check_trial": "Essai gratuit 30 jours",
+    "check_support": "Support en français",
+    "check_assistant": "SunuVet Assistant inclus",
+    "footer_blurb": "La solution complète pour gérer votre clinique vétérinaire efficacement au Sénégal.",
+    "linkedin_aria": "SunuVet sur LinkedIn",
+    "col_product": "Produit",
+    "col_support": "Support",
+    "col_legal": "Légal",
+    "link_features": "Fonctionnalités",
+    "link_pricing": "Tarifs",
+    "link_demo": "Démo",
+    "link_contact": "Contact",
+    "link_privacy": "Confidentialité",
+    "link_terms": "CGU",
+    "rights": "Tous droits réservés."
+  },
+  "legal": {
+    "back_home": "Retour à l’accueil",
+    "create_account": "Créer un compte essai gratuit",
+    "faq": {
+      "title": "Questions fréquentes",
+      "intro": "Réponses aux questions les plus courantes sur SunuVet.",
+      "sections": {
+        "start": {
+          "title": "Comment démarrer ?",
+          "p_1": "Créez un compte gratuit, renseignez votre clinique et profitez de 30 jours d’essai complet sans engagement.",
+          "p_2": "Notre équipe peut vous accompagner par téléphone ou e-mail si besoin."
+        },
+        "trial": {
+          "title": "L’essai est-il vraiment gratuit ?",
+          "p_1": "Oui. Pendant 30 jours, vous accédez à l’ensemble des fonctionnalités. Aucune carte bancaire n’est demandée à l’inscription."
+        },
+        "users": {
+          "title": "Puis-je gérer plusieurs utilisateurs ?",
+          "p_1": "Oui. SunuVet permet de créer des comptes staff avec des rôles et permissions adaptés (vente, soins, stock, rapports…)."
+        },
+        "security": {
+          "title": "Mes données sont-elles sécurisées ?",
+          "p_1": "Chaque clinique dispose d’un espace isolé. Les accès sont authentifiés et les sauvegardes sont gérées côté infrastructure."
+        },
+        "support": {
+          "title": "Comment contacter le support ?",
+          "p_1": "Par e-mail : contact@sunuvet.com — Téléphone : +221 70 644 61 43."
+        }
+      }
+    },
+    "privacy": {
+      "title": "Politique de confidentialité",
+      "intro": "SunuVet s’engage à protéger les données de votre clinique et de vos clients.",
+      "sections": {
+        "collected": {
+          "title": "Données collectées",
+          "p_1": "Nous traitons les informations nécessaires au fonctionnement du service : compte utilisateur, fiches clients et animaux, ventes, consultations, stock et paiements."
+        },
+        "usage": {
+          "title": "Utilisation",
+          "p_1": "Les données servent uniquement à fournir et améliorer SunuVet. Elles ne sont pas revendues à des tiers."
+        },
+        "retention": {
+          "title": "Conservation & sécurité",
+          "p_1": "Les accès sont limités par rôle. Nous appliquons des mesures techniques raisonnables pour limiter les accès non autorisés."
+        },
+        "rights": {
+          "title": "Vos droits",
+          "p_1": "Pour toute demande d’accès, rectification ou suppression, contactez contact@sunuvet.com."
+        }
+      }
+    },
+    "terms": {
+      "title": "Conditions générales d’utilisation",
+      "intro": "En utilisant SunuVet, vous acceptez les conditions suivantes.",
+      "sections": {
+        "purpose": {
+          "title": "Objet du service",
+          "p_1": "SunuVet est un logiciel de gestion pour cliniques vétérinaires (consultations, ventes, stock, caisse, rapports)."
+        },
+        "account": {
+          "title": "Compte & essai",
+          "p_1": "L’inscription crée un espace dédié à votre établissement. L’essai gratuit dure 30 jours, puis un abonnement payant s’applique si vous continuez."
+        },
+        "liability": {
+          "title": "Responsabilités",
+          "p_1": "Vous restez responsable des données saisies et des décisions médicales. SunuVet est un outil d’organisation, pas un dispositif médical."
+        },
+        "termination": {
+          "title": "Résiliation",
+          "p_1": "Vous pouvez cesser d’utiliser le service à tout moment. Contactez-nous pour la clôture de compte et les modalités de fin d’abonnement."
+        }
+      }
     }
   },
   "demo": {
-    "banner_badge": "Démo",
-    "banner_text": "Explorez SunuVet avec des données fictives. Aucune inscription requise.",
-    "back_home": "Retour au site",
-    "free_trial": "Essai gratuit",
-    "interactive_demo": "Démo interactive — {{title}}",
+    "banner_badge": "Mode démo",
+    "banner_text": "Données fictives — explorez SunuVet sans créer de compte.",
+    "back_home": "Retour accueil",
+    "free_trial": "Essai gratuit 30 jours",
     "collapse": "Réduire",
     "menu": "Menu",
-    "tab_dashboard": "Tableau de bord",
-    "tab_pos": "Ventes",
+    "tab_dashboard": "Dashboard",
+    "tab_pos": "POS",
     "tab_care": "Soins",
     "tab_clients": "Clients",
-    "quick_access": "Accès rapides",
-    "pos_eyebrow": "Ventes",
+    "interactive_demo": "{{title}} · démo interactive",
+    "quick_access": "Accès rapide",
+    "pos_eyebrow": "Vente & Caisse",
     "pos_title": "Point de vente",
     "categories": {
       "antiparasitics": "Antiparasitaires",
@@ -381,58 +377,58 @@
       "hygiene": "Hygiène"
     },
     "products": {
-      "antiparasitic": "Antiparasitaire chien",
-      "premium_kibble": "Croquettes premium 3 kg",
-      "amoxicillin": "Amoxicilline 250 mg",
-      "collar": "Collier antipuce",
+      "antiparasitic": "Antiparasitaire externe",
+      "premium_kibble": "Croquettes premium 15 kg",
+      "amoxicillin": "Amoxicilline 500 mg",
+      "collar": "Collier médicalisé M",
       "rabies": "Vaccin rage",
       "shampoo": "Shampooing dermatologique"
     },
-    "stock": "Stock : {{count}}",
-    "cart_title": "Panier",
-    "cart_client": "Client : Fatou Ndiaye",
+    "stock": "Stock {{count}}",
+    "cart_title": "Panier démo",
+    "cart_client": "Client comptoir · walk-in",
     "total": "Total",
-    "checkout": "Encaisser",
-    "care_eyebrow": "Suivi des soins",
+    "checkout": "Encaisser (démo)",
+    "care_eyebrow": "Clients & soins",
     "consultations_title": "Consultations",
-    "consultations_lead": "Les consultations du jour, avec leur statut de paiement.",
-    "paid_today_short": "Encaissé aujourd’hui",
-    "consultations_count": "3 consultations aujourd’hui",
-    "col_client_animal": "Client / animal",
+    "consultations_lead": "Historique, paiements et dossiers médicaux.",
+    "paid_today_short": "Encaissé · Aujourd'hui",
+    "consultations_count": "3 consultations",
+    "col_client_animal": "Client / Animal",
     "col_reason": "Motif",
     "col_amount": "Montant",
     "col_status": "Statut",
     "consultation_rows": {
       "c1": {
-        "animal": "Bella, chienne",
+        "animal": "Milo · Berger",
         "reason": "Vaccination annuelle",
-        "date": "Aujourd’hui, 09:15"
+        "date": "Aujourd’hui · 09:40"
       },
       "c2": {
-        "animal": "Milo, chat",
-        "reason": "Boiterie",
-        "date": "Aujourd’hui, 10:40"
+        "animal": "Luna · Chat",
+        "reason": "Consultation générale",
+        "date": "Aujourd’hui · 11:15"
       },
       "c3": {
-        "animal": "Coco, perroquet",
-        "reason": "Bilan de santé",
-        "date": "Aujourd’hui, 11:20"
+        "animal": "Rex · Doberman",
+        "reason": "Contrôle post-op",
+        "date": "Hier · 16:30"
       }
     },
     "status": {
-      "paid": "Payé",
+      "paid": "Payée",
       "partial": "Partiel"
     },
     "clients_title": "Clients",
-    "clients_lead": "Retrouvez les propriétaires, leurs animaux et leurs soldes en un coup d’œil.",
+    "clients_lead": "248 clients inscrits · suivi des soldes et animaux.",
     "animals_one": "{{count}} animal",
     "animals_other": "{{count}} animaux",
-    "last_visit": "Dernière visite : {{when}}",
-    "balance": "Solde : {{amount}}",
+    "last_visit": "Dernière visite · {{when}}",
+    "balance": "Solde {{amount}}",
     "visit": {
-      "today": "aujourd’hui",
-      "yesterday": "hier",
-      "mar_12": "le 12 mars"
+      "today": "Aujourd’hui",
+      "yesterday": "Hier",
+      "mar_12": "12 mars"
     }
   }
 }

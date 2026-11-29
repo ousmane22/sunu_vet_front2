@@ -1,4 +1,5 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { getActiveLocale } from '../../../../../core/i18n/locale';
 import { CommonModule } from '@angular/common';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { RefLabelPipe } from '../../../../../core/pipes';
@@ -108,8 +109,8 @@ export class SubscriptionSettingsComponent implements OnInit {
     endDateLabel(): string {
         const sub = this.subscription();
         const p = this.profile();
-        if (sub?.ends_at) return new Date(sub.ends_at).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
-        if (p?.trial_ends_at) return new Date(p.trial_ends_at).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
+        if (sub?.ends_at) return new Date(sub.ends_at).toLocaleDateString(getActiveLocale(), { day: '2-digit', month: 'long', year: 'numeric' });
+        if (p?.trial_ends_at) return new Date(p.trial_ends_at).toLocaleDateString(getActiveLocale(), { day: '2-digit', month: 'long', year: 'numeric' });
         return '—';
     }
 

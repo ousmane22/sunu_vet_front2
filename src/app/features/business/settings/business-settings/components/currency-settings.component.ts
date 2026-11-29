@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { getActiveLocale } from '../../../../../core/i18n/locale';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -82,7 +83,7 @@ export class CurrencySettingsComponent implements OnInit {
 
   preview = computed(() => {
     const c = this.currencies().find((x) => x.code === this.selected()) ?? this.current();
-    const formatted = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: c.decimals, maximumFractionDigits: c.decimals }).format(12500.5);
+    const formatted = new Intl.NumberFormat(getActiveLocale(), { minimumFractionDigits: c.decimals, maximumFractionDigits: c.decimals }).format(12500.5);
     return `${formatted} ${c.symbol}`;
   });
 

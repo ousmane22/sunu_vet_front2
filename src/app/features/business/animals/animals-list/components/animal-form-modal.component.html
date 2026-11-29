@@ -309,7 +309,7 @@
                   [class.border-gray-300]="!(form.get('animal_species_id')?.invalid && form.get('animal_species_id')?.touched)">
                   <option [ngValue]="null">{{ 'clinic.animals.form.species_placeholder' | transloco }}</option>
                   @for (s of species(); track s.id) {
-                  <option [ngValue]="s.id">{{ s.name }}</option>
+                  <option [ngValue]="s.id">{{ s.name | refLabel:'species' }}</option>
                   }
                 </select>
                 @if (form.get('animal_species_id')?.invalid && form.get('animal_species_id')?.touched) {
@@ -329,7 +329,7 @@
                   class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm font-semibold disabled:bg-gray-50 disabled:text-gray-500 outline-none focus:ring-2 focus:ring-primary-500">
                   <option [ngValue]="null">{{ (breedsLoading() ? 'clinic.common.loading' : 'clinic.animals.form.breed_none') | transloco }}</option>
                   @for (b of breeds(); track b.id) {
-                  <option [ngValue]="b.id">{{ b.name }}</option>
+                  <option [ngValue]="b.id">{{ b.name | refLabel:'breeds' }}</option>
                   }
                 </select>
               </div>

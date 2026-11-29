@@ -1,4 +1,5 @@
 import { Component, inject, signal, input, output, effect, OnDestroy } from '@angular/core';
+import { RefLabelPipe } from '../../../../../core/pipes';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -13,7 +14,7 @@ import { formatAgeFromBirthDate } from '../../../../../core/utils/format.util';
 @Component({
   selector: 'app-animal-form-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslocoPipe],
+  imports: [CommonModule, ReactiveFormsModule, TranslocoPipe, RefLabelPipe],
   templateUrl: './animal-form-modal.component.html',
 })
 export class AnimalFormModalComponent implements OnDestroy {

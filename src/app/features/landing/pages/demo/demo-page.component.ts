@@ -1,4 +1,5 @@
 import { Component, computed, signal } from '@angular/core';
+import { getActiveLocale } from '../../../../core/i18n/locale';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -87,6 +88,6 @@ export class DemoPageComponent {
   }
 
   formatPrice(value: number): string {
-    return `${value.toLocaleString('fr-FR')}\u00a0F`;
+    return `${value.toLocaleString(getActiveLocale())}\u00a0F`;
   }
 }

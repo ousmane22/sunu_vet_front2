@@ -13,7 +13,7 @@ import { CurrencyService } from '../../../../core/services/currency.service';
   standalone: true,
   imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, NotificationBellComponent, TranslocoPipe],
   // Le layout sert aussi à /profile (super admin) : la portée doit y être disponible.
-  providers: [provideTranslocoScope('admin')],
+  providers: [provideTranslocoScope('admin', 'shell')],
   templateUrl: './super-admin-layout.component.html',
 })
 export class SuperAdminLayoutComponent {

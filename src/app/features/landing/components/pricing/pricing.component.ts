@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { getActiveLocale } from '../../../../core/i18n/locale';
 import { CommonModule } from '@angular/common';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { HttpClient } from '@angular/common/http';
@@ -99,7 +100,7 @@ export class PricingComponent implements OnInit {
       price,
       formatted_price:
         plan.formatted_price?.trim() ||
-        `${new Intl.NumberFormat('fr-FR').format(price)} ${currency}`,
+        `${new Intl.NumberFormat(getActiveLocale()).format(price)} ${currency}`,
       currency,
       duration_in_months: Number(plan.duration_in_months ?? 1),
       max_users: Number(plan.max_users ?? 0),
@@ -114,7 +115,7 @@ export class PricingComponent implements OnInit {
     if (plan.slug === 'trial' || plan.price <= 0) {
       return { amount: '', currency: '', free: true };
     }
-    return { amount: new Intl.NumberFormat('fr-FR').format(plan.price), currency: plan.currency, free: false };
+    return { amount: new Intl.NumberFormat(getActiveLocale()).format(plan.price), currency: plan.currency, free: false };
   }
 
   /** Équivalent mensuel du plan annuel, pour le comparer au mensuel. */
@@ -124,7 +125,7 @@ export class PricingComponent implements OnInit {
     if (plan.slug !== 'yearly' || plan.price <= 0 || months <= 1) {
       return null;
     }
-    return new Intl.NumberFormat('fr-FR').format(Math.round(plan.price / months));
+    return new Intl.NumberFormat(getActiveLocale()).format(Math.round(plan.price / months));
   }
 
   /** Clé de traduction du libellé du bouton. */

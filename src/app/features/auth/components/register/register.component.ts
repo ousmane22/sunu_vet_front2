@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { RefLabelPipe } from '../../../../core/pipes';
+import { ReferenceLabelsService } from '../../../../core/i18n/reference-labels.service';
 import { AuthService } from '../../services/auth.service';
 import { AlertComponent } from '../../../../shared/components/alert/alert/alert.component';
 import { PhoneCountryInputComponent } from '../../../../shared/components/phone-country-input/phone-country-input.component';
@@ -22,6 +23,7 @@ export class RegisterComponent implements OnDestroy {
   private auth = inject(AuthService);
   private router = inject(Router);
   private t = inject(TranslocoService);
+  private refLabels = inject(ReferenceLabelsService);
 
   currentStep = signal(1);
   email = signal('');
@@ -33,6 +35,10 @@ export class RegisterComponent implements OnDestroy {
     'Sénégal', "Côte d'Ivoire", 'Mali', 'Guinée', 'Mauritanie', 'Gambie', 'Guinée-Bissau',
     'Burkina Faso', 'Niger', 'Togo', 'Bénin', 'Cameroun', 'Maroc', 'France',
   ];
+  /** Nom du pays traduit pour l'affichage (la valeur envoyée reste le nom français). */
+  countryLabel(c: string): string {
+    return this.refLabels.label('countries', c);
+  }
   businessPhone = signal('');
   code = signal('');
   resendCountdown = signal(0);

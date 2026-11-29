@@ -281,7 +281,7 @@
                   class="w-full rounded-lg border-2 border-gray-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-black focus:border-primary-500 focus:ring-2 focus:ring-primary-500 outline-none">
                   <option value="">{{ 'clinic.common.select' | transloco }}</option>
                   @for (s of animalSpecies(); track s.id) {
-                  <option [value]="s.name">{{ s.name }}</option>
+                  <option [value]="s.name">{{ s.name | refLabel:'species' }}</option>
                   }
                 </select>
               </div>
