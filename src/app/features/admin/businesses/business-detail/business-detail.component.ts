@@ -115,10 +115,8 @@ export class BusinessDetailComponent implements OnInit {
     this.activeTab.set(tab);
   }
 
-  businessTypeLabel(type?: string): string {
-    if (type === 'veterinary') return 'Clinique vétérinaire';
-    if (type === 'retail') return 'Pharmacie';
-    return type || 'Entreprise';
+  businessTypeLabel(_type?: string): string {
+    return 'Clinique vétérinaire';
   }
 
   connectAsBusiness() {

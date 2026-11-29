@@ -39,7 +39,6 @@ export class BusinessModalComponent {
     address: ['', [Validators.required]],
     city: ['', [Validators.required]],
     country: ['Sénégal', [Validators.required]],
-    business_type: ['veterinary', [Validators.required]],
     admin_email: ['', [Validators.email]],
     admin_password: ['', []],
   });
@@ -55,7 +54,6 @@ export class BusinessModalComponent {
         address: c.address,
         city: c.city,
         country: c.country,
-        business_type: c.business_type,
       });
       // admin_email / admin_password not required in edit
       this.f.admin_email.clearValidators();
@@ -75,7 +73,7 @@ export class BusinessModalComponent {
   get f() { return this.form.controls; }
 
   get step1Fields() {
-    return ['name', 'email', 'phone', 'address', 'city', 'country', 'business_type'];
+    return ['name', 'email', 'phone', 'address', 'city', 'country'];
   }
 
   get isStep1Valid(): boolean {

@@ -1,34 +1,14 @@
-import { Injectable, inject, computed } from '@angular/core';
-import { AuthService } from '../../features/auth/services/auth.service';
-import { 
-  BusinessStrategy, 
-  VETERINARY_STRATEGY, 
-  RETAIL_STRATEGY, 
-  RESTAURANT_STRATEGY 
-} from '../strategies/business.strategy';
+import { Injectable, computed } from '@angular/core';
+import { BusinessStrategy, VETERINARY_STRATEGY } from '../strategies/business.strategy';
 
 @Injectable({
   providedIn: 'root'
 })
 export class BusinessStrategyService {
-  private authService = inject(AuthService);
+  /** SunuVet ne gère que les cliniques vétérinaires. */
+  strategy = computed<BusinessStrategy>(() => VETERINARY_STRATEGY);
 
-  strategy = computed<BusinessStrategy>(() => {
-    const user = this.authService.currentUser();
-    const type = user?.business_type || 'veterinary';
-
-    switch (type) {
-      case 'retail':
-        return RETAIL_STRATEGY;
-      case 'restaurant':
-        return RESTAURANT_STRATEGY;
-      case 'veterinary':
-      default:
-        return VETERINARY_STRATEGY;
-    }
-  });
-
-  isVet = computed(() => this.strategy().type === 'veterinary');
+  isVet = computed(() => true);
 
   getLabel(key: keyof BusinessStrategy['labels']): string {
     return this.strategy().labels[key] || '';

@@ -24,15 +24,7 @@
       </div>
       <div class="rounded-xl bg-gray-50 p-4">
         <dt class="text-[10px] font-bold uppercase tracking-wider text-black mb-1">Type</dt>
-        <dd class="text-sm font-semibold text-black">
-          @if (business().business_type === 'veterinary') {
-            Clinique vétérinaire
-          } @else if (business().business_type === 'retail') {
-            Pharmacie
-          } @else {
-            {{ business().business_type || '—' }}
-          }
-        </dd>
+        <dd class="text-sm font-semibold text-black">Clinique vétérinaire</dd>
       </div>
       <div class="sm:col-span-2 rounded-xl bg-gray-50 p-4">
         <dt class="text-[10px] font-bold uppercase tracking-wider text-black mb-1">Adresse</dt>

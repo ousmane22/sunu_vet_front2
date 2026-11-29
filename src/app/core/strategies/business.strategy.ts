@@ -1,5 +1,5 @@
 export interface BusinessStrategy {
-  type: string;
+  type: 'veterinary';
   labels: {
     products: string;
     productType: string;
@@ -10,6 +10,7 @@ export interface BusinessStrategy {
   visibleFormFields: string[];
 }
 
+/** SunuVet est dédié aux cliniques vétérinaires : une seule stratégie. */
 export const VETERINARY_STRATEGY: BusinessStrategy = {
   type: 'veterinary',
   labels: {
@@ -20,26 +21,4 @@ export const VETERINARY_STRATEGY: BusinessStrategy = {
   },
   visibleMenus: ['Point de vente', 'Historique Ventes', 'Paiements', 'Gestion Caisses', 'Devis & Proformas', 'Clients', 'Clinique', 'Consultations', 'Médicaments', 'Catégories', 'Mouvements Stock', 'Inventaire physique', 'Rapport de stock', 'Dépenses', 'Personnel', 'Rapports', 'Paramètres'],
   visibleFormFields: ['name', 'sku', 'type', 'description', 'purchase_price', 'selling_price', 'stock_quantity', 'low_stock_threshold', 'expiry_date']
-};
-
-export const RETAIL_STRATEGY: BusinessStrategy = {
-  type: 'retail',
-  labels: {
-    products: 'Produits',
-    productType: 'Type',
-    productCategory: 'Catégorie'
-  },
-  visibleMenus: ['Point de vente', 'Historique Ventes', 'Paiements', 'Gestion Caisses', 'Devis & Proformas', 'Clients', 'Médicaments', 'Catégories', 'Mouvements Stock', 'Inventaire physique', 'Rapport de stock', 'Dépenses', 'Personnel', 'Rapports', 'Paramètres'],
-  visibleFormFields: ['name', 'sku', 'category', 'unit', 'allow_fractional_quantity', 'description', 'purchase_price', 'selling_price', 'stock_quantity', 'low_stock_threshold', 'expiry_date']
-};
-
-export const RESTAURANT_STRATEGY: BusinessStrategy = {
-  type: 'restaurant',
-  labels: {
-    products: 'Produits',
-    productType: 'Type',
-    productCategory: 'Catégorie'
-  },
-  visibleMenus: ['Point de vente', 'Historique Ventes', 'Paiements', 'Gestion Caisses', 'Devis & Proformas', 'Clients', 'Médicaments', 'Catégories', 'Mouvements Stock', 'Inventaire physique', 'Rapport de stock', 'Dépenses', 'Personnel', 'Rapports', 'Paramètres'],
-  visibleFormFields: ['name', 'sku', 'category', 'description', 'purchase_price', 'selling_price', 'stock_quantity', 'low_stock_threshold', 'expiry_date']
 };

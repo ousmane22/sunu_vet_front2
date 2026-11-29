@@ -125,10 +125,8 @@ export class BusinessListComponent implements OnInit {
     });
   }
 
-  businessTypeLabel(type?: string): string {
-    if (type === 'veterinary') return 'Clinique vétérinaire';
-    if (type === 'retail') return 'Pharmacie';
-    return type || '—';
+  businessTypeLabel(_type?: string): string {
+    return 'Clinique vétérinaire';
   }
 
   onSearchChange(value: string) {

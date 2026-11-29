@@ -2,7 +2,6 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { BusinessRolesService } from '../../../services/business-roles.service';
-import { BusinessStrategyService } from '../../../../../core/services/business-strategy.service';
 import type { BusinessRole, PermissionGroup } from '../../../models';
 import { SunuDialogService } from '../../../../../shared/services/sunu-dialog.service';
 
@@ -140,7 +139,6 @@ import { SunuDialogService } from '../../../../../shared/services/sunu-dialog.se
 export class RolesSettingsComponent implements OnInit {
     private fb = inject(FormBuilder);
     private rolesService = inject(BusinessRolesService);
-    private strategyService = inject(BusinessStrategyService);
     private dialog = inject(SunuDialogService);
 
     roles = signal<BusinessRole[]>([]);
@@ -178,63 +176,25 @@ export class RolesSettingsComponent implements OnInit {
     loadPermissions(): void {
         this.rolesService.getAvailablePermissions().subscribe({
             next: (res) => {
-                let permissions = res.data;
-                if (!this.strategyService.isVet()) {
-                    // Filter out veterinary specific groups
-                    permissions = permissions.filter((g: any) => g.group_key !== 'consultations');
+                const permissions = res.data.map((g: any) => {
+                    let group_label = g.group_label;
+                    let group_permissions = g.permissions;
 
-                    // Map labels and filter permissions within groups
-                    permissions = permissions.map((g: any) => {
-                        let group_label = g.group_label;
-                        let group_permissions = g.permissions;
+                    if (g.group_key === 'clients_animals') {
+                        group_label = 'Clients & Clinique';
+                    }
 
-                        if (g.group_key === 'pharmacy_stock') {
-                            group_label = 'Produits & Stock';
-                        }
-
-                        if (g.group_key === 'clients_animals') {
-                            group_label = 'Clients';
-                            group_permissions = group_permissions.filter((p: any) => !p.name.startsWith('animals.'));
-                        }
-
-                        if (g.group_key === 'dashboard') {
-                            group_permissions = group_permissions.filter((p: any) => p.name !== 'reports.consultations');
-                        }
-
-                        // Global term replacement in labels
-                        group_permissions = group_permissions.map((p: any) => {
-                            let label = p.label || p.name;
-                            label = label.replace(/médicament/gi, (match: string) => match[0] === 'M' ? 'Produit' : 'produit');
-                            return { ...p, label };
-                        });
-
-                        return {
-                            ...g,
-                            group_label,
-                            permissions: group_permissions
-                        };
+                    group_permissions = group_permissions.map((p: any) => {
+                        let label = p.label || p.name;
+                        label = label
+                            .replace(/Clients & Animaux/g, 'Clients & Clinique')
+                            .replace(/animaux/gi, (match: string) => match[0] === 'A' ? 'Dossiers' : 'dossiers')
+                            .replace(/animal/gi, (match: string) => match[0] === match[0].toUpperCase() ? 'Dossier' : 'dossier');
+                        return { ...p, label };
                     });
-                } else {
-                    permissions = permissions.map((g: any) => {
-                        let group_label = g.group_label;
-                        let group_permissions = g.permissions;
 
-                        if (g.group_key === 'clients_animals') {
-                            group_label = 'Clients & Clinique';
-                        }
-
-                        group_permissions = group_permissions.map((p: any) => {
-                            let label = p.label || p.name;
-                            label = label
-                                .replace(/Clients & Animaux/g, 'Clients & Clinique')
-                                .replace(/animaux/gi, (match: string) => match[0] === 'A' ? 'Dossiers' : 'dossiers')
-                                .replace(/animal/gi, (match: string) => match[0] === match[0].toUpperCase() ? 'Dossier' : 'dossier');
-                            return { ...p, label };
-                        });
-
-                        return { ...g, group_label, permissions: group_permissions };
-                    });
-                }
+                    return { ...g, group_label, permissions: group_permissions };
+                });
                 this.availablePermissionsGrouped.set(permissions);
             },
             error: () => { },
