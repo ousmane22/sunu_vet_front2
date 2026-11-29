@@ -4,6 +4,8 @@
  */
 import { getActiveLocale } from '../i18n/language.service';
 
+export { getActiveLocale };
+
 /** Devise d'une clinique : symbole affiché après le montant et nombre de décimales des montants. */
 export interface Currency {
     code: string;

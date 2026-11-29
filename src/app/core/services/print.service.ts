@@ -1,16 +1,18 @@
 import { Injectable, inject } from '@angular/core';
 import { Sale, SaleItem, BusinessProfile, Quote, QuoteItem } from '../../features/business/models';
 import type { InventorySession, AnimalDetail, Consultation, Hospitalization } from '../../features/business/models';
-import { formatPrice } from '../utils/format.util';
+import { formatPrice, getActiveLocale } from '../utils/format.util';
 import { BusinessProfileService } from '../../features/business/services/business-profile.service';
 import { SunuDialogService } from '../../shared/services/sunu-dialog.service';
 import { firstValueFrom } from 'rxjs';
+import { TranslocoService } from '@jsverse/transloco';
 
 import { PaymentMethodsService } from '../../features/business/services/payment-methods.service';
 
 @Injectable({ providedIn: 'root' })
 export class PrintService {
     private paymentMethodsService = inject(PaymentMethodsService);
+    private t = inject(TranslocoService);
 
     private businessService = inject(BusinessProfileService);
     private dialog = inject(SunuDialogService);
@@ -26,8 +28,8 @@ export class PrintService {
 
     private getPaymentMethodLabel(method: string | undefined): string {
         const map: Record<string, string> = {
-            'cash': 'Espèces',
-            'card': 'Carte',
+            'cash': this.t.translate('print.payment_cash'),
+            'card': this.t.translate('print.payment_card'),
             'mobile_money': 'Mobile Money',
             'mobile-money': 'Mobile Money',
             'mobilemoney': 'Mobile Money',
@@ -43,18 +45,18 @@ export class PrintService {
         const paymentLabel = this.getPaymentMethodLabel(sale.payment_method);
         
         const dateStr = sale.created_at 
-            ? new Date(sale.created_at).toLocaleDateString('fr-FR', { 
+            ? new Date(sale.created_at).toLocaleDateString(getActiveLocale(), { 
                 day: '2-digit', month: '2-digit', year: 'numeric', 
                 hour: '2-digit', minute: '2-digit' 
               }) 
-            : new Date().toLocaleDateString('fr-FR', { 
+            : new Date().toLocaleDateString(getActiveLocale(), { 
                 day: '2-digit', month: '2-digit', year: 'numeric', 
                 hour: '2-digit', minute: '2-digit' 
               });
 
         const rows = sale.items.map((item: SaleItem) =>
             `<tr>
-                <td>${(item.product?.name || 'Article').replace(/</g, '&lt;')}</td>
+                <td>${String(item.product?.name || this.t.translate('print.article')).replace(/</g, '&lt;')}</td>
                 <td style="text-align:center">${item.quantity}</td>
                 <td style="text-align:right">${formatPrice(item.unit_price).replace(/\u202f/g, ' ')}</td>
                 <td style="text-align:right">${formatPrice(item.subtotal).replace(/\u202f/g, ' ')}</td>
@@ -66,7 +68,7 @@ export class PrintService {
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Reçu Vente #${sale.id}</title>
+    <title>${this.t.translate('print.receipt_title')} #${sale.id}</title>
     <style>
         body { font-family: 'Courier New', Courier, monospace; max-width: 300px; margin: 0 auto; padding: 10px; font-size: 12px; line-height: 1.2; color: #000; }
         .header { text-align: center; margin-bottom: 15px; border-bottom: 1px dashed #000; padding-bottom: 10px; }
@@ -88,29 +90,29 @@ export class PrintService {
 <body>
     <div class="header">
         <h1>${business?.name || 'SUNU VET'}</h1>
-        <div class="meta">${business?.description || 'Clinique Vétérinaire'}</div>
+        <div class="meta">${business?.description || this.t.translate('print.veterinary_clinic')}</div>
         <div class="meta">${business?.address || ''} ${business?.city || ''}</div>
-        <div class="meta">Tél: ${business?.phone || ''}</div>
+        <div class="meta">${this.t.translate('print.tel')}: ${business?.phone || ''}</div>
     </div>
 
     <div class="meta" style="text-align: center; font-weight: bold;">
-        REÇU DE VENTE #${String(sale.id).padStart(5, '0')}
+        ${this.t.translate('print.receipt_sale')} #${String(sale.id).padStart(5, '0')}
     </div>
     <div class="meta" style="text-align: center;">
-        Date: ${dateStr}
+        ${this.t.translate('print.date')}: ${dateStr}
     </div>
 
     <div style="margin-top: 10px;">
-        <strong>Client:</strong> ${(sale.client?.name || 'Client de passage').replace(/</g, '&lt;')}
+        <strong>${this.t.translate('print.client')}:</strong> ${String(sale.client?.name || this.t.translate('print.walk_in_client')).replace(/</g, '&lt;')}
     </div>
 
     <table>
         <thead>
             <tr>
-                <th>Désignation</th>
-                <th style="text-align:center">Qté</th>
-                <th style="text-align:right">P.U.</th>
-                <th style="text-align:right">Total</th>
+                <th>${this.t.translate('print.designation')}</th>
+                <th style="text-align:center">${this.t.translate('print.qty_short')}</th>
+                <th style="text-align:right">${this.t.translate('print.unit_price_short')}</th>
+                <th style="text-align:right">${this.t.translate('print.total')}</th>
             </tr>
         </thead>
         <tbody>
@@ -120,44 +122,44 @@ export class PrintService {
 
     <div class="totals">
         <div class="total-row">
-            <span>Sous-total:</span>
+            <span>${this.t.translate('print.subtotal_colon')}</span>
             <span>${formatPrice(sale.total_amount).replace(/\u202f/g, ' ')}</span>
         </div>
         ${sale.discount_amount > 0 ? `
         <div class="total-row">
-            <span>Remise:</span>
+            <span>${this.t.translate('print.discount_colon')}</span>
             <span>- ${formatPrice(sale.discount_amount).replace(/\u202f/g, ' ')}</span>
         </div>
         ` : ''}
         <div class="total-row grand-total">
-            <span>TOTAL NET:</span>
+            <span>${this.t.translate('print.total_net')}:</span>
             <span>${formatPrice(sale.net_amount).replace(/\u202f/g, ' ')}</span>
         </div>
         <div class="total-row" style="margin-top: 5px; font-weight: normal; font-size: 11px;">
-            <span>Payé (${paymentLabel}):</span>
+            <span>${this.t.translate('print.paid')} (${paymentLabel}):</span>
             <span>${formatPrice(sale.amount_paid).replace(/\u202f/g, ' ')}</span>
         </div>
         ${sale.amount_due > 0 ? `
         <div class="total-row" style="font-weight: normal; font-size: 11px; color: red;">
-            <span>Reste à payer:</span>
+            <span>${this.t.translate('print.balance_due')}</span>
             <span>${formatPrice(sale.amount_due).replace(/\u202f/g, ' ')}</span>
         </div>
         ` : ''}
         ${sale.change_given > 0 ? `
         <div class="total-row" style="font-weight: normal; font-size: 11px;">
-            <span>Monnaie rendue:</span>
+            <span>${this.t.translate('print.change_given')}</span>
             <span>${formatPrice(sale.change_given).replace(/\u202f/g, ' ')}</span>
         </div>
         ` : ''}
     </div>
 
     <div style="margin-top: 10px; font-size: 10px;">
-        Vendeur: ${(sale.user?.name || '—').replace(/</g, '&lt;')}
+        ${this.t.translate('print.seller')}: ${(sale.user?.name || '—').replace(/</g, '&lt;')}
     </div>
 
     <div class="footer">
-        Merci de votre visite !<br>
-        À bientôt.
+        ${this.t.translate('print.thanks_visit')}<br>
+        ${this.t.translate('print.see_you_soon')}
     </div>
 </body>
 </html>`;
@@ -174,9 +176,9 @@ export class PrintService {
                 }, 300);
             };
         } else {
-            await this.dialog.alert('Veuillez autoriser les pop-ups pour imprimer le reçu.', {
+            await this.dialog.alert(this.t.translate('print.allow_popups_receipt'), {
                 type: 'warning',
-                title: 'Impression bloquée',
+                title: this.t.translate('print.print_blocked'),
             });
         }
     }
@@ -187,18 +189,18 @@ export class PrintService {
         const paymentLabel = this.getPaymentMethodLabel(sale.payment_method);
         
         const dateStr = sale.created_at 
-            ? new Date(sale.created_at).toLocaleDateString('fr-FR', { 
+            ? new Date(sale.created_at).toLocaleDateString(getActiveLocale(), { 
                 day: '2-digit', month: '2-digit', year: 'numeric', 
                 hour: '2-digit', minute: '2-digit' 
               }) 
-            : new Date().toLocaleDateString('fr-FR', { 
+            : new Date().toLocaleDateString(getActiveLocale(), { 
                 day: '2-digit', month: '2-digit', year: 'numeric', 
                 hour: '2-digit', minute: '2-digit' 
               });
 
         const rows = sale.items.map((item: SaleItem) =>
             `<tr>
-                <td style="padding: 12px; border-bottom: 1px solid #eee;">${(item.product?.name || 'Article').replace(/</g, '&lt;')}</td>
+                <td style="padding: 12px; border-bottom: 1px solid #eee;">${String(item.product?.name || this.t.translate('print.article')).replace(/</g, '&lt;')}</td>
                 <td style="padding: 12px; border-bottom: 1px solid #eee; text-align:center">${item.quantity}</td>
                 <td style="padding: 12px; border-bottom: 1px solid #eee; text-align:right">${formatPrice(item.unit_price).replace(/\u202f/g, ' ')}</td>
                 <td style="padding: 12px; border-bottom: 1px solid #eee; text-align:right">${formatPrice(item.subtotal).replace(/\u202f/g, ' ')}</td>
@@ -210,7 +212,7 @@ export class PrintService {
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Facture #${sale.id}</title>
+    <title>${this.t.translate('print.invoice_title')} #${sale.id}</title>
     <style>
         body { font-family: 'Inter', system-ui, sans-serif; color: #1a202c; margin: 0; padding: 40px; line-height: 1.5; }
         .invoice-container { max-width: 800px; margin: 0 auto; }
@@ -244,36 +246,36 @@ export class PrintService {
                 <h1>${business?.name || 'SUNU VET'}</h1>
                 <p>${business?.address || ''}</p>
                 <p>${business?.city || ''}</p>
-                <p>Tél: ${business?.phone || ''}</p>
+                <p>${this.t.translate('print.tel')}: ${business?.phone || ''}</p>
                 <p>Email: ${business?.email || ''}</p>
             </div>
             <div class="invoice-title">
-                <h2>FACTURE</h2>
+                <h2>${this.t.translate('print.invoice')}</h2>
                 <p>#${String(sale.id).padStart(5, '0')}</p>
-                <p style="font-weight: normal; color: #a0aec0;">Date: ${dateStr}</p>
+                <p style="font-weight: normal; color: #a0aec0;">${this.t.translate('print.date')}: ${dateStr}</p>
             </div>
         </div>
 
         <div class="details">
             <div>
-                <h3>Facturé à</h3>
-                <p>${(sale.client?.name || 'Client de passage').replace(/</g, '&lt;')}</p>
+                <h3>${this.t.translate('print.billed_to')}</h3>
+                <p>${String(sale.client?.name || this.t.translate('print.walk_in_client')).replace(/</g, '&lt;')}</p>
                 ${sale.client?.phone ? `<p>${sale.client.phone}</p>` : ''}
             </div>
             <div>
-                <h3>Informations</h3>
-                <p>Mode de paiement: ${paymentLabel}</p>
-                <p>Vendeur: ${sale.user?.name || '—'}</p>
+                <h3>${this.t.translate('print.information')}</h3>
+                <p>${this.t.translate('print.payment_method')}: ${paymentLabel}</p>
+                <p>${this.t.translate('print.seller')}: ${sale.user?.name || '—'}</p>
             </div>
         </div>
 
         <table>
             <thead>
                 <tr>
-                    <th>Désignation</th>
-                    <th style="text-align:center">Qté</th>
-                    <th style="text-align:right">Prix Unitaire</th>
-                    <th style="text-align:right">Montant</th>
+                    <th>${this.t.translate('print.designation')}</th>
+                    <th style="text-align:center">${this.t.translate('print.qty_short')}</th>
+                    <th style="text-align:right">${this.t.translate('print.unit_price')}</th>
+                    <th style="text-align:right">${this.t.translate('print.amount')}</th>
                 </tr>
             </thead>
             <tbody>
@@ -284,7 +286,7 @@ export class PrintService {
         <div class="totals-container">
             <div class="totals">
                 <div class="total-row">
-                    <span>Sous-total</span>
+                    <span>${this.t.translate('print.subtotal')}</span>
                     <span>${formatPrice(sale.total_amount).replace(/\u202f/g, ' ')}</span>
                 </div>
                 ${sale.discount_amount > 0 ? `
@@ -294,18 +296,18 @@ export class PrintService {
                 </div>
                 ` : ''}
                 <div class="total-row grand-total">
-                    <span>TOTAL TTC</span>
+                    <span>${this.t.translate('print.total_incl_tax')}</span>
                     <span>${formatPrice(sale.net_amount).replace(/\u202f/g, ' ')}</span>
                 </div>
                 <div class="total-row" style="color: #718096; border: none; padding-top: 5px;">
-                    <span>Montant réglé</span>
+                    <span>${this.t.translate('print.amount_paid')}</span>
                     <span>${formatPrice(sale.amount_paid).replace(/\u202f/g, ' ')}</span>
                 </div>
             </div>
         </div>
 
         <div class="footer">
-            <p>Merci pour votre confiance !</p>
+            <p>${this.t.translate('print.thanks_trust')}</p>
             <p>${business?.website || ''}</p>
         </div>
     </div>
@@ -324,9 +326,9 @@ export class PrintService {
                 }, 500);
             };
         } else {
-            await this.dialog.alert('Veuillez autoriser les pop-ups pour imprimer la facture.', {
+            await this.dialog.alert(this.t.translate('print.allow_popups_invoice'), {
                 type: 'warning',
-                title: 'Impression bloquée',
+                title: this.t.translate('print.print_blocked'),
             });
         }
     }
@@ -335,23 +337,23 @@ export class PrintService {
         const business = await this.getBusinessInfo();
         
         const dateStr = quote.created_at 
-            ? new Date(quote.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }) 
-            : new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            ? new Date(quote.created_at).toLocaleDateString(getActiveLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' }) 
+            : new Date().toLocaleDateString(getActiveLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' });
 
         const validUntilStr = quote.valid_until
-            ? new Date(quote.valid_until).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+            ? new Date(quote.valid_until).toLocaleDateString(getActiveLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' })
             : '—';
 
         const rows = quote.items.map((item: QuoteItem) =>
             `<tr>
-                <td style="padding: 12px; border-bottom: 1px solid #eee;">${(item.product?.name || 'Article').replace(/</g, '&lt;')}</td>
+                <td style="padding: 12px; border-bottom: 1px solid #eee;">${String(item.product?.name || this.t.translate('print.article')).replace(/</g, '&lt;')}</td>
                 <td style="padding: 12px; border-bottom: 1px solid #eee; text-align:center">${item.quantity}</td>
                 <td style="padding: 12px; border-bottom: 1px solid #eee; text-align:right">${formatPrice(item.unit_price).replace(/\u202f/g, ' ')}</td>
                 <td style="padding: 12px; border-bottom: 1px solid #eee; text-align:right">${formatPrice(item.subtotal).replace(/\u202f/g, ' ')}</td>
             </tr>`
         ).join('');
 
-        const label = quote.type === 'proforma' ? 'FACTURE PROFORMA' : 'DEVIS';
+        const label = quote.type === 'proforma' ? this.t.translate('print.proforma') : this.t.translate('print.quote');
 
         const html = `
 <!DOCTYPE html>
@@ -391,37 +393,37 @@ export class PrintService {
             <div class="business-info">
                 <h1>${business?.name || 'SUNU VET'}</h1>
                 <p>${business?.address || ''}</p>
-                <p>Tél: ${business?.phone || ''}</p>
+                <p>${this.t.translate('print.tel')}: ${business?.phone || ''}</p>
                 <p>Email: ${business?.email || ''}</p>
             </div>
             <div class="invoice-title">
                 <h2>${label}</h2>
                 <p>#${String(quote.id).padStart(5, '0')}</p>
-                <p style="font-weight: normal; color: #a0aec0;">Date: ${dateStr}</p>
-                <p style="font-weight: normal; color: #a0aec0;">Valable jusqu'au: ${validUntilStr}</p>
+                <p style="font-weight: normal; color: #a0aec0;">${this.t.translate('print.date')}: ${dateStr}</p>
+                <p style="font-weight: normal; color: #a0aec0;">${this.t.translate('print.valid_until')}: ${validUntilStr}</p>
             </div>
         </div>
 
         <div class="details">
             <div>
-                <h3>Destinataire</h3>
-                <p>${(quote.client?.name || 'Client de passage').replace(/</g, '&lt;')}</p>
+                <h3>${this.t.translate('print.recipient')}</h3>
+                <p>${String(quote.client?.name || this.t.translate('print.walk_in_client')).replace(/</g, '&lt;')}</p>
                 ${quote.client?.phone ? `<p>${quote.client.phone}</p>` : ''}
             </div>
             <div>
-                <h3>Informations</h3>
-                <p>Statut: ${quote.status}</p>
-                <p>Préparé par: ${quote.user?.name || '—'}</p>
+                <h3>${this.t.translate('print.information')}</h3>
+                <p>${this.t.translate('print.status')}: ${quote.status}</p>
+                <p>${this.t.translate('print.prepared_by')}: ${quote.user?.name || '—'}</p>
             </div>
         </div>
 
         <table>
             <thead>
                 <tr>
-                    <th>Désignation</th>
-                    <th style="text-align:center">Qté</th>
-                    <th style="text-align:right">Prix Unitaire</th>
-                    <th style="text-align:right">Montant</th>
+                    <th>${this.t.translate('print.designation')}</th>
+                    <th style="text-align:center">${this.t.translate('print.qty_short')}</th>
+                    <th style="text-align:right">${this.t.translate('print.unit_price')}</th>
+                    <th style="text-align:right">${this.t.translate('print.amount')}</th>
                 </tr>
             </thead>
             <tbody>
@@ -432,7 +434,7 @@ export class PrintService {
         <div class="totals-container">
             <div class="totals">
                 <div class="total-row">
-                    <span>Sous-total HT</span>
+                    <span>${this.t.translate('print.subtotal_excl_tax')}</span>
                     <span>${formatPrice(quote.total_amount).replace(/\u202f/g, ' ')}</span>
                 </div>
                 ${quote.discount_amount > 0 ? `
@@ -442,7 +444,7 @@ export class PrintService {
                 </div>
                 ` : ''}
                 <div class="total-row grand-total">
-                    <span>TOTAL TTC</span>
+                    <span>${this.t.translate('print.total_incl_tax')}</span>
                     <span>${formatPrice(quote.net_amount).replace(/\u202f/g, ' ')}</span>
                 </div>
             </div>
@@ -450,13 +452,13 @@ export class PrintService {
 
         ${quote.notes ? `
         <div class="notes">
-            <strong>Notes :</strong><br>
+            <strong>${this.t.translate('print.notes_colon')}</strong><br>
             ${quote.notes.replace(/\n/g, '<br>')}
         </div>
         ` : ''}
 
         <div class="footer">
-            <p>Document généré par Sunu Vet</p>
+            <p>${this.t.translate('print.document_generated')}</p>
         </div>
     </div>
 </body>
@@ -479,17 +481,17 @@ export class PrintService {
     async printInventoryReport(session: InventorySession): Promise<void> {
         const business = await this.getBusinessInfo();
         const startedStr = session.started_at
-            ? new Date(session.started_at).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+            ? new Date(session.started_at).toLocaleDateString(getActiveLocale(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
             : '—';
         const completedStr = session.completed_at
-            ? new Date(session.completed_at).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+            ? new Date(session.completed_at).toLocaleDateString(getActiveLocale(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
             : '—';
-        const statusLabel = session.status === 'in_progress' ? 'En cours' : session.status === 'completed' ? 'Terminé' : 'Annulé';
+        const statusLabel = session.status === 'in_progress' ? this.t.translate('print.status_in_progress') : session.status === 'completed' ? this.t.translate('print.status_completed') : this.t.translate('print.status_cancelled');
 
         const rows = (session.lines ?? []).map((l) => {
             const diff = l.quantity_difference != null ? (l.quantity_difference > 0 ? `+${l.quantity_difference}` : String(l.quantity_difference)) : '—';
             return `<tr>
-                <td style="padding:10px;border-bottom:1px solid #eee">${(l.product?.name ?? `Produit #${l.product_id}`).replace(/</g, '&lt;')}</td>
+                <td style="padding:10px;border-bottom:1px solid #eee">${String(l.product?.name ?? this.t.translate('print.product_number', { id: l.product_id })).replace(/</g, '&lt;')}</td>
                 <td style="padding:10px;border-bottom:1px solid #eee;text-align:center">${l.quantity_system}</td>
                 <td style="padding:10px;border-bottom:1px solid #eee;text-align:center">${l.quantity_counted ?? '—'}</td>
                 <td style="padding:10px;border-bottom:1px solid #eee;text-align:right">${diff}</td>
@@ -501,7 +503,7 @@ export class PrintService {
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Rapport inventaire #${session.id}</title>
+    <title>${this.t.translate('print.inventory_report_short')} #${session.id}</title>
     <style>
         body { font-family: 'Inter', system-ui, sans-serif; color: #1a202c; margin: 0; padding: 40px; line-height: 1.5; }
         .container { max-width: 800px; margin: 0 auto; }
@@ -522,28 +524,28 @@ export class PrintService {
             <div class="business-info">
                 <h1>${business?.name ?? 'SUNU VET'}</h1>
                 <p>${business?.address ?? ''} ${business?.city ?? ''}</p>
-                <p>Tél: ${business?.phone ?? ''}</p>
+                <p>${this.t.translate('print.tel')}: ${business?.phone ?? ''}</p>
             </div>
             <div class="report-title">
-                <h2>Rapport d'inventaire</h2>
+                <h2>${this.t.translate('print.inventory_report_title')}</h2>
                 <p>Session #${String(session.id).padStart(5, '0')}</p>
-                <p>Démarré le ${startedStr}</p>
-                <p>Par ${(session.user?.name ?? '—').replace(/</g, '&lt;')}</p>
-                <p>Statut: ${statusLabel} • Clôturé: ${completedStr}</p>
+                <p>${this.t.translate('print.started_on')} ${startedStr}</p>
+                <p>${this.t.translate('print.by')} ${(session.user?.name ?? '—').replace(/</g, '&lt;')}</p>
+                <p>${this.t.translate('print.status')}: ${statusLabel} • ${this.t.translate('print.closed')}: ${completedStr}</p>
             </div>
         </div>
         <table>
             <thead>
                 <tr>
-                    <th>Produit</th>
-                    <th style="text-align:center">Qté système</th>
-                    <th style="text-align:center">Qté comptée</th>
-                    <th style="text-align:right">Écart</th>
+                    <th>${this.t.translate('print.product')}</th>
+                    <th style="text-align:center">${this.t.translate('print.qty_system')}</th>
+                    <th style="text-align:center">${this.t.translate('print.qty_counted')}</th>
+                    <th style="text-align:right">${this.t.translate('print.difference')}</th>
                 </tr>
             </thead>
-            <tbody>${rows || '<tr><td colspan="4" style="padding:20px;text-align:center">Aucune ligne</td></tr>'}</tbody>
+            <tbody>${rows || `<tr><td colspan="4" style="padding:20px;text-align:center">${this.t.translate('print.no_lines')}</td></tr>`}</tbody>
         </table>
-        <div class="footer">Document généré par Sunu Vet • ${new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>
+        <div class="footer">${this.t.translate('print.document_generated')} • ${new Date().toLocaleDateString(getActiveLocale(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>
     </div>
 </body>
 </html>`;
@@ -560,9 +562,9 @@ export class PrintService {
                 }, 500);
             };
         } else {
-            await this.dialog.alert('Veuillez autoriser les pop-ups pour imprimer le rapport.', {
+            await this.dialog.alert(this.t.translate('print.allow_popups_report'), {
                 type: 'warning',
-                title: 'Impression bloquée',
+                title: this.t.translate('print.print_blocked'),
             });
         }
     }
@@ -576,14 +578,14 @@ export class PrintService {
 
         const isConsultation = (e: Consultation | Hospitalization): e is Consultation => !('admitted_at' in e);
         const entryLabel = (e: Consultation | Hospitalization): string =>
-            isConsultation(e) ? (e.reason_visit || 'Consultation') : `Hospitalisation${e.location ? ' — ' + e.location : ''}`;
+            isConsultation(e) ? (e.reason_visit || 'Consultation') : `${this.t.translate('print.hospitalization')}${e.location ? ' — ' + e.location : ''}`;
 
         const totalNet = entries.reduce((sum, { entry }) => sum + (entry.net_amount || 0), 0);
         const totalPaid = entries.reduce((sum, { entry }) => sum + (entry.amount_paid || 0), 0);
         const totalDue = entries.reduce((sum, { entry }) => sum + (entry.amount_due || 0), 0);
 
         const rows = entries.map(({ date, entry }) => {
-            const dateStr = new Date(date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const dateStr = new Date(date).toLocaleDateString(getActiveLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' });
             return `<tr>
                 <td style="padding: 12px; border-bottom: 1px solid #eee;">${dateStr}</td>
                 <td style="padding: 12px; border-bottom: 1px solid #eee;">${entryLabel(entry).replace(/</g, '&lt;')}</td>
@@ -626,48 +628,48 @@ export class PrintService {
             <div class="business-info">
                 <h1>${business?.name ?? 'SUNU VET'}</h1>
                 <p>${business?.address ?? ''} ${business?.city ?? ''}</p>
-                <p>Tél: ${business?.phone ?? ''}</p>
+                <p>${this.t.translate('print.tel')}: ${business?.phone ?? ''}</p>
             </div>
             <div class="report-title">
-                <h2>Récapitulatif facturation</h2>
-                <p>Patient : ${animalName.replace(/</g, '&lt;')}</p>
-                ${animal.client ? `<p>Propriétaire : ${animal.client.name.replace(/</g, '&lt;')}</p>` : ''}
+                <h2>${this.t.translate('print.billing_summary')}</h2>
+                <p>${this.t.translate('print.patient')}: ${animalName.replace(/</g, '&lt;')}</p>
+                ${animal.client ? `<p>${this.t.translate('print.owner_label')} ${animal.client.name.replace(/</g, '&lt;')}</p>` : ''}
             </div>
         </div>
 
         <table>
             <thead>
                 <tr>
-                    <th>Date</th>
-                    <th>Acte</th>
-                    <th>Statut</th>
-                    <th style="text-align:right">Montant net</th>
-                    <th style="text-align:right">Reste dû</th>
+                    <th>${this.t.translate('print.date')}</th>
+                    <th>${this.t.translate('print.act')}</th>
+                    <th>${this.t.translate('print.status')}</th>
+                    <th style="text-align:right">${this.t.translate('print.net_amount')}</th>
+                    <th style="text-align:right">${this.t.translate('print.balance_due_short')}</th>
                 </tr>
             </thead>
-            <tbody>${rows || '<tr><td colspan="5" style="padding:20px;text-align:center">Aucun élément facturé</td></tr>'}</tbody>
+            <tbody>${rows || `<tr><td colspan="5" style="padding:20px;text-align:center">${this.t.translate('print.no_billed_items')}</td></tr>`}</tbody>
         </table>
 
         <div class="totals-container">
             <div class="totals">
                 <div class="total-row">
-                    <span>Encaissé</span>
+                    <span>${this.t.translate('print.collected')}</span>
                     <span>${formatPrice(totalPaid).replace(/ /g, ' ')}</span>
                 </div>
                 ${totalDue > 0 ? `
                 <div class="total-row" style="color: #c05621;">
-                    <span>Reste dû</span>
+                    <span>${this.t.translate('print.balance_due_short')}</span>
                     <span>${formatPrice(totalDue).replace(/ /g, ' ')}</span>
                 </div>
                 ` : ''}
                 <div class="total-row grand-total">
-                    <span>TOTAL FACTURÉ</span>
+                    <span>${this.t.translate('print.total_billed')}</span>
                     <span>${formatPrice(totalNet).replace(/ /g, ' ')}</span>
                 </div>
             </div>
         </div>
 
-        <div class="footer">Document généré par Sunu Vet • ${new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>
+        <div class="footer">${this.t.translate('print.document_generated')} • ${new Date().toLocaleDateString(getActiveLocale(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>
     </div>
 </body>
 </html>`;
@@ -684,9 +686,9 @@ export class PrintService {
                 }, 500);
             };
         } else {
-            await this.dialog.alert('Veuillez autoriser les pop-ups pour imprimer la facturation.', {
+            await this.dialog.alert(this.t.translate('print.allow_popups_billing'), {
                 type: 'warning',
-                title: 'Impression bloquée',
+                title: this.t.translate('print.print_blocked'),
             });
         }
     }

@@ -2,6 +2,7 @@ import { Component, inject, signal, input, output, effect, OnDestroy } from '@an
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators, FormControl } from '@angular/forms';
 import { Subject } from 'rxjs';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { VaccinationService } from '../../../services/vaccination.service';
 import { VaccineTypeService } from '../../../services/vaccine-type.service';
 import type { VaccineType, Vaccination } from '../../../models';
@@ -15,7 +16,7 @@ import { CurrencySymbolPipe } from '../../../../../core/pipes/currency-symbol.pi
 @Component({
   selector: 'app-vaccination-form-modal',
   standalone: true,
-  imports: [CurrencySymbolPipe, PaymentMethodRadiosComponent, CommonModule, ReactiveFormsModule],
+  imports: [CurrencySymbolPipe, PaymentMethodRadiosComponent, CommonModule, ReactiveFormsModule, TranslocoPipe],
   templateUrl: './vaccination-form-modal.component.html',
 })
 export class VaccinationFormModalComponent implements OnDestroy {
@@ -27,6 +28,7 @@ export class VaccinationFormModalComponent implements OnDestroy {
   private vaccinationService = inject(VaccinationService);
   private vaccineTypeService = inject(VaccineTypeService);
   private fb = inject(FormBuilder);
+  private t = inject(TranslocoService);
   private destroy$ = new Subject<void>();
 
   open = input<boolean>(false);
@@ -118,7 +120,7 @@ export class VaccinationFormModalComponent implements OnDestroy {
     const raw = this.form.getRawValue();
 
     if (!raw.vaccine_type_id && !raw.vaccine_name?.trim()) {
-      this.errorMessage.set('Précisez un type de vaccin ou un nom de vaccin.');
+      this.errorMessage.set(this.t.translate('clinic.vaccinations.form.vaccine_required'));
       return;
     }
 
@@ -129,7 +131,7 @@ export class VaccinationFormModalComponent implements OnDestroy {
       this.isSubmitting.set(false);
       const errors = err.error?.errors;
       this.errorMessage.set(
-        errors?.vaccine_name?.[0] ?? errors?.next_due_at?.[0] ?? errors?.client_id?.[0] ?? err.error?.message ?? 'Erreur lors de l\'enregistrement.'
+        errors?.vaccine_name?.[0] ?? errors?.next_due_at?.[0] ?? errors?.client_id?.[0] ?? err.error?.message ?? this.t.translate('clinic.common.error_save')
       );
     };
 

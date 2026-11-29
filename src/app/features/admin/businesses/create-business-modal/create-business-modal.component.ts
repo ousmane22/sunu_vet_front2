@@ -1,18 +1,20 @@
 import { Component, inject, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators, AbstractControl } from '@angular/forms';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BusinessService } from '../../services/business.service';
 
 @Component({
   selector: 'app-create-business-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslocoPipe],
   templateUrl: './create-business-modal.component.html',
   styleUrl: './create-business-modal.component.scss'
 })
 export class CreateBusinessModalComponent {
   private fb = inject(FormBuilder);
   private businessService = inject(BusinessService);
+  private t = inject(TranslocoService);
 
   // Outputs
   closed = output<void>();
@@ -80,7 +82,7 @@ export class CreateBusinessModalComponent {
           const firstError = Object.values(errors).flat()[0] as string;
           this.serverError.set(firstError);
         } else {
-          this.serverError.set(err.error?.message ?? 'Une erreur est survenue.');
+          this.serverError.set(err.error?.message ?? this.t.translate('admin.business_modal.error'));
         }
       }
     });

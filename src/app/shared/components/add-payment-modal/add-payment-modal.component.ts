@@ -1,6 +1,7 @@
 import { Component, output, input, effect, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { FormatPricePipe } from '../../../core/pipes';
 import { PaymentMethodsService } from '../../../features/business/services/payment-methods.service';
 
@@ -18,7 +19,7 @@ import { CurrencySymbolPipe } from '../../../core/pipes/currency-symbol.pipe';
 @Component({
   selector: 'app-add-payment-modal',
   standalone: true,
-  imports: [CurrencySymbolPipe, CommonModule, ReactiveFormsModule, FormatPricePipe],
+  imports: [CurrencySymbolPipe, CommonModule, ReactiveFormsModule, FormatPricePipe, TranslocoPipe],
   templateUrl: './add-payment-modal.component.html',
 })
 export class AddPaymentModalComponent {

@@ -6,7 +6,7 @@
     <div class="flex items-center gap-2 flex-wrap">
       <span [ngClass]="getStatusClass(cons.status)"
         class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wide border">
-        {{ getStatusLabel(cons.status) }}
+        {{ getStatusLabel(cons.status) | transloco }}
       </span>
     </div>
 
@@ -17,7 +17,7 @@
             <path stroke-linecap="round" stroke-linejoin="round"
               d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
           </svg>
-          Client
+          {{ 'clinic.common.client' | transloco }}
         </p>
         <p class="text-sm font-bold text-black">{{ cons.client?.name ?? '—' }}</p>
       </div>
@@ -27,7 +27,7 @@
             <path stroke-linecap="round" stroke-linejoin="round"
               d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
           </svg>
-          Réalisé par
+          {{ 'clinic.consultations.detail.performed_by' | transloco }}
         </p>
         <p class="text-sm font-bold text-black">{{ cons.user?.name ?? '—' }}</p>
       </div>
@@ -37,46 +37,46 @@
     <div class="space-y-3">
       @if (cons.animal) {
       <p class="text-sm font-medium text-black">
-        <span class="font-bold text-primary-800">Dossier :</span>
+        <span class="font-bold text-primary-800">{{ 'clinic.consultations.detail.record' | transloco }}</span>
         <a [routerLink]="['/business/clinique', cons.animal.id]" class="text-primary-700 font-bold hover:underline">
-          {{ displayAnimalName(cons.animal) }}@if (cons.animal.species_name) { ({{ cons.animal.species_name }}) }
+          {{ displayAnimalName(cons.animal) }}@if (cons.animal.species_name) { ({{ cons.animal.species_name | refLabel:'species' }}) }
         </a>
       </p>
       } @else if (cons.animal_species || cons.animal_name) {
       <p class="text-sm font-medium text-black">
-        <span class="font-bold text-primary-800">Patient :</span>
+        <span class="font-bold text-primary-800">{{ 'clinic.consultations.detail.patient' | transloco }}</span>
         {{ cons.animal_name || cons.animal_species }}
         @if (cons.animal_name && cons.animal_species) { ({{ cons.animal_species }}) }
       </p>
       }
       @if (cons.animal_weight_kg != null || cons.temperature_c != null) {
       <p class="text-sm text-gray-700">
-        @if (cons.animal_weight_kg != null) { <span class="font-semibold">Poids :</span> {{ cons.animal_weight_kg }} kg }
+        @if (cons.animal_weight_kg != null) { <span class="font-semibold">{{ 'clinic.common.weight_label' | transloco }}</span> {{ cons.animal_weight_kg }} kg }
         @if (cons.animal_weight_kg != null && cons.temperature_c != null) { · }
-        @if (cons.temperature_c != null) { <span class="font-semibold">Temp. :</span> {{ cons.temperature_c }} °C }
+        @if (cons.temperature_c != null) { <span class="font-semibold">{{ 'clinic.consultations.detail.temp' | transloco }}</span> {{ cons.temperature_c }} °C }
       </p>
       }
       @if (cons.reason_visit) {
       <div class="rounded-xl border-2 border-gray-300 bg-white p-3">
-        <p class="text-xs font-bold text-black uppercase tracking-wide mb-1">Motif</p>
+        <p class="text-xs font-bold text-black uppercase tracking-wide mb-1">{{ 'clinic.consultations.detail.reason' | transloco }}</p>
         <p class="text-sm text-gray-800 whitespace-pre-line">{{ cons.reason_visit }}</p>
       </div>
       }
       @if (cons.clinical_exam) {
       <div class="rounded-xl border-2 border-gray-300 bg-white p-3">
-        <p class="text-xs font-bold text-black uppercase tracking-wide mb-1">Examen clinique</p>
+        <p class="text-xs font-bold text-black uppercase tracking-wide mb-1">{{ 'clinic.consultations.detail.clinical_exam' | transloco }}</p>
         <p class="text-sm text-gray-800 whitespace-pre-line">{{ cons.clinical_exam }}</p>
       </div>
       }
       @if (cons.diagnosis) {
       <div class="rounded-xl border-2 border-emerald-300 bg-emerald-50 p-3">
-        <p class="text-xs font-bold text-emerald-900 uppercase tracking-wide mb-1">Diagnostic</p>
+        <p class="text-xs font-bold text-emerald-900 uppercase tracking-wide mb-1">{{ 'clinic.consultations.detail.diagnosis' | transloco }}</p>
         <p class="text-sm text-emerald-950 whitespace-pre-line">{{ cons.diagnosis }}</p>
       </div>
       }
       @if (cons.treatment_notes) {
       <div class="rounded-xl border-2 border-blue-300 bg-blue-50 p-3">
-        <p class="text-xs font-bold text-blue-900 uppercase tracking-wide mb-1">Traitement</p>
+        <p class="text-xs font-bold text-blue-900 uppercase tracking-wide mb-1">{{ 'clinic.consultations.detail.treatment' | transloco }}</p>
         <p class="text-sm text-blue-950 whitespace-pre-line">{{ cons.treatment_notes }}</p>
       </div>
       }
@@ -85,16 +85,16 @@
 
     <div class="bg-slate-900 text-white rounded-xl p-5 space-y-2">
       <div class="flex justify-between text-sm font-medium text-white/80">
-        <span>Total net</span>
+        <span>{{ 'clinic.consultations.detail.total_net' | transloco }}</span>
         <span class="font-bold text-white tabular-nums">{{ cons.net_amount | formatPrice }}</span>
       </div>
       <div class="flex justify-between text-sm font-bold text-emerald-300">
-        <span>Payé</span>
+        <span>{{ 'clinic.consultations.detail.paid' | transloco }}</span>
         <span class="tabular-nums">{{ cons.amount_paid | formatPrice }}</span>
       </div>
       @if (cons.amount_due > 0) {
       <div class="flex justify-between text-sm font-bold text-amber-300 pt-1 border-t border-white/20">
-        <span>Reste dû</span>
+        <span>{{ 'clinic.consultations.detail.due' | transloco }}</span>
         <span class="tabular-nums">{{ cons.amount_due | formatPrice }}</span>
       </div>
       }
@@ -102,10 +102,10 @@
 
     <div>
       <div class="flex items-center justify-between mb-2">
-        <h3 class="text-sm font-bold text-black">Paiements</h3>
+        <h3 class="text-sm font-bold text-black">{{ 'clinic.consultations.detail.payments' | transloco }}</h3>
         @if (cons.status === 'partial' && canAddPayment()) {
         <button type="button" (click)="addPayment.emit(cons)"
-          class="text-xs font-bold text-primary-800 hover:underline">+ Ajouter un paiement</button>
+          class="text-xs font-bold text-primary-800 hover:underline">{{ 'clinic.consultations.detail.add_payment' | transloco }}</button>
         }
       </div>
       <div class="space-y-2">
@@ -116,7 +116,7 @@
         </div>
         }
         @if (!cons.payments?.length) {
-        <p class="text-sm font-medium text-gray-700">Aucun paiement enregistré.</p>
+        <p class="text-sm font-medium text-gray-700">{{ 'clinic.consultations.detail.no_payments' | transloco }}</p>
         }
       </div>
     </div>
@@ -126,7 +126,7 @@
       @if (canCancel()) {
       <button type="button" (click)="cancel.emit(cons)"
         class="flex-1 py-3 text-sm font-bold text-red-900 bg-red-50 border-2 border-red-300 rounded-xl hover:bg-red-100 transition-colors">
-        Annuler
+        {{ 'clinic.common.cancel' | transloco }}
       </button>
       }
     </div>

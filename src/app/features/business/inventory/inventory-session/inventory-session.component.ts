@@ -8,11 +8,12 @@ import { PrintService } from '../../../../core/services/print.service';
 import { AuthService } from '../../../auth/services/auth.service';
 import type { InventorySession, InventoryLine } from '../../models';
 import { SunuDialogService } from '../../../../shared/services/sunu-dialog.service';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-inventory-session',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, TranslocoPipe],
   templateUrl: './inventory-session.component.html',
 })
 export class InventorySessionComponent implements OnInit {
@@ -23,6 +24,7 @@ export class InventorySessionComponent implements OnInit {
   private inventoryPdfService = inject(InventoryReportPdfService);
   private dialog = inject(SunuDialogService);
   authService = inject(AuthService);
+  private t = inject(TranslocoService);
 
   session = signal<InventorySession | null>(null);
   isLoading = signal(true);
@@ -120,7 +122,7 @@ export class InventorySessionComponent implements OnInit {
         this.isLoading.set(false);
       },
       error: (err) => {
-        this.error.set(err.error?.message ?? 'Session non trouvée.');
+        this.error.set(err.error?.message ?? this.t.translate('stock.inventory.not_found'));
         this.isLoading.set(false);
       },
     });
@@ -163,12 +165,12 @@ export class InventorySessionComponent implements OnInit {
       next: (res) => {
         this.session.set(res.data);
         this.editedCounts.set({});
-        this.success.set('Quantités enregistrées.');
+        this.success.set(this.t.translate('stock.inventory.saved'));
         this.isSaving.set(false);
         setTimeout(() => this.success.set(null), 3000);
       },
       error: (err) => {
-        this.error.set(err.error?.message ?? 'Erreur lors de l\'enregistrement.');
+        this.error.set(err.error?.message ?? this.t.translate('stock.inventory.save_error'));
         this.isSaving.set(false);
       },
     });
@@ -178,7 +180,7 @@ export class InventorySessionComponent implements OnInit {
     const s = this.session();
     if (!s || s.status !== 'in_progress' || !this.canComplete()) return;
     if (this.hasChanges()) {
-      this.error.set('Enregistrez d\'abord les quantités modifiées.');
+      this.error.set(this.t.translate('stock.inventory.save_first'));
       return;
     }
 
@@ -186,15 +188,15 @@ export class InventorySessionComponent implements OnInit {
     let treatUncountedAsZero = false;
     if (uncounted > 0) {
       const confirmed = await this.dialog.confirm(
-        `${uncounted} produit(s) non compté(s) seront enregistrés à 0. Confirmer la validation ?`,
-        { title: 'Produits non comptés', type: 'warning' },
+        this.t.translate('stock.inventory.uncounted_confirm', { count: uncounted }),
+        { title: this.t.translate('stock.inventory.uncounted_title_dialog'), type: 'warning' },
       );
       if (!confirmed) return;
       treatUncountedAsZero = true;
     } else {
       const confirmed = await this.dialog.confirm(
-        'Valider l\'inventaire et appliquer les écarts au stock ?',
-        { title: 'Valider l\'inventaire' },
+        this.t.translate('stock.inventory.validate_confirm'),
+        { title: this.t.translate('stock.inventory.validate_title') },
       );
       if (!confirmed) return;
     }
@@ -205,11 +207,11 @@ export class InventorySessionComponent implements OnInit {
       next: () => {
         this.isCompleting.set(false);
         this.load(s.id);
-        this.success.set('Inventaire validé. Stock mis à jour.');
+        this.success.set(this.t.translate('stock.inventory.validated'));
         setTimeout(() => this.success.set(null), 5000);
       },
       error: (err) => {
-        this.error.set(err.error?.message ?? 'Erreur lors de la validation.');
+        this.error.set(err.error?.message ?? this.t.translate('stock.inventory.validate_error'));
         this.isCompleting.set(false);
       },
     });
@@ -219,15 +221,15 @@ export class InventorySessionComponent implements OnInit {
     const s = this.session();
     if (!s || s.status !== 'in_progress') return;
     const confirmed = await this.dialog.confirm(
-      'Annuler cet inventaire ? Aucun mouvement de stock ne sera créé.',
-      { title: 'Annuler l\'inventaire', destructive: true },
+      this.t.translate('stock.inventory.cancel_confirm'),
+      { title: this.t.translate('stock.inventory.cancel_title'), destructive: true },
     );
     if (!confirmed) return;
 
     this.error.set(null);
     this.inventoryService.cancel(s.id).subscribe({
       next: () => this.router.navigate(['/business/inventory']),
-      error: (err) => this.error.set(err.error?.message ?? 'Erreur lors de l\'annulation.'),
+      error: (err) => this.error.set(err.error?.message ?? this.t.translate('stock.inventory.cancel_error')),
     });
   }
 
@@ -241,9 +243,9 @@ export class InventorySessionComponent implements OnInit {
 
   statusLabel(status: string): string {
     const map: Record<string, string> = {
-      in_progress: 'En cours',
-      completed: 'Terminé',
-      cancelled: 'Annulé',
+      in_progress: 'stock.inventory.status_in_progress',
+      completed: 'stock.inventory.status_completed',
+      cancelled: 'stock.inventory.status_cancelled',
     };
     return map[status] ?? status;
   }

@@ -1,13 +1,14 @@
 import { Component, ElementRef, HostListener, computed, forwardRef, inject, input, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { RestCountriesService, type PhoneCountry } from '../../../core/services/rest-countries.service';
 
 /** Liste déroulante de pays avec recherche (accents ignorés, navigation au clavier). La valeur est le nom du pays. */
 @Component({
   selector: 'app-country-select',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => CountrySelectComponent), multi: true }],
   template: `
     <div class="relative">
@@ -21,7 +22,7 @@ import { RestCountriesService, type PhoneCountry } from '../../../core/services/
           } @else if (value()) {
           <span class="truncate">{{ value() }}</span>
           } @else {
-          <span class="text-gray-400">{{ placeholder() }}</span>
+          <span class="text-gray-400">{{ placeholder() ?? ('shared.country_select.placeholder' | transloco) }}</span>
           }
         </span>
         <svg class="w-4 h-4 text-gray-500 shrink-0 transition-transform" [class.rotate-180]="isOpen()" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -35,27 +36,27 @@ import { RestCountriesService, type PhoneCountry } from '../../../core/services/
         [style.left.px]="panel().left" [style.width.px]="panel().width"
         [style.top.px]="panel().top" [style.bottom.px]="panel().bottom">
         <div class="p-2 border-b border-gray-100">
-          <input #searchInput type="search" autocomplete="off" placeholder="Rechercher un pays…" [value]="query()"
+          <input #searchInput type="search" autocomplete="off" [placeholder]="'shared.country_select.search_placeholder' | transloco" [value]="query()"
             (input)="onQuery($any($event.target).value)" (keydown)="onKeydown($event)"
             class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500"
-            aria-label="Rechercher un pays" />
+            [attr.aria-label]="'shared.country_select.search_aria' | transloco" />
         </div>
-        <ul class="max-h-60 overflow-y-auto py-1" role="listbox" aria-label="Pays"
+        <ul class="max-h-60 overflow-y-auto py-1" role="listbox" [attr.aria-label]="'shared.country_select.list_aria' | transloco"
           [style.max-height.px]="panel().listMaxHeight">
           @for (c of filtered(); track c.code; let i = $index) {
           <li role="option" [attr.aria-selected]="c.name === value()">
             <button type="button" (click)="select(c)" (mouseenter)="activeIndex.set(i)"
               class="w-full flex items-center gap-3 px-3 py-2 text-left text-sm text-gray-900 transition-colors"
-              [class.bg-primary-50]="i === activeIndex()" [class.font-semibold]="c.name === value()">
+              [class.bg-primary-50]="i === activeIndex()" [class.font-semibold]="(c.rawName ?? c.name) === value()">
               <span class="text-lg leading-none" aria-hidden="true">{{ c.flag }}</span>
               <span class="flex-1 truncate">{{ c.name }}</span>
-              @if (c.name === value()) {
+              @if ((c.rawName ?? c.name) === value()) {
               <svg class="w-4 h-4 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
               }
             </button>
           </li>
           } @empty {
-          <li class="px-3 py-3 text-sm text-gray-700">Aucun pays trouvé.</li>
+          <li class="px-3 py-3 text-sm text-gray-700">{{ 'shared.country_select.empty' | transloco }}</li>
           }
         </ul>
       </div>
@@ -75,7 +76,7 @@ export class CountrySelectComponent implements ControlValueAccessor {
   });
   private readonly closeOnScroll = (): void => this.close();
 
-  placeholder = input('Sélectionner un pays');
+  placeholder = input<string | null>(null);
 
   value = signal('');
   disabled = signal(false);
@@ -83,7 +84,7 @@ export class CountrySelectComponent implements ControlValueAccessor {
   query = signal('');
   activeIndex = signal(0);
 
-  selectedCountry = computed(() => this.countries().find((c) => this.normalize(c.name) === this.normalize(this.value())) ?? null);
+  selectedCountry = computed(() => this.countries().find((c) => c.rawName === this.value() || this.normalize(c.name) === this.normalize(this.value())) ?? null);
 
   filtered = computed(() => {
     const q = this.normalize(this.query());
@@ -106,7 +107,7 @@ export class CountrySelectComponent implements ControlValueAccessor {
       return;
     }
     this.query.set('');
-    const index = this.filtered().findIndex((c) => c.name === this.value());
+    const index = this.filtered().findIndex((c) => c.rawName === this.value());
     this.activeIndex.set(Math.max(0, index));
     this.placePanel();
     this.isOpen.set(true);
@@ -140,8 +141,9 @@ export class CountrySelectComponent implements ControlValueAccessor {
   }
 
   select(country: PhoneCountry): void {
-    this.value.set(country.name);
-    this.onChange(country.name);
+    const saved = country.rawName ?? country.name;
+    this.value.set(saved);
+    this.onChange(saved);
     this.close();
   }
 

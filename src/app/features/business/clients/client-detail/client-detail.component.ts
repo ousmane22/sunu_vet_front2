@@ -2,7 +2,8 @@ import { Component, inject, signal, OnInit, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { FormatPricePipe, FormatDatePipe } from '../../../../core/pipes';
+import { FormatPricePipe, FormatDatePipe, RefLabelPipe } from '../../../../core/pipes';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ClientService } from '../../services/client.service';
 import { AnimalService } from '../../services/animal.service';
 import { AddPaymentModalComponent, type AddPaymentPayload } from '../../../../shared/components/add-payment-modal/add-payment-modal.component';
@@ -22,8 +23,10 @@ type TabId = 'ventes' | 'consultations' | 'clinique' | 'montant';
     ReactiveFormsModule,
     FormatPricePipe,
     FormatDatePipe,
+    RefLabelPipe,
     AddPaymentModalComponent,
     AnimalFormModalComponent,
+    TranslocoPipe,
   ],
   templateUrl: './client-detail.component.html',
 })
@@ -34,6 +37,7 @@ export class ClientDetailComponent implements OnInit {
   private animalService = inject(AnimalService);
   private fb = inject(FormBuilder);
   private dialog = inject(SunuDialogService);
+  private t = inject(TranslocoService);
 
   client = signal<ClientDetail | null>(null);
   isLoading = signal(true);
@@ -70,7 +74,13 @@ export class ClientDetailComponent implements OnInit {
   }
 
   displayAnimalName(a: Animal): string {
-    return animalDisplayName(a);
+    return animalDisplayName(a, this.t.translate.bind(this.t));
+  }
+
+  statusLabel(status: string): string {
+    if (status === 'completed') return 'ops.clients.status_completed';
+    if (status === 'partial') return 'ops.clients.status_partial';
+    return 'ops.clients.status_cancelled';
   }
 
   ngOnInit(): void {
@@ -168,7 +178,7 @@ export class ClientDetailComponent implements OnInit {
       },
       error: (err) => {
         this.isSubmitting.set(false);
-        this.formError.set(err.error?.message ?? 'Erreur lors de la mise à jour.');
+        this.formError.set(err.error?.message ?? this.t.translate('ops.clients.update_error'));
       },
     });
   }
@@ -178,18 +188,18 @@ export class ClientDetailComponent implements OnInit {
     if (!c) return;
 
     const confirmed = await this.dialog.confirm(this.t.translate('clinic.clients.delete_confirm', { name: c.name }), {
-      title: 'Supprimer le client',
+      title: this.t.translate('ops.clients.delete_title'),
       destructive: true,
-      confirmText: 'Supprimer',
+      confirmText: this.t.translate('common.delete'),
     });
     if (!confirmed) return;
 
     this.clientService.delete(c.id).subscribe({
       next: () => this.router.navigate(['/business/clients']),
       error: async (err) => {
-        await this.dialog.alert(err.error?.message ?? 'Erreur lors de la suppression.', {
+        await this.dialog.alert(err.error?.message ?? this.t.translate('ops.clients.delete_error'), {
           type: 'danger',
-          title: 'Erreur',
+          title: this.t.translate('ops.clients.error_title'),
         });
       },
     });
@@ -219,9 +229,9 @@ export class ClientDetailComponent implements OnInit {
         this.loadClient(c.id);
       },
       error: async (err) => {
-        await this.dialog.alert(err.error?.message ?? 'Erreur paiement.', {
+        await this.dialog.alert(err.error?.message ?? this.t.translate('ops.clients.payment_error'), {
           type: 'danger',
-          title: 'Erreur',
+          title: this.t.translate('ops.clients.error_title'),
         });
         this.isSubmittingPayment.set(false);
       },

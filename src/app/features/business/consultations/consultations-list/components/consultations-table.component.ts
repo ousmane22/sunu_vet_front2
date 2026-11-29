@@ -1,12 +1,13 @@
 import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { FormatPricePipe, FormatDatePipe } from '../../../../../core/pipes';
 import type { Consultation } from '../../../models';
 
 @Component({
   selector: 'app-consultations-table',
   standalone: true,
-  imports: [CommonModule, FormatPricePipe, FormatDatePipe],
+  imports: [CommonModule, FormatPricePipe, FormatDatePipe, TranslocoPipe],
   templateUrl: './consultations-table.component.html',
 })
 export class ConsultationsTableComponent {
@@ -20,9 +21,9 @@ export class ConsultationsTableComponent {
 
   getStatusLabel(status: string): string {
     switch (status) {
-      case 'completed': return 'Réglée';
-      case 'partial': return 'Partiel';
-      case 'cancelled': return 'Annulée';
+      case 'completed': return 'clinic.common.status_completed';
+      case 'partial': return 'clinic.common.status_partial';
+      case 'cancelled': return 'clinic.common.status_cancelled';
       default: return status;
     }
   }

@@ -3,6 +3,7 @@ import { persistSignal, persistControl } from '../../../../core/utils/view-state
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormControl } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { AnimalService } from '../../services/animal.service';
 import { AnimalSpeciesService } from '../../services/animal-species.service';
@@ -10,17 +11,19 @@ import { AnimalFormModalComponent } from './components/animal-form-modal.compone
 import type { Animal, AnimalSpecies } from '../../models';
 import { SunuDialogService } from '../../../../shared/services/sunu-dialog.service';
 import { animalDisplayName } from '../../utils/animal-display.util';
+import { RefLabelPipe } from '../../../../core/pipes';
 
 @Component({
   selector: 'app-animals-list',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, AnimalFormModalComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, TranslocoPipe, RefLabelPipe, AnimalFormModalComponent],
   templateUrl: './animals-list.component.html',
 })
 export class AnimalsListComponent implements OnInit {
   private animalService = inject(AnimalService);
   private speciesService = inject(AnimalSpeciesService);
   private dialog = inject(SunuDialogService);
+  private t = inject(TranslocoService);
 
   animals = signal<Animal[]>([]);
   species = signal<AnimalSpecies[]>([]);
@@ -78,9 +81,9 @@ export class AnimalsListComponent implements OnInit {
 
   statusLabel(status: string): string {
     const map: Record<string, string> = {
-      active: 'Actif',
-      deceased: 'Décédé',
-      transferred: 'Transféré',
+      active: 'clinic.common.status_active',
+      deceased: 'clinic.common.status_deceased',
+      transferred: 'clinic.common.status_transferred',
     };
     return map[status] ?? status;
   }
@@ -155,11 +158,14 @@ export class AnimalsListComponent implements OnInit {
     event.preventDefault();
     event.stopPropagation();
     this.openMenuId.set(null);
-    const confirmed = await this.dialog.confirm(`Supprimer le dossier « ${animalDisplayName(a)} » ?`, {
-      title: 'Supprimer ce dossier ?',
-      destructive: true,
-      confirmText: 'Supprimer',
-    });
+    const confirmed = await this.dialog.confirm(
+      this.t.translate('clinic.animals.detail.delete_confirm', { name: animalDisplayName(a, this.t.translate.bind(this.t)) }),
+      {
+        title: this.t.translate('clinic.animals.detail.delete_confirm_title'),
+        destructive: true,
+        confirmText: this.t.translate('clinic.common.delete'),
+      },
+    );
     if (!confirmed) return;
     this.animalService.delete(a.id).subscribe({
       next: () => this.animals.set(this.animals().filter((x) => x.id !== a.id)),
@@ -168,16 +174,16 @@ export class AnimalsListComponent implements OnInit {
 
   genderLabel(g: string): string {
     const map: Record<string, string> = {
-      male: 'Mâle',
-      female: 'Femelle',
-      neutered_male: 'Mâle stérilisé',
-      spayed_female: 'Femelle stérilisée',
-      unknown: '—',
+      male: 'clinic.common.gender_male',
+      female: 'clinic.common.gender_female',
+      neutered_male: 'clinic.common.gender_neutered_male',
+      spayed_female: 'clinic.common.gender_spayed_female',
+      unknown: 'clinic.common.gender_unknown',
     };
     return map[g] ?? g;
   }
 
   displayName(a: Animal): string {
-    return animalDisplayName(a);
+    return animalDisplayName(a, this.t.translate.bind(this.t));
   }
 }

@@ -16,7 +16,16 @@ const LABELS: Record<string, string> = {
   bank_transfer: 'Virement',
 };
 
-export function subscriptionPaymentLabel(code: string | null | undefined): string {
+export function subscriptionPaymentLabel(
+  code: string | null | undefined,
+  translate?: (key: string) => string,
+): string {
   if (!code) return '—';
-  return LABELS[code.toLowerCase()] ?? code.replace(/_/g, ' ');
+  const key = code.toLowerCase();
+  const i18nKey = `reference.subscription_payment_methods.${key}`;
+  if (translate) {
+    const translated = translate(i18nKey);
+    if (translated && translated !== i18nKey) return translated;
+  }
+  return LABELS[key] ?? code.replace(/_/g, ' ');
 }

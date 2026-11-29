@@ -2,6 +2,7 @@ import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BusinessService } from '../../services/business.service';
 import { Business, PaginatedResponse } from '../../models';
 import { BusinessModalComponent } from '../business-modal/business-modal.component';
@@ -16,7 +17,7 @@ const MODAL_EDIT = 'business-edit';
 @Component({
   selector: 'app-business-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, BusinessModalComponent, DeleteBusinessModalComponent],
+  imports: [CommonModule, RouterLink, FormsModule, TranslocoPipe, BusinessModalComponent, DeleteBusinessModalComponent],
   templateUrl: './business-list.component.html',
   styleUrl: './business-list.component.scss',
 })
@@ -24,6 +25,7 @@ export class BusinessListComponent implements OnInit {
   private businessService = inject(BusinessService);
   private authService = inject(AuthService);
   private dialog = inject(SunuDialogService);
+  private t = inject(TranslocoService);
   modalService = inject(ModalService);
 
   readonly MODAL_CREATE = MODAL_CREATE;
@@ -105,9 +107,14 @@ export class BusinessListComponent implements OnInit {
   }
 
   async toggleStatus(business: Business) {
-    const msg = `Voulez-vous vraiment ${business.is_active ? 'désactiver' : 'activer'} l'entreprise ${business.name} ?`;
+    const msg = this.t.translate(
+      business.is_active ? 'admin.business_list.confirm.deactivate' : 'admin.business_list.confirm.activate',
+      { name: business.name },
+    );
     const confirmed = await this.dialog.confirm(msg, {
-      title: business.is_active ? 'Désactiver l\'entreprise' : 'Activer l\'entreprise',
+      title: this.t.translate(
+        business.is_active ? 'admin.business_list.confirm.deactivate_title' : 'admin.business_list.confirm.activate_title',
+      ),
       destructive: business.is_active,
     });
     if (!confirmed) return;
@@ -125,8 +132,8 @@ export class BusinessListComponent implements OnInit {
     });
   }
 
-  businessTypeLabel(_type?: string): string {
-    return 'Clinique vétérinaire';
+  businessTypeKey(_type?: string): string {
+    return 'admin.business_type.vet_clinic';
   }
 
   onSearchChange(value: string) {
@@ -145,9 +152,9 @@ export class BusinessListComponent implements OnInit {
         const msg =
           err?.error?.errors?.business?.[0]
           ?? err?.error?.message
-          ?? 'Impossible d\'accéder à cette entreprise.';
+          ?? this.t.translate('admin.business_list.connect_error');
         this.connectError.set(msg);
-        await this.dialog.alert(msg, { type: 'danger', title: 'Accès refusé' });
+        await this.dialog.alert(msg, { type: 'danger', title: this.t.translate('admin.business_list.access_denied') });
       },
     });
   }

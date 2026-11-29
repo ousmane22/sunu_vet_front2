@@ -1,7 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
+import { TranslocoService } from '@jsverse/transloco';
 import { environment } from '../../../../environments/environment';
+import { LanguageService } from '../../../core/i18n/language.service';
 import type { PaymentMethodOption, PaymentMethodsResponse } from '../models';
 
 /** Libellés des modes par défaut, utilisés tant que la liste de la clinique n'est pas chargée. */
@@ -34,6 +36,8 @@ const CUSTOM_BADGES = [
 @Injectable({ providedIn: 'root' })
 export class PaymentMethodsService {
   private readonly http = inject(HttpClient);
+  private readonly t = inject(TranslocoService);
+  private readonly lang = inject(LanguageService);
   private readonly url = `${environment.apiUrl}/business/payment-methods`;
 
   /** Tous les modes configurés (actifs ou non). */
@@ -43,10 +47,19 @@ export class PaymentMethodsService {
 
   /** Modes proposés à l'encaissement. Avant chargement : les modes par défaut, pour ne jamais afficher une liste vide. */
   readonly enabled = computed<PaymentMethodOption[]>(() => {
+    this.lang.lang();
     if (!this.loaded()) {
-      return Object.entries(DEFAULT_LABELS).map(([code, label]) => ({ code, label, enabled: true, builtin: true }));
+      return Object.keys(DEFAULT_LABELS).map((code) => ({
+        code,
+        label: this.builtinLabel(code),
+        enabled: true,
+        builtin: true,
+      }));
     }
-    return this.all().filter((m) => m.enabled);
+    return this.all().filter((m) => m.enabled).map((m) => ({
+      ...m,
+      label: m.builtin ? this.builtinLabel(m.code) : m.label,
+    }));
   });
 
   /** Charge la liste une seule fois (idempotent). */
@@ -73,11 +86,18 @@ export class PaymentMethodsService {
   label(code: string | null | undefined): string {
     if (!code) return '—';
     const found = this.all().find((m) => m.code === code);
-    if (found) return found.label;
-    if (DEFAULT_LABELS[code]) return DEFAULT_LABELS[code];
+    if (found) return found.builtin ? this.builtinLabel(code) : found.label;
+    if (DEFAULT_LABELS[code]) return this.builtinLabel(code);
     const raw = code.startsWith('custom_') ? code.slice('custom_'.length) : code;
     const text = raw.replace(/_/g, ' ');
     return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  /** Libellé d'un mode intégré (cash/card/mobile_money), traduit dans la langue active. */
+  private builtinLabel(code: string): string {
+    const key = `reference.payment_methods.${code}`;
+    const translated = this.t.translate(key, {}, this.lang.lang());
+    return translated && translated !== key ? translated : (DEFAULT_LABELS[code] ?? code);
   }
 
   /** Classes Tailwind (fond + texte + bordure) du badge d'un mode. */

@@ -1,5 +1,6 @@
 import { Component, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BusinessService } from '../../../services/business.service';
 import { ModalService } from '../../../../../core/services/modal.service';
 import { Business, User } from '../../../models';
@@ -12,13 +13,14 @@ const M_ADM_EDIT = 'business-adm-edit';
 @Component({
   selector: 'app-business-detail-admins',
   standalone: true,
-  imports: [CommonModule, AdminModalComponent],
+  imports: [CommonModule, TranslocoPipe, AdminModalComponent],
   templateUrl: './business-detail-admins.component.html',
 })
 export class BusinessDetailAdminsComponent {
   private businessService = inject(BusinessService);
   modalService = inject(ModalService);
   private dialog = inject(SunuDialogService);
+  private t = inject(TranslocoService);
 
   business = input.required<Business>();
   refreshed = output<void>();
@@ -45,11 +47,14 @@ export class BusinessDetailAdminsComponent {
   }
 
   async deleteAdmin(userId: number) {
-    const confirmed = await this.dialog.confirm('Supprimer cet administrateur ?', {
-      title: 'Supprimer l\'administrateur',
-      destructive: true,
-      confirmText: 'Supprimer',
-    });
+    const confirmed = await this.dialog.confirm(
+      this.t.translate('admin.detail_admins.delete_confirm'),
+      {
+        title: this.t.translate('admin.detail_admins.delete_title'),
+        destructive: true,
+        confirmText: this.t.translate('admin.detail_admins.delete'),
+      },
+    );
     if (!confirmed) return;
 
     const business = this.business();

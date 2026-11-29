@@ -1,5 +1,5 @@
 <div class="space-y-6">
-    <h2 class="text-xl font-bold text-black">Rôles et Permissions</h2>
+    <h2 class="text-xl font-bold text-black">{{ 'admin.roles.title' | transloco }}</h2>
 
     @if (isLoading()) {
         <div class="flex justify-center py-12">
@@ -20,7 +20,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
                         </div>
-                        <h3 class="text-sm font-semibold text-black">Rôles</h3>
+                        <h3 class="text-sm font-semibold text-black">{{ 'admin.roles.roles' | transloco }}</h3>
                     </div>
                     <span class="text-xs font-medium text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">
                         {{ roles().length }}
@@ -35,14 +35,14 @@
                                 <div class="flex-1">
                                     <p class="text-sm font-semibold text-black">{{ role.name }}</p>
                                     <p class="text-xs text-black mt-0.5">
-                                        {{ role.permissions.length }} permission(s) &nbsp;·&nbsp; {{ role.users_count || 0 }} utilisateur(s)
+                                        {{ (role.permissions.length > 1 ? 'admin.roles.permissions_other' : 'admin.roles.permissions_one') | transloco: { count: role.permissions.length } }} &nbsp;·&nbsp; {{ ((role.users_count || 0) > 1 ? 'admin.roles.users_other' : 'admin.roles.users_one') | transloco: { count: role.users_count || 0 } }}
                                     </p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                                 <button
                                     (click)="openPermissionsModal(role)"
-                                    title="Gérer les permissions"
+                                    [title]="'admin.roles.manage' | transloco"
                                     class="w-8 h-8 rounded-lg flex items-center justify-center text-black hover:text-primary-600 hover:bg-primary-50 transition-all">
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
@@ -50,7 +50,7 @@
                                 </button>
                                 <button
                                     (click)="deleteRole(role)"
-                                    title="Supprimer"
+                                    [title]="'admin.roles.delete_title' | transloco"
                                     class="w-8 h-8 rounded-lg flex items-center justify-center text-black hover:text-red-500 hover:bg-red-50 transition-all">
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -71,7 +71,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
                             </svg>
                         </div>
-                        <h3 class="text-sm font-semibold text-black">Permissions</h3>
+                        <h3 class="text-sm font-semibold text-black">{{ 'admin.roles.permissions' | transloco }}</h3>
                     </div>
                     <span class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
                         {{ permissions().length }}

@@ -40,7 +40,8 @@
     "onboarding_guide": "Guide de démarrage",
     "help_badge": "Aide",
     "updating": "Mise à jour...",
-    "refresh_permissions": "Actualiser les droits"
+    "refresh_permissions": "Actualiser les droits",
+    "logo_alt": "Logo SunuVet"
   },
   "notifications": {
     "title": "Notifications",

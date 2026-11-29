@@ -5,10 +5,8 @@
         <!-- Header -->
         <div class="bg-gradient-to-r from-primary-600 to-primary-800 px-8 py-5 flex items-center justify-between">
             <div>
-                <h2 class="text-lg font-bold text-white">{{ isEditMode ? 'Modifier l\'abonnement' : 'Nouvel Abonnement'
-                    }}</h2>
-                <p class="text-primary-200 text-sm">{{ isEditMode ? 'Mettez à jour les dates et le statut' : 'Choisissez
-                    un plan et définissez les dates' }}</p>
+                <h2 class="text-lg font-bold text-white">{{ (isEditMode ? 'admin.subscription_modal.title.edit' : 'admin.subscription_modal.title.create') | transloco }}</h2>
+                <p class="text-primary-200 text-sm">{{ (isEditMode ? 'admin.subscription_modal.subtitle.edit' : 'admin.subscription_modal.subtitle.create') | transloco }}</p>
             </div>
             <button (click)="cancel()" class="text-white/70 hover:text-white p-1 rounded-lg transition-colors">
                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -30,7 +28,7 @@
             <ng-container *ngIf="!isLoading()">
                 <!-- Plan select -->
                 <div>
-                    <label class="block text-sm font-semibold text-black mb-2">Plan d'abonnement <span
+                    <label class="block text-sm font-semibold text-black mb-2">{{ 'admin.subscription_modal.plan' | transloco }} <span
                             class="text-red-500">*</span></label>
                     <div class="grid grid-cols-1 gap-3">
                         <label *ngFor="let plan of plans()"
@@ -42,12 +40,12 @@
                                 class="sr-only">
                             <div class="flex-1">
                                 <div class="flex items-center justify-between">
-                                    <span class="font-semibold text-black">{{ plan.name }}</span>
+                                    <span class="font-semibold text-black">{{ plan.slug | refLabel:'plans':plan.name }}</span>
                                     <span class="font-bold text-primary-700">{{ plan.price | number:'1.0-0' }} {{
                                         plan.currency }}</span>
                                 </div>
-                                <p class="text-xs text-black mt-0.5">{{ plan.duration_days }} jours · {{
-                                    plan.description }}</p>
+                                <p class="text-xs text-black mt-0.5">{{ 'admin.subscription_modal.duration' | transloco: { count: plan.duration_days } }} · {{
+                                    plan.slug | refLabel:'plan_descriptions':plan.description }}</p>
                             </div>
                             <svg *ngIf="f.subscription_plan_id.value == plan.id"
                                 class="w-5 h-5 text-primary-600 ml-3 flex-shrink-0" fill="currentColor"
@@ -59,23 +57,23 @@
                         </label>
                     </div>
                     <p *ngIf="f.subscription_plan_id.invalid && f.subscription_plan_id.touched"
-                        class="mt-1 text-xs text-red-500">Sélectionnez un plan.</p>
+                        class="mt-1 text-xs text-red-500">{{ 'admin.subscription_modal.plan_required' | transloco }}</p>
                 </div>
 
                 <!-- Dates -->
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-sm font-semibold text-black mb-1.5">Début <span
+                        <label class="block text-sm font-semibold text-black mb-1.5">{{ 'admin.subscription_modal.started' | transloco }} <span
                                 class="text-red-500">*</span></label>
                         <input formControlName="starts_at" type="date"
                             class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
                     </div>
                     <div>
-                        <label class="block text-sm font-semibold text-black mb-1.5">Fin <span
+                        <label class="block text-sm font-semibold text-black mb-1.5">{{ 'admin.subscription_modal.ended' | transloco }} <span
                                 class="text-red-500">*</span></label>
                         <input formControlName="ends_at" type="date"
                             class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
-                        <p class="text-xs text-black mt-0.5">Calculé automatiquement</p>
+                        <p class="text-xs text-black mt-0.5">{{ 'admin.subscription_modal.end_computed' | transloco }}</p>
                     </div>
                 </div>
 
@@ -83,17 +81,17 @@
                 <label class="flex items-center space-x-3 cursor-pointer">
                     <input type="checkbox" formControlName="auto_renew"
                         class="h-4 w-4 rounded text-primary-600 focus:ring-primary-500">
-                    <span class="text-sm font-medium text-black">Renouvellement automatique</span>
+                    <span class="text-sm font-medium text-black">{{ 'admin.subscription_modal.auto_renew' | transloco }}</span>
                 </label>
 
                 <!-- Statut (édition uniquement — mêmes valeurs que la base Laravel) -->
                 <div *ngIf="isEditMode">
-                    <label class="block text-sm font-semibold text-black mb-1.5">Statut de l’abonnement</label>
+                    <label class="block text-sm font-semibold text-black mb-1.5">{{ 'admin.subscription_modal.status' | transloco }}</label>
                     <select formControlName="status"
                         class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
-                        <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.label }}</option>
+                        <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.labelKey | transloco }}</option>
                     </select>
-                    <p class="text-xs text-black mt-1">La suspension de la clinique est le statut <strong>entreprise</strong>, pas celui de la ligne abonnement.</p>
+                    <p class="text-xs text-black mt-1">{{ 'admin.subscription_modal.status_note_before' | transloco }}<strong>{{ 'admin.subscription_modal.status_note_strong' | transloco }}</strong>{{ 'admin.subscription_modal.status_note_after' | transloco }}</p>
                 </div>
 
                 <!-- Error -->
@@ -103,7 +101,7 @@
                 <!-- Actions -->
                 <div class="flex justify-between pt-2">
                     <button type="button" (click)="cancel()"
-                        class="border border-gray-300 text-black px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition">Annuler</button>
+                        class="border border-gray-300 text-black px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition">{{ 'admin.subscription_modal.actions.cancel' | transloco }}</button>
                     <button type="submit" [disabled]="isSubmitting"
                         class="bg-primary-600 hover:bg-primary-700 disabled:opacity-60 text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center space-x-2">
                         <svg *ngIf="isSubmitting" class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
@@ -112,7 +110,7 @@
                             <path class="opacity-75" fill="currentColor"
                                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                         </svg>
-                        <span>{{ isSubmitting ? 'Enregistrement...' : (isEditMode ? 'Enregistrer les modifications' : 'Créer l\'abonnement') }}</span>
+                        <span>{{ (isSubmitting ? 'admin.subscription_modal.actions.saving' : (isEditMode ? 'admin.subscription_modal.actions.save_edit' : 'admin.subscription_modal.actions.save_create')) | transloco }}</span>
                     </button>
                 </div>
             </ng-container>

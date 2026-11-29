@@ -4,24 +4,26 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { InventoryService } from '../../services/inventory.service';
 import { AuthService } from '../../../auth/services/auth.service';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import type { InventorySession } from '../../models';
 
 @Component({
   selector: 'app-inventory-list',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, TranslocoPipe],
   templateUrl: './inventory-list.component.html',
 })
 export class InventoryListComponent implements OnInit {
   private inventoryService = inject(InventoryService);
   private router = inject(Router);
   authService = inject(AuthService);
+  private t = inject(TranslocoService);
 
   readonly statusOptions = [
-    { value: '', label: 'Tous' },
-    { value: 'in_progress', label: 'En cours' },
-    { value: 'completed', label: 'Terminés' },
-    { value: 'cancelled', label: 'Annulés' },
+    { value: '', label: 'stock.inventory.filter_all' },
+    { value: 'in_progress', label: 'stock.inventory.filter_in_progress' },
+    { value: 'completed', label: 'stock.inventory.filter_completed' },
+    { value: 'cancelled', label: 'stock.inventory.filter_cancelled' },
   ] as const;
 
   sessions = signal<InventorySession[]>([]);
@@ -84,7 +86,7 @@ export class InventoryListComponent implements OnInit {
         this.load(1);
       },
       error: (err) => {
-        this.error.set(this.extractErrorMessage(err) ?? 'Impossible de démarrer l\'inventaire.');
+        this.error.set(this.extractErrorMessage(err) ?? this.t.translate('stock.inventory.start_error'));
         this.isStarting.set(false);
         if (err.error?.message?.includes('déjà en cours')) {
           this.statusFilter.set('');
@@ -105,9 +107,9 @@ export class InventoryListComponent implements OnInit {
 
   statusLabel(status: string): string {
     const map: Record<string, string> = {
-      in_progress: 'En cours',
-      completed: 'Terminé',
-      cancelled: 'Annulé',
+      in_progress: 'stock.inventory.status_in_progress',
+      completed: 'stock.inventory.status_completed',
+      cancelled: 'stock.inventory.status_cancelled',
     };
     return map[status] ?? status;
   }
@@ -128,6 +130,6 @@ export class InventoryListComponent implements OnInit {
   private extractErrorMessage(err: { error?: { message?: string; errors?: Record<string, string[]> } }): string {
     const errors = err.error?.errors;
     if (errors?.['status']?.[0]) return errors['status'][0];
-    return err.error?.message ?? 'Erreur lors du chargement.';
+    return err.error?.message ?? this.t.translate('stock.inventory.load_error');
   }
 }

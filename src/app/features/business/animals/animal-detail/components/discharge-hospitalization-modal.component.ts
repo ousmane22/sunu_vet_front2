@@ -1,18 +1,20 @@
 import { Component, inject, signal, input, output, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { HospitalizationService } from '../../../services/hospitalization.service';
 import type { Hospitalization } from '../../../models';
 
 @Component({
   selector: 'app-discharge-hospitalization-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslocoPipe],
   templateUrl: './discharge-hospitalization-modal.component.html',
 })
 export class DischargeHospitalizationModalComponent {
   private hospitalizationService = inject(HospitalizationService);
   private fb = inject(FormBuilder);
+  private t = inject(TranslocoService);
 
   hospitalization = input<Hospitalization | null>(null);
 
@@ -59,7 +61,7 @@ export class DischargeHospitalizationModalComponent {
       },
       error: (err) => {
         this.isSubmitting.set(false);
-        this.errorMessage.set(err.error?.message ?? 'Erreur lors de la clôture.');
+        this.errorMessage.set(err.error?.message ?? this.t.translate('clinic.hospitalizations.discharge.error'));
       },
     });
   }

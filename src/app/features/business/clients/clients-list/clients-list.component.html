@@ -2,15 +2,15 @@
 
   <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
     <div>
-      <h1 class="text-3xl md:text-4xl font-bold text-black tracking-tight">Clients</h1>
-      <p class="text-gray-700 mt-1 font-medium">Retrouvez vos clients, soldes dus et historiques.</p>
+      <h1 class="text-3xl md:text-4xl font-bold text-black tracking-tight">{{ 'ops.clients.title' | transloco }}</h1>
+      <p class="text-gray-700 mt-1 font-medium">{{ 'ops.clients.subtitle' | transloco }}</p>
     </div>
     <button type="button" (click)="openCreate()"
       class="bg-slate-900 hover:bg-black text-white px-5 py-3 rounded-xl transition-colors flex items-center gap-2 font-bold text-sm self-start md:self-auto shadow-sm">
       <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
       </svg>
-      Nouveau client
+      {{ 'ops.clients.new' | transloco }}
     </button>
   </div>
 
@@ -19,7 +19,7 @@
     <!-- Stat 1: Total Clients -->
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
       <div class="flex items-center justify-between gap-3">
-        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Clients</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">{{ 'ops.clients.total_label' | transloco }}</span>
         <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -33,14 +33,14 @@
         <span class="text-xs font-semibold text-slate-500">{{ ((stats()?.total_clients ?? 0) > 1 ? 'clinic.clients.registered_other' : 'clinic.clients.registered_one') | transloco }}</span>
       </div>
       <div class="mt-2 text-xs text-slate-500 font-medium">
-        Répertoire complet de l'établissement
+        {{ 'ops.clients.total_hint' | transloco }}
       </div>
     </div>
 
     <!-- Stat 2: Nouveaux ce mois -->
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
       <div class="flex items-center justify-between gap-3">
-        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Nouveaux ce mois</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">{{ 'ops.clients.new_this_month_label' | transloco }}</span>
         <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
@@ -51,17 +51,17 @@
         <span class="text-3xl font-extrabold text-emerald-600 tracking-tight tabular-nums">
           +{{ stats()?.new_this_month ?? 0 }}
         </span>
-        <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Ce mois</span>
+        <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">{{ 'ops.clients.new_this_month_badge' | transloco }}</span>
       </div>
       <div class="mt-2 text-xs text-slate-500 font-medium">
-        Inscrits durant le mois en cours
+        {{ 'ops.clients.new_this_month_hint' | transloco }}
       </div>
     </div>
 
     <!-- Stat 3: Clients Débiteurs -->
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
       <div class="flex items-center justify-between gap-3">
-        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Clients Débiteurs</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">{{ 'ops.clients.debtors_label' | transloco }}</span>
         <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -72,17 +72,17 @@
         <span class="text-3xl font-extrabold text-amber-700 tracking-tight tabular-nums">
           {{ stats()?.clients_with_debt ?? 0 }}
         </span>
-        <span class="text-xs font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">À relancer</span>
+        <span class="text-xs font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">{{ 'ops.clients.debtors_badge' | transloco }}</span>
       </div>
       <div class="mt-2 text-xs text-slate-500 font-medium">
-        Clients ayant un solde impayé
+        {{ 'ops.clients.debtors_hint' | transloco }}
       </div>
     </div>
 
     <!-- Stat 4: Total Créances -->
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
       <div class="flex items-center justify-between gap-3">
-        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Créances</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">{{ 'ops.clients.total_debt_label' | transloco }}</span>
         <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -95,20 +95,20 @@
         </span>
       </div>
       <div class="mt-2 text-xs text-slate-500 font-medium">
-        Montant global restant à encaisser
+        {{ 'ops.clients.total_debt_hint' | transloco }}
       </div>
     </div>
   </div>
 
   <!-- Recherche -->
   <div class="bg-white p-5 rounded-xl border-2 border-gray-300">
-    <label for="search" class="block text-xs font-bold text-black uppercase tracking-wide mb-2">Rechercher</label>
+    <label for="search" class="block text-xs font-bold text-black uppercase tracking-wide mb-2">{{ 'ops.clients.search_label' | transloco }}</label>
     <div class="relative max-w-md">
       <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
       </svg>
       <input id="search" type="search" [formControl]="searchControl"
-        placeholder="Nom, téléphone ou email..."
+        [placeholder]="'ops.clients.search_placeholder' | transloco"
         class="w-full pl-10 pr-4 py-2.5 bg-white border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-sm font-semibold text-black placeholder:text-gray-500" />
     </div>
   </div>
@@ -120,7 +120,7 @@
         <div class="absolute inset-0 rounded-full border-2 border-gray-200"></div>
         <div class="absolute inset-0 rounded-full border-2 border-primary-600 border-t-transparent animate-spin"></div>
       </div>
-      <p class="text-black text-sm font-semibold">Chargement des clients...</p>
+      <p class="text-black text-sm font-semibold">{{ 'ops.clients.loading' | transloco }}</p>
     </div>
     } @else if (clients().length === 0) {
     <div class="flex flex-col items-center justify-center py-24 text-center">
@@ -130,8 +130,8 @@
             d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
       </div>
-      <h3 class="text-base font-bold text-black">Aucun client trouvé</h3>
-      <p class="text-sm text-gray-700 mt-1.5 max-w-[260px]">Ajoutez un client ou modifiez votre recherche.</p>
+      <h3 class="text-base font-bold text-black">{{ 'ops.clients.empty' | transloco }}</h3>
+      <p class="text-sm text-gray-700 mt-1.5 max-w-[260px]">{{ 'ops.clients.empty_hint' | transloco }}</p>
     </div>
     } @else {
 
@@ -146,12 +146,12 @@
             </div>
             <div class="min-w-0">
               <p class="text-sm font-bold text-black truncate">{{ c.name }}</p>
-              <p class="text-xs text-gray-700 font-medium mt-0.5">{{ c.phone || 'Pas de numéro' }}</p>
+              <p class="text-xs text-gray-700 font-medium mt-0.5">{{ c.phone || ('ops.clients.no_phone' | transloco) }}</p>
             </div>
           </div>
           @if (hasDebt(c.balance_due)) {
           <div class="text-right shrink-0">
-            <p class="text-[10px] font-bold text-amber-900 uppercase">Dû</p>
+            <p class="text-[10px] font-bold text-amber-900 uppercase">{{ 'ops.clients.due_short' | transloco }}</p>
             <p class="text-sm font-bold text-amber-900 tabular-nums">{{ (c.balance_due || 0) | formatPrice }}</p>
           </div>
           }
@@ -160,16 +160,16 @@
           @if (hasDebt(c.balance_due)) {
           <button type="button" (click)="openPaymentModal(c)"
             class="flex-1 px-3 py-2 rounded-lg text-xs font-bold text-amber-900 bg-amber-50 border border-amber-300">
-            Régler
+            {{ 'ops.clients.settle' | transloco }}
           </button>
           }
           <button type="button" (click)="openDetails(c)"
             class="flex-1 px-3 py-2 rounded-lg text-xs font-bold text-black bg-white border-2 border-gray-300">
-            Voir détail
+            {{ 'ops.clients.see_detail' | transloco }}
           </button>
           <button type="button" (click)="openEdit(c)"
             class="px-3 py-2 rounded-lg text-xs font-bold text-black bg-white border-2 border-gray-300">
-            Éditer
+            {{ 'ops.clients.edit_short' | transloco }}
           </button>
         </div>
       </div>
@@ -181,11 +181,11 @@
       <table class="min-w-full">
         <thead>
           <tr class="border-b-2 border-gray-300 bg-gray-50">
-            <th class="px-6 py-3 text-left"><span class="text-xs font-bold text-black uppercase tracking-wide">Client</span></th>
-            <th class="px-6 py-3 text-left"><span class="text-xs font-bold text-black uppercase tracking-wide">Téléphone</span></th>
-            <th class="px-6 py-3 text-left"><span class="text-xs font-bold text-black uppercase tracking-wide">Email</span></th>
-            <th class="px-6 py-3 text-right"><span class="text-xs font-bold text-black uppercase tracking-wide">Solde dû</span></th>
-            <th class="px-6 py-3 text-right"><span class="text-xs font-bold text-black uppercase tracking-wide">Actions</span></th>
+            <th class="px-6 py-3 text-left"><span class="text-xs font-bold text-black uppercase tracking-wide">{{ 'ops.clients.col_name' | transloco }}</span></th>
+            <th class="px-6 py-3 text-left"><span class="text-xs font-bold text-black uppercase tracking-wide">{{ 'ops.clients.col_phone' | transloco }}</span></th>
+            <th class="px-6 py-3 text-left"><span class="text-xs font-bold text-black uppercase tracking-wide">{{ 'ops.clients.col_email' | transloco }}</span></th>
+            <th class="px-6 py-3 text-right"><span class="text-xs font-bold text-black uppercase tracking-wide">{{ 'ops.clients.col_balance' | transloco }}</span></th>
+            <th class="px-6 py-3 text-right"><span class="text-xs font-bold text-black uppercase tracking-wide">{{ 'ops.clients.col_actions' | transloco }}</span></th>
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-200">
@@ -222,23 +222,23 @@
                 @if (hasDebt(c.balance_due)) {
                 <button type="button" (click)="openPaymentModal(c)"
                   class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-amber-900 bg-amber-50 border border-amber-300 hover:bg-amber-100">
-                  Régler
+                  {{ 'ops.clients.settle' | transloco }}
                 </button>
                 }
                 <button type="button" (click)="openDetails(c)"
                   class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-black bg-white border-2 border-gray-300 hover:bg-gray-50">
-                  Voir détail
+                  {{ 'ops.clients.see_detail' | transloco }}
                   <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                   </svg>
                 </button>
                 <button type="button" (click)="openEdit(c)"
                   class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-bold text-black hover:bg-gray-100 border border-transparent hover:border-gray-300">
-                  Modifier
+                  {{ 'common.edit' | transloco }}
                 </button>
                 <button type="button" (click)="deleteClient(c)"
                   class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-bold text-red-800 hover:bg-red-50 border border-transparent hover:border-red-300">
-                  Supprimer
+                  {{ 'common.delete' | transloco }}
                 </button>
               </div>
             </td>

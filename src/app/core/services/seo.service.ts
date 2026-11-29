@@ -1,7 +1,9 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, effect, inject } from '@angular/core';
 import { Title, Meta } from '@angular/platform-browser';
 import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
+import { TranslocoService } from '@jsverse/transloco';
 import { filter } from 'rxjs/operators';
+import { LanguageService } from '../i18n/language.service';
 
 export interface SeoPageConfig {
   title?: string;
@@ -9,6 +11,14 @@ export interface SeoPageConfig {
   keywords?: string;
   image?: string;
   canonical?: string;
+  noIndex?: boolean;
+}
+
+interface SeoRouteState {
+  path: string;
+  title?: string;
+  description?: string;
+  keywords?: string;
   noIndex?: boolean;
 }
 
@@ -20,12 +30,20 @@ export class SeoService {
   private readonly _meta = inject(Meta);
   private readonly _router = inject(Router);
   private readonly _activatedRoute = inject(ActivatedRoute);
+  private readonly _transloco = inject(TranslocoService);
+  private readonly _lang = inject(LanguageService);
 
   private readonly _baseDomain = 'https://www.sunuvet.com';
-  private readonly _defaultTitle = 'SunuVet — Logiciel de gestion pour cliniques vétérinaires';
-  private readonly _defaultDescription =
-    'SunuVet est le logiciel tout-en-un pour cliniques et cabinets vétérinaires au Sénégal et en Afrique : consultations, dossier médical, stock, caisse et assistant IA.';
   private readonly _defaultImage = 'https://www.sunuvet.com/assets/images/hero_image.png';
+  private _lastRoute: SeoRouteState | null = null;
+
+  constructor() {
+    // Les balises SEO suivent la langue active (y compris après un changement manuel).
+    effect(() => {
+      this._lang.lang();
+      this._applyCurrentRoute();
+    });
+  }
 
   /**
    * Initialise l'écoute des changements de route pour adapter les métadonnées SEO.
@@ -40,7 +58,6 @@ export class SeoService {
         }
 
         const data = currentRoute.snapshot.data ?? {};
-        const title = currentRoute.snapshot.title;
         const path = this._router.url.split('?')[0];
 
         // Routes privées (espace business, super-admin, profil) -> noindex
@@ -50,22 +67,50 @@ export class SeoService {
           path.startsWith('/profile') ||
           path.startsWith('/launch');
 
-        this.updateTags({
-          title: title ? `${title} — SunuVet` : this._defaultTitle,
-          description: data['description'] ?? this._defaultDescription,
+        this._lastRoute = {
+          path,
+          title: currentRoute.snapshot.title ?? undefined,
+          description: data['description'],
           keywords: data['keywords'],
-          canonical: `${this._baseDomain}${path === '/' ? '' : path}`,
           noIndex: isPrivate || data['noIndex'] === true,
-        });
+        };
+        this._applyCurrentRoute();
       });
+  }
+
+  private _applyCurrentRoute(): void {
+    const route = this._lastRoute;
+    if (!route) {
+      return;
+    }
+
+    const title = route.title
+      ? this._translate(`seo.titles.${route.title}`, route.title)
+      : this._translate('seo.default_title', 'SunuVet');
+    const description = route.description
+      ? this._translate(`seo.descriptions.${route.path}`, route.description)
+      : this._translate('seo.default_description', '');
+
+    this.updateTags({
+      title: `${title} — SunuVet`,
+      description,
+      keywords: route.keywords,
+      canonical: `${this._baseDomain}${route.path === '/' ? '' : route.path}`,
+      noIndex: route.noIndex,
+    });
+  }
+
+  private _translate(key: string, fallback: string): string {
+    const value = this._transloco.translate(key, {}, this._lang.lang());
+    return value && value !== key ? value : fallback;
   }
 
   /**
    * Met à jour manuellement les balises SEO pour une page spécifique.
    */
   public updateTags(config: SeoPageConfig): void {
-    const title = config.title || this._defaultTitle;
-    const description = config.description || this._defaultDescription;
+    const title = config.title || this._translate('seo.default_title', 'SunuVet');
+    const description = config.description || this._translate('seo.default_description', '');
     const image = config.image || this._defaultImage;
     const canonical = config.canonical || this._baseDomain;
 

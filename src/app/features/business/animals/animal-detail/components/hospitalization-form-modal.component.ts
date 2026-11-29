@@ -2,6 +2,7 @@ import { Component, inject, signal, input, output, effect, OnDestroy } from '@an
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators, FormControl } from '@angular/forms';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { HospitalizationService } from '../../../services/hospitalization.service';
 import { ClientService } from '../../../services/client.service';
 import type { Client } from '../../../models';
@@ -15,7 +16,7 @@ import { CurrencySymbolPipe } from '../../../../../core/pipes/currency-symbol.pi
 @Component({
   selector: 'app-hospitalization-form-modal',
   standalone: true,
-  imports: [CurrencySymbolPipe, PaymentMethodRadiosComponent, CommonModule, ReactiveFormsModule],
+  imports: [CurrencySymbolPipe, PaymentMethodRadiosComponent, CommonModule, ReactiveFormsModule, TranslocoPipe],
   templateUrl: './hospitalization-form-modal.component.html',
 })
 export class HospitalizationFormModalComponent implements OnDestroy {
@@ -27,6 +28,7 @@ export class HospitalizationFormModalComponent implements OnDestroy {
   private hospitalizationService = inject(HospitalizationService);
   private clientService = inject(ClientService);
   private fb = inject(FormBuilder);
+  private t = inject(TranslocoService);
   private destroy$ = new Subject<void>();
 
   open = input<boolean>(false);
@@ -175,7 +177,7 @@ export class HospitalizationFormModalComponent implements OnDestroy {
         this.createClientForm.reset();
       },
       error: (err) => {
-        this.createClientError.set(err.error?.message ?? err.error?.errors?.name?.[0] ?? 'Erreur lors de la création.');
+        this.createClientError.set(err.error?.message ?? err.error?.errors?.name?.[0] ?? this.t.translate('clinic.common.error_creation'));
         this.isCreatingClient.set(false);
       },
     });
@@ -198,7 +200,7 @@ export class HospitalizationFormModalComponent implements OnDestroy {
     const raw = this.form.getRawValue();
 
     if (Number(raw.amount_paid) === 0 && !this.selectedClient()) {
-      this.errorMessage.set('Sélectionnez ou créez un client pour une hospitalisation entièrement à crédit.');
+      this.errorMessage.set(this.t.translate('clinic.hospitalizations.form.client_required_credit'));
       return;
     }
 
@@ -224,7 +226,7 @@ export class HospitalizationFormModalComponent implements OnDestroy {
         this.isSubmitting.set(false);
         const errors = err.error?.errors;
         this.errorMessage.set(
-          errors?.client_id?.[0] ?? errors?.total_amount?.[0] ?? err.error?.message ?? 'Erreur lors de l\'enregistrement.'
+          errors?.client_id?.[0] ?? errors?.total_amount?.[0] ?? err.error?.message ?? this.t.translate('clinic.common.error_save')
         );
       },
     });

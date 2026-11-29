@@ -8,19 +8,19 @@
         </svg>
       </span>
       <div>
-        <h2 id="delete-biz-title" class="text-lg font-bold text-black">Supprimer cette entreprise ?</h2>
+        <h2 id="delete-biz-title" class="text-lg font-bold text-black">{{ 'admin.delete_business.title' | transloco }}</h2>
         <p class="text-sm text-black mt-0.5">{{ business().name }}</p>
       </div>
     </div>
 
     <ul class="text-sm text-black space-y-1.5 mb-4 list-disc pl-5">
-      <li>Tous ses utilisateurs sont <strong>déconnectés et désactivés</strong>.</li>
-      <li>Ses abonnements sont <strong>annulés</strong>.</li>
-      <li>L'entreprise disparaît de la liste. Ses données sont conservées en base (suppression douce).</li>
+      <li>{{ 'admin.delete_business.users_before' | transloco }}<strong>{{ 'admin.delete_business.users_strong' | transloco }}</strong>.</li>
+      <li>{{ 'admin.delete_business.subscriptions_before' | transloco }}<strong>{{ 'admin.delete_business.subscriptions_strong' | transloco }}</strong>.</li>
+      <li>{{ 'admin.delete_business.data' | transloco }}</li>
     </ul>
 
     <label for="confirm-name" class="block text-sm font-semibold text-black mb-1.5">
-      Pour confirmer, saisissez <span class="font-mono bg-gray-100 px-1.5 py-0.5 rounded">{{ business().name }}</span>
+      {{ 'admin.delete_business.confirm_before' | transloco }} <span class="font-mono bg-gray-100 px-1.5 py-0.5 rounded">{{ business().name }}</span>
     </label>
     <input id="confirm-name" type="text" autocomplete="off" [ngModel]="typedName()" (ngModelChange)="typedName.set($event)"
       (keydown.enter)="confirm()" [disabled]="isDeleting()"
@@ -33,15 +33,15 @@
     <div class="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
       <button type="button" (click)="cancel()" [disabled]="isDeleting()"
         class="px-5 py-2.5 rounded-xl border border-gray-300 text-sm font-semibold text-black hover:bg-gray-50 disabled:opacity-50 transition-colors">
-        Annuler
+        {{ 'admin.delete_business.actions.cancel' | transloco }}
       </button>
       <button type="button" (click)="confirm()" [disabled]="!nameMatches() || isDeleting()"
         class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-sm font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors inline-flex items-center justify-center gap-2">
         @if (isDeleting()) {
         <span class="h-4 w-4 rounded-full border-2 border-white/40 border-t-white animate-spin"></span>
-        Suppression…
+        {{ 'admin.delete_business.actions.deleting' | transloco }}
         } @else {
-        Supprimer définitivement
+        {{ 'admin.delete_business.actions.delete' | transloco }}
         }
       </button>
     </div>

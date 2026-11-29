@@ -10,11 +10,11 @@
           <i class="fa-solid text-base" [class.fa-syringe]="!isEditMode" [class.fa-pen-to-square]="isEditMode"></i>
         </div>
         <div>
-          <h2 class="text-lg font-bold text-gray-900">{{ isEditMode ? 'Modifier le vaccin' : 'Enregistrer un vaccin' }}</h2>
-          <p class="text-xs text-gray-500">{{ isEditMode ? 'Mise à jour des informations cliniques' : 'Vaccin administré + facturation de l\'acte' }}</p>
+          <h2 class="text-lg font-bold text-gray-900">{{ (isEditMode ? 'clinic.vaccinations.form.title_edit' : 'clinic.vaccinations.form.title_new') | transloco }}</h2>
+          <p class="text-xs text-gray-500">{{ (isEditMode ? 'clinic.vaccinations.form.subtitle_edit' : 'clinic.vaccinations.form.subtitle_new') | transloco }}</p>
         </div>
       </div>
-      <button type="button" (click)="onCancel()" aria-label="Fermer"
+      <button type="button" (click)="onCancel()" [attr.aria-label]="'clinic.common.close' | transloco"
         class="w-9 h-9 flex items-center justify-center rounded-xl border border-gray-200 text-gray-500 hover:bg-gray-50">
         <i class="fa-solid fa-xmark text-base"></i>
       </button>
@@ -33,11 +33,11 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5">
-              <i class="fa-solid fa-vial mr-1 text-primary-600"></i> Type de vaccin
+              <i class="fa-solid fa-vial mr-1 text-primary-600"></i> {{ 'clinic.vaccinations.form.type_label' | transloco }}
             </label>
             <select formControlName="vaccine_type_id"
               class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm font-semibold outline-none focus:ring-2 focus:ring-primary-500 bg-white">
-              <option [ngValue]="null">{{ referenceLoading() ? 'Chargement…' : '— Sélectionner —' }}</option>
+              <option [ngValue]="null">{{ (referenceLoading() ? 'clinic.common.loading' : 'clinic.common.select') | transloco }}</option>
               @for (t of vaccineTypes(); track t.id) {
               <option [ngValue]="t.id">{{ t.name }}</option>
               }
@@ -45,9 +45,9 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5">
-              <i class="fa-solid fa-pen-to-square mr-1 text-gray-400"></i> Nom libre (si non listé)
+              <i class="fa-solid fa-pen-to-square mr-1 text-gray-400"></i> {{ 'clinic.vaccinations.form.name_label' | transloco }}
             </label>
-            <input formControlName="vaccine_name" placeholder="ex. Vaccin combiné polyvalent"
+            <input formControlName="vaccine_name" [placeholder]="'clinic.vaccinations.form.name_placeholder' | transloco"
               class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm font-semibold outline-none focus:ring-2 focus:ring-primary-500" />
           </div>
         </div>
@@ -56,14 +56,14 @@
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5">
-              <i class="fa-solid fa-calendar-check mr-1 text-primary-600"></i> Date d'administration *
+              <i class="fa-solid fa-calendar-check mr-1 text-primary-600"></i> {{ 'clinic.vaccinations.form.administered_at' | transloco }}
             </label>
             <input type="date" formControlName="administered_at" [max]="todayIso"
               class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm font-medium outline-none focus:ring-2 focus:ring-primary-500" />
           </div>
           <div>
             <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5">
-              <i class="fa-solid fa-calendar-days mr-1 text-amber-600"></i> Rappel prévu
+              <i class="fa-solid fa-calendar-days mr-1 text-amber-600"></i> {{ 'clinic.vaccinations.form.next_due' | transloco }}
             </label>
             <input type="date" formControlName="next_due_at"
               class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm font-medium outline-none focus:ring-2 focus:ring-primary-500" />
@@ -73,7 +73,7 @@
         <!-- ── Notes ── -->
         <div>
           <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5">
-            <i class="fa-solid fa-note-sticky mr-1 text-gray-400"></i> Notes
+            <i class="fa-solid fa-note-sticky mr-1 text-gray-400"></i> {{ 'clinic.vaccinations.form.notes' | transloco }}
           </label>
           <textarea formControlName="notes" rows="2"
             class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm font-medium outline-none focus:ring-2 focus:ring-primary-500 resize-none"></textarea>
@@ -82,7 +82,7 @@
         @if (isEditMode) {
         <div class="flex items-start gap-2 text-xs text-gray-500 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3">
           <i class="fa-solid fa-circle-info mt-0.5 shrink-0 text-gray-400"></i>
-          <span>La facturation n'est plus modifiable une fois le vaccin enregistré.</span>
+          <span>{{ 'clinic.vaccinations.form.billing_locked' | transloco }}</span>
         </div>
         } @else {
         <!-- ── Séparateur Facturation ── -->
@@ -90,7 +90,7 @@
           <div class="flex-1 h-px bg-gray-200"></div>
           <span class="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
             <i class="fa-solid fa-file-invoice-dollar text-primary-600"></i>
-            Facturation
+            {{ 'clinic.common.billing' | transloco }}
           </span>
           <div class="flex-1 h-px bg-gray-200"></div>
         </div>
@@ -98,7 +98,7 @@
         <!-- ── Mode de paiement ── -->
         <div>
           <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">
-            <i class="fa-solid fa-credit-card mr-1"></i> Mode de paiement *
+            <i class="fa-solid fa-credit-card mr-1"></i> {{ 'clinic.common.payment_method' | transloco }}
           </h3>
           <app-payment-method-radios [control]="paymentMethodControl" [autoDefault]="true" />
         </div>
@@ -107,16 +107,16 @@
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5">
-              <i class="fa-solid fa-money-check-dollar mr-1 text-gray-500"></i> Montant total *
+              <i class="fa-solid fa-money-check-dollar mr-1 text-gray-500"></i> {{ 'clinic.common.amount_total' | transloco }}
             </label>
             <input type="number" step="1" min="0" formControlName="total_amount"
               class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm font-semibold outline-none focus:ring-2 focus:ring-primary-500" />
           </div>
           <div>
             <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5 flex items-center justify-between">
-              <span><i class="fa-solid fa-hand-holding-dollar mr-1 text-primary-600"></i> Encaissé *</span>
+              <span><i class="fa-solid fa-hand-holding-dollar mr-1 text-primary-600"></i> {{ 'clinic.common.amount_paid' | transloco }}</span>
               <button type="button" (click)="setExactAmount()" class="text-primary-700 font-bold normal-case text-xs hover:underline">
-                Exact
+                {{ 'clinic.common.exact' | transloco }}
               </button>
             </label>
             <input type="number" step="1" min="0" formControlName="amount_paid"
@@ -128,14 +128,14 @@
         <div>
           <button type="button" (click)="toggleDiscountPanel()" class="text-xs font-bold text-primary-800 hover:underline flex items-center gap-1.5">
             <i class="fa-solid fa-tag"></i>
-            {{ discountPanelOpen() ? 'Masquer la remise' : 'Ajouter une remise' }}
+            {{ (discountPanelOpen() ? 'clinic.common.discount_hide' : 'clinic.common.discount_add') | transloco }}
           </button>
           @if (discountPanelOpen()) {
           <div class="grid grid-cols-2 gap-3 mt-2">
             <select formControlName="discount_type"
               class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm font-semibold outline-none focus:ring-2 focus:ring-primary-500">
-              <option value="amount">Montant ({{ '' | currencySymbol }})</option>
-              <option value="percent">Pourcentage (%)</option>
+              <option value="amount">{{ 'clinic.common.discount_amount' | transloco: { symbol: ('' | currencySymbol) } }}</option>
+              <option value="percent">{{ 'clinic.common.discount_percent' | transloco }}</option>
             </select>
             <input type="number" step="1" min="0" formControlName="discount_value"
               class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm font-semibold outline-none focus:ring-2 focus:ring-primary-500" />
@@ -150,19 +150,19 @@
         <button type="button" (click)="onCancel()"
           class="px-5 py-3 rounded-xl border border-gray-300 text-sm font-bold text-gray-700 hover:bg-white flex items-center gap-2">
           <i class="fa-solid fa-arrow-left"></i>
-          Annuler
+          {{ 'clinic.common.cancel' | transloco }}
         </button>
         <button type="submit" [disabled]="isSubmitting()"
           class="flex-1 px-5 py-3 rounded-xl bg-primary-600 text-white text-sm font-bold hover:bg-primary-700 disabled:opacity-50 flex items-center justify-center gap-2">
           @if (isSubmitting()) {
           <i class="fa-solid fa-spinner fa-spin"></i>
-          Enregistrement…
+          {{ 'clinic.common.saving' | transloco }}
           } @else if (isEditMode) {
           <i class="fa-solid fa-check"></i>
-          Enregistrer les modifications
+          {{ 'clinic.common.saving_changes' | transloco }}
           } @else {
           <i class="fa-solid fa-syringe"></i>
-          Enregistrer le vaccin
+          {{ 'clinic.vaccinations.form.save' | transloco }}
           }
         </button>
       </div>

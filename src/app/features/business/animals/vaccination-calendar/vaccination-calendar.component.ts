@@ -1,6 +1,9 @@
 import { Component, inject, signal, OnInit, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { LanguageService } from '../../../../core/i18n/language.service';
+import { ReferenceLabelsService } from '../../../../core/i18n/reference-labels.service';
 import { VaccinationService } from '../../services/vaccination.service';
 import { EventCalendarComponent, CalendarEvent } from '../../shared/components/event-calendar/event-calendar.component';
 import type { Vaccination } from '../../models';
@@ -12,12 +15,15 @@ function toDateKey(d: Date): string {
 @Component({
   selector: 'app-vaccination-calendar',
   standalone: true,
-  imports: [CommonModule, EventCalendarComponent],
+  imports: [CommonModule, EventCalendarComponent, TranslocoPipe],
   templateUrl: './vaccination-calendar.component.html',
 })
 export class VaccinationCalendarComponent implements OnInit {
   private vaccinationService = inject(VaccinationService);
   private router = inject(Router);
+  private t = inject(TranslocoService);
+  private i18n = inject(LanguageService);
+  private refs = inject(ReferenceLabelsService);
 
   month = signal(new Date());
   vaccinations = signal<Vaccination[]>([]);
@@ -29,16 +35,17 @@ export class VaccinationCalendarComponent implements OnInit {
     return map;
   });
 
-  calendarEvents = computed<CalendarEvent[]>(() =>
-    this.vaccinations()
+  calendarEvents = computed<CalendarEvent[]>(() => {
+    this.i18n.lang();
+    return this.vaccinations()
       .filter((v) => !!v.next_due_at)
       .map((v) => ({
         id: String(v.id),
-        title: `${v.animal?.name || 'Animal'} — ${v.vaccine_type_name || v.vaccine_name || 'Vaccin'}`,
+        title: `${v.animal?.name || 'Animal'} — ${this.refs.label('vaccine_types', v.vaccine_type_name, v.vaccine_name || this.t.translate('clinic.animals.detail.vaccine_fallback'))}`,
         date: v.next_due_at!,
         classNames: [v.is_overdue ? 'is-overdue' : v.is_due_soon ? 'is-due-soon' : 'is-upcoming'],
-      }))
-  );
+      }));
+  });
 
   ngOnInit(): void {
     this.loadMonth();

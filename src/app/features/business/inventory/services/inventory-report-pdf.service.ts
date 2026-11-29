@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { formatDate } from '../../../../core/utils/format.util';
@@ -6,6 +7,8 @@ import type { InventorySession } from '../../models';
 
 @Injectable({ providedIn: 'root' })
 export class InventoryReportPdfService {
+  private readonly t = inject(TranslocoService);
+
   exportSessionPdf(session: InventorySession): void {
     const doc = new jsPDF();
     const startedStr = formatDate(session.started_at, true);
@@ -13,14 +16,22 @@ export class InventoryReportPdfService {
     const user = session.user?.name ?? '—';
 
     doc.setFontSize(16);
-    doc.text('Rapport d\'inventaire', 14, 20);
+    doc.text(this.t.translate('stock.inventory.pdf_title'), 14, 20);
     doc.setFontSize(10);
-    doc.text(`Session #${String(session.id).padStart(5, '0')} • Démarré le ${startedStr} • Par ${user}`, 14, 28);
-    doc.text(`Statut: ${this.statusLabel(session.status)} • Clôturé le: ${completedStr}`, 14, 34);
+    doc.text(
+      this.t.translate('stock.inventory.pdf_meta', { id: String(session.id).padStart(5, '0'), date: startedStr, user }),
+      14,
+      28,
+    );
+    doc.text(
+      this.t.translate('stock.inventory.pdf_status', { status: this.statusLabel(session.status), date: completedStr }),
+      14,
+      34,
+    );
 
     const lines = session.lines ?? [];
     const body = lines.map((l) => [
-      (l.product?.name ?? `Produit #${l.product_id}`).slice(0, 40),
+      String(l.product?.name ?? this.t.translate('stock.inventory.pdf_product', { id: l.product_id })).slice(0, 40),
       String(l.quantity_system),
       l.quantity_counted != null ? String(l.quantity_counted) : '—',
       l.quantity_difference != null ? (l.quantity_difference > 0 ? `+${l.quantity_difference}` : String(l.quantity_difference)) : '—',
@@ -28,8 +39,13 @@ export class InventoryReportPdfService {
 
     autoTable(doc, {
       startY: 44,
-      head: [['Produit', 'Qté système', 'Qté comptée', 'Écart']],
-      body: body.length ? body : [['Aucune ligne', '—', '—', '—']],
+      head: [[
+        this.t.translate('stock.inventory.pdf_col_product'),
+        this.t.translate('stock.inventory.pdf_col_system'),
+        this.t.translate('stock.inventory.pdf_col_counted'),
+        this.t.translate('stock.inventory.pdf_col_diff'),
+      ]],
+      body: body.length ? body : [[this.t.translate('stock.inventory.pdf_no_lines'), '—', '—', '—']],
       styles: { fontSize: 9 },
       headStyles: { fillColor: [71, 85, 105] },
       columnStyles: {
@@ -42,16 +58,17 @@ export class InventoryReportPdfService {
 
     const finalY = (doc as any).lastAutoTable?.finalY ?? 44;
     doc.setFontSize(9);
-    doc.text(`Généré le ${formatDate(new Date().toISOString(), true)} • Sunu Vet`, 14, finalY + 12);
-    doc.save(`rapport_inventaire_${String(session.id).padStart(5, '0')}_${session.started_at?.slice(0, 10) ?? 'session'}.pdf`);
+    doc.text(this.t.translate('stock.inventory.pdf_generated', { date: formatDate(new Date().toISOString(), true) }), 14, finalY + 12);
+    const prefix = this.t.translate('stock.inventory.pdf_filename');
+    doc.save(`${prefix}_${String(session.id).padStart(5, '0')}_${session.started_at?.slice(0, 10) ?? 'session'}.pdf`);
   }
 
   private statusLabel(status: string): string {
     const map: Record<string, string> = {
-      in_progress: 'En cours',
-      completed: 'Terminé',
-      cancelled: 'Annulé',
+      in_progress: 'stock.inventory.status_in_progress',
+      completed: 'stock.inventory.status_completed',
+      cancelled: 'stock.inventory.status_cancelled',
     };
-    return map[status] ?? status;
+    return this.t.translate(map[status] ?? status);
   }
 }

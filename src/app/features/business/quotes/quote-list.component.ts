@@ -3,6 +3,7 @@ import { persistSignal, persistControl } from '../../../core/utils/view-state.ut
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { FormatPricePipe, FormatDatePipe } from '../../../core/pipes';
 import { QuoteService } from '../services/quote.service';
 import { DetailSlideOverComponent } from '../../../shared/components/detail-slide-over/detail-slide-over.component';
@@ -13,7 +14,7 @@ import { SunuDialogService } from '../../../shared/services/sunu-dialog.service'
 @Component({
     selector: 'app-quote-list',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, RouterLink, FormatPricePipe, FormatDatePipe, DetailSlideOverComponent],
+    imports: [CommonModule, ReactiveFormsModule, RouterLink, FormatPricePipe, FormatDatePipe, DetailSlideOverComponent, TranslocoPipe],
     templateUrl: './quote-list.component.html',
 })
 export class QuoteListComponent implements OnInit {
@@ -22,6 +23,7 @@ export class QuoteListComponent implements OnInit {
     private router = inject(Router);
     private printService = inject(PrintService);
     private dialog = inject(SunuDialogService);
+    private t = inject(TranslocoService);
 
     quotes = signal<Quote[]>([]);
     isLoading = signal(true);
@@ -90,11 +92,11 @@ export class QuoteListComponent implements OnInit {
 
     getStatusLabel(status: string): string {
         switch (status) {
-            case 'pending': return 'En attente';
-            case 'accepted': return 'Accepté';
-            case 'converted': return 'Facturé';
-            case 'rejected': return 'Refusé';
-            case 'cancelled': return 'Annulé';
+            case 'pending': return 'ops.quotes.status_pending';
+            case 'accepted': return 'ops.quotes.status_accepted';
+            case 'converted': return 'ops.quotes.status_converted';
+            case 'rejected': return 'ops.quotes.status_rejected';
+            case 'cancelled': return 'ops.quotes.status_cancelled';
             default: return status;
         }
     }
@@ -105,10 +107,10 @@ export class QuoteListComponent implements OnInit {
     }
 
     async deleteQuote(q: Quote): Promise<void> {
-        const confirmed = await this.dialog.confirm('Voulez-vous vraiment supprimer ce devis ?', {
-            title: 'Supprimer le devis',
+        const confirmed = await this.dialog.confirm(this.t.translate('ops.quotes.delete_confirm'), {
+            title: this.t.translate('ops.quotes.delete_title'),
             destructive: true,
-            confirmText: 'Supprimer',
+            confirmText: this.t.translate('common.delete'),
         });
         if (!confirmed) return;
         this.quoteService.delete(q.id).subscribe(() => {

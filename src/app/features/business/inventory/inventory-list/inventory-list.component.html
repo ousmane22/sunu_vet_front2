@@ -1,11 +1,10 @@
 <div class="p-4 md:p-8 max-w-[1400px] mx-auto space-y-6 text-base text-slate-900">
   <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
     <div class="space-y-3 max-w-2xl">
-      <p class="text-sm font-bold text-primary-700">Stock · Comptage</p>
-      <h1 class="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">Inventaire physique</h1>
+      <p class="text-sm font-bold text-primary-700">{{ 'stock.inventory.eyebrow' | transloco }}</p>
+      <h1 class="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">{{ 'stock.inventory.title' | transloco }}</h1>
       <p class="text-slate-800 text-base md:text-lg leading-relaxed">
-        Comptez vos produits en rayon ou en réserve, comparez au stock enregistré dans le logiciel,
-        puis validez pour corriger automatiquement les écarts.
+        {{ 'stock.inventory.subtitle' | transloco }}
       </p>
     </div>
     @if (can('stock.inventory.create')) {
@@ -19,12 +18,12 @@
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
-          Création en cours…
+          {{ 'stock.inventory.creating' | transloco }}
         } @else {
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
-          Nouveau comptage
+          {{ 'stock.inventory.new' | transloco }}
         }
       </button>
     }
@@ -32,15 +31,15 @@
 
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
     @for (step of [
-      { n: '1', title: 'Démarrer', desc: 'Le stock logiciel est figé pour tous les produits actifs.' },
-      { n: '2', title: 'Compter', desc: 'Saisissez la quantité réellement présente pour chaque produit.' },
-      { n: '3', title: 'Valider', desc: 'Les écarts sont appliqués au stock (mouvements traçables).' }
+      { n: '1', title: 'stock.inventory.step1_title', desc: 'stock.inventory.step1_desc' },
+      { n: '2', title: 'stock.inventory.step2_title', desc: 'stock.inventory.step2_desc' },
+      { n: '3', title: 'stock.inventory.step3_title', desc: 'stock.inventory.step3_desc' }
     ]; track step.n) {
       <div class="rounded-xl border border-slate-300 bg-white p-5 flex gap-4">
         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-100 text-primary-800 text-lg font-black">{{ step.n }}</span>
         <div>
-          <p class="font-bold text-slate-900 text-lg">{{ step.title }}</p>
-          <p class="text-base text-slate-700 mt-1 leading-snug">{{ step.desc }}</p>
+          <p class="font-bold text-slate-900 text-lg">{{ step.title | transloco }}</p>
+          <p class="text-base text-slate-700 mt-1 leading-snug">{{ step.desc | transloco }}</p>
         </div>
       </div>
     }
@@ -53,13 +52,13 @@
   @if (hasInProgress()) {
     <div class="rounded-xl bg-amber-50 border border-amber-300 px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <p class="font-bold text-amber-950 text-lg">Comptage en cours</p>
-        <p class="text-base text-amber-900 mt-1">Terminez ou annulez la session active avant d'en ouvrir une nouvelle.</p>
+        <p class="font-bold text-amber-950 text-lg">{{ 'stock.inventory.in_progress' | transloco }}</p>
+        <p class="text-base text-amber-900 mt-1">{{ 'stock.inventory.in_progress_hint' | transloco }}</p>
       </div>
       @if (inProgressSessionId(); as id) {
         <a [routerLink]="['/business/inventory', id]"
           class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-amber-600 text-white font-bold text-base hover:bg-amber-700 transition shrink-0">
-          Reprendre le comptage →
+          {{ 'stock.inventory.resume' | transloco }}
         </a>
       }
     </div>
@@ -68,8 +67,8 @@
   <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
     <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <h2 class="font-black text-slate-900 text-xl">Historique des comptages</h2>
-        <p class="text-base text-slate-700 mt-1">{{ total() }} session(s) au total</p>
+        <h2 class="font-black text-slate-900 text-xl">{{ 'stock.inventory.history' | transloco }}</h2>
+        <p class="text-base text-slate-700 mt-1">{{ 'stock.inventory.total_sessions' | transloco: { count: total() } }}</p>
       </div>
       <div class="flex flex-wrap gap-2">
         @for (opt of statusOptions; track opt.value) {
@@ -80,7 +79,7 @@
             [ngClass]="statusFilter() === opt.value
               ? 'bg-primary-600 text-white border-primary-600'
               : 'bg-white text-slate-800 border-slate-300 hover:border-primary-400'">
-            {{ opt.label }}
+            {{ opt.label | transloco }}
           </button>
         }
       </div>
@@ -89,16 +88,16 @@
     @if (isLoading()) {
       <div class="flex flex-col items-center justify-center py-20 gap-4">
         <div class="w-12 h-12 border-4 border-slate-200 border-t-primary-600 rounded-full animate-spin"></div>
-        <p class="text-slate-700 text-base font-semibold">Chargement des sessions…</p>
+        <p class="text-slate-700 text-base font-semibold">{{ 'stock.inventory.loading' | transloco }}</p>
       </div>
     } @else if (sessions().length === 0) {
       <div class="text-center py-16 px-6">
-        <p class="font-black text-slate-900 text-xl">Aucune session trouvée</p>
+        <p class="font-black text-slate-900 text-xl">{{ 'stock.inventory.empty' | transloco }}</p>
         <p class="text-base text-slate-700 mt-2 max-w-md mx-auto leading-relaxed">
           @if (statusFilter()) {
-            Aucun inventaire avec ce filtre. Essayez « Tous » ou lancez un nouveau comptage.
+            {{ 'stock.inventory.empty_filtered' | transloco }}
           } @else {
-            Lancez votre premier inventaire pour réconcilier le stock physique et le stock logiciel.
+            {{ 'stock.inventory.empty_hint' | transloco }}
           }
         </p>
       </div>
@@ -108,16 +107,16 @@
           <a [routerLink]="['/business/inventory', s.id]" class="block p-5 active:bg-slate-50 transition-colors">
             <div class="flex justify-between items-start gap-3 mb-3">
               <div>
-                <p class="text-lg font-black text-slate-900">Session {{ formatSessionId(s.id) }}</p>
-                <p class="text-base text-slate-700 mt-1">{{ s.started_at | date:'dd/MM/yyyy à HH:mm' }}</p>
+                <p class="text-lg font-black text-slate-900">{{ 'stock.inventory.session' | transloco: { id: formatSessionId(s.id) } }}</p>
+                <p class="text-base text-slate-700 mt-1">{{ s.started_at | date: ('stock.inventory.date_format' | transloco) }}</p>
               </div>
               <span class="px-3 py-1.5 rounded-lg text-sm font-black uppercase" [ngClass]="statusClass(s.status)">
-                {{ statusLabel(s.status) }}
+                {{ statusLabel(s.status) | transloco }}
               </span>
             </div>
             <div class="flex items-center justify-between text-base text-slate-800">
-              <span>Par <strong>{{ s.user?.name ?? '—' }}</strong></span>
-              <span class="font-black">{{ s.lines_count ?? 0 }} produit(s)</span>
+              <span>{{ 'stock.inventory.by' | transloco: { name: s.user?.name ?? '—' } }}</span>
+              <span class="font-black">{{ 'stock.inventory.products_count' | transloco: { count: s.lines_count ?? 0 } }}</span>
             </div>
           </a>
         }
@@ -127,11 +126,11 @@
         <table class="min-w-full divide-y divide-slate-200">
           <thead class="bg-slate-100">
             <tr>
-              <th class="px-6 py-4 text-left text-sm font-black text-slate-800 uppercase">Référence</th>
-              <th class="px-6 py-4 text-left text-sm font-black text-slate-800 uppercase">Date de début</th>
-              <th class="px-6 py-4 text-left text-sm font-black text-slate-800 uppercase">Responsable</th>
-              <th class="px-6 py-4 text-left text-sm font-black text-slate-800 uppercase">Statut</th>
-              <th class="px-6 py-4 text-left text-sm font-black text-slate-800 uppercase">Produits</th>
+              <th class="px-6 py-4 text-left text-sm font-black text-slate-800 uppercase">{{ 'stock.inventory.col_reference' | transloco }}</th>
+              <th class="px-6 py-4 text-left text-sm font-black text-slate-800 uppercase">{{ 'stock.inventory.col_start_date' | transloco }}</th>
+              <th class="px-6 py-4 text-left text-sm font-black text-slate-800 uppercase">{{ 'stock.inventory.col_owner' | transloco }}</th>
+              <th class="px-6 py-4 text-left text-sm font-black text-slate-800 uppercase">{{ 'stock.inventory.col_status' | transloco }}</th>
+              <th class="px-6 py-4 text-left text-sm font-black text-slate-800 uppercase">{{ 'stock.inventory.col_products' | transloco }}</th>
               <th class="px-6 py-4 text-right text-sm font-black text-slate-800 uppercase"></th>
             </tr>
           </thead>
@@ -139,17 +138,17 @@
             @for (s of sessions(); track s.id) {
               <tr class="hover:bg-slate-50 transition-colors">
                 <td class="px-6 py-4 font-black text-slate-900 text-base">{{ formatSessionId(s.id) }}</td>
-                <td class="px-6 py-4 text-base text-slate-800">{{ s.started_at | date:'dd/MM/yyyy à HH:mm' }}</td>
+                <td class="px-6 py-4 text-base text-slate-800">{{ s.started_at | date: ('stock.inventory.date_format' | transloco) }}</td>
                 <td class="px-6 py-4 text-base text-slate-800 font-medium">{{ s.user?.name ?? '—' }}</td>
                 <td class="px-6 py-4">
                   <span class="px-3 py-1.5 rounded-lg text-sm font-black uppercase" [ngClass]="statusClass(s.status)">
-                    {{ statusLabel(s.status) }}
+                    {{ statusLabel(s.status) | transloco }}
                   </span>
                 </td>
                 <td class="px-6 py-4 text-base font-bold text-slate-900">{{ s.lines_count ?? 0 }}</td>
                 <td class="px-6 py-4 text-right">
                   <a [routerLink]="['/business/inventory', s.id]" class="text-primary-700 font-bold text-base hover:text-primary-800">
-                    Ouvrir →
+                    {{ 'stock.inventory.open' | transloco }}
                   </a>
                 </td>
               </tr>
@@ -160,15 +159,15 @@
 
       @if (lastPage() > 1) {
         <div class="px-6 py-5 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
-          <p class="text-base text-slate-800 font-semibold">Page {{ currentPage() }} sur {{ lastPage() }}</p>
+          <p class="text-base text-slate-800 font-semibold">{{ 'stock.inventory.page_of' | transloco: { page: currentPage(), last: lastPage() } }}</p>
           <div class="flex gap-2">
             <button (click)="load(currentPage() - 1)" [disabled]="currentPage() <= 1"
               class="px-4 py-2.5 rounded-lg border-2 border-slate-300 text-base font-bold text-slate-800 disabled:opacity-50 hover:bg-white bg-white">
-              Précédent
+              {{ 'stock.inventory.previous' | transloco }}
             </button>
             <button (click)="load(currentPage() + 1)" [disabled]="currentPage() >= lastPage()"
               class="px-4 py-2.5 rounded-lg border-2 border-slate-300 text-base font-bold text-slate-800 disabled:opacity-50 hover:bg-white bg-white">
-              Suivant
+              {{ 'stock.inventory.next' | transloco }}
             </button>
           </div>
         </div>

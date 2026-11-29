@@ -1,11 +1,12 @@
 import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe } from '@jsverse/transloco';
 import type { StaffMember, StaffRoleOption } from '../../../models';
 
 @Component({
   selector: 'app-staff-list',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   templateUrl: './staff-list.component.html',
 })
 export class StaffListComponent {

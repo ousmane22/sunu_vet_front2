@@ -8,5 +8,427 @@
     "lead_after": ".",
     "cta_trial": "30-day free trial",
     "cta_demo": "Watch the demo"
+  },
+  "nav": {
+    "home_aria": "SunuVet — home",
+    "main_aria": "Main navigation",
+    "mobile_aria": "Mobile navigation",
+    "menu_aria": "Open or close the menu",
+    "features": "Features",
+    "pricing": "Pricing",
+    "demo": "Demo",
+    "contact": "Contact",
+    "free_trial": "Free trial",
+    "my_account": "My account"
+  },
+  "features": {
+    "eyebrow": "All in one",
+    "title": "Everything you need to",
+    "title_accent": "run your clinic",
+    "lead": "From the first appointment to the final payment, SunuVet brings your daily tools together in one simple interface.",
+    "items": {
+      "vaccination": {
+        "title": "Vaccination records",
+        "description": "Automatic reminders, full history and alerts before every due date."
+      },
+      "consultation": {
+        "title": "Consultations",
+        "description": "Prescriptions, procedures and clinical notes linked to each animal."
+      },
+      "stock": {
+        "title": "Inventory",
+        "description": "Track quantities, batches and expiry dates effortlessly."
+      },
+      "pos": {
+        "title": "Cash register",
+        "description": "Check out quickly and handle partial payments and outstanding balances."
+      },
+      "clients": {
+        "title": "Clients and animals",
+        "description": "Every record, contact detail and medical history in one place."
+      },
+      "reports": {
+        "title": "Reports",
+        "description": "Revenue, unpaid balances and stock: clear, exportable reports."
+      }
+    }
+  },
+  "preview": {
+    "eyebrow": "Preview",
+    "title": "Your clinic at a glance",
+    "lead": "A clear dashboard built for busy clinics: the numbers that matter, right away.",
+    "point_1": "Collections, consultations and stock alerts in real time",
+    "point_2": "Client and animal records always close at hand",
+    "point_3": "Exportable reports to steer your practice",
+    "cta_try": "Try it for free",
+    "cta_pricing": "See pricing"
+  },
+  "ai": {
+    "badge": "AI assistant included",
+    "title": "An assistant that knows your clinic",
+    "lead": "Ask in French or English: SunuVet Assistant analyses your sales, stock and consultations and answers in seconds.",
+    "cta_trial": "Try the assistant",
+    "cta_demo": "Watch the demo",
+    "highlights": {
+      "assistant": {
+        "title": "Answers, not spreadsheets",
+        "text": "Ask about your data in plain language and get answers you can act on."
+      },
+      "writing": {
+        "title": "Write faster",
+        "text": "Clinical notes and owner messages: the assistant drafts, you approve."
+      },
+      "paid_vs_billed": {
+        "title": "Collected or billed?",
+        "text": "The assistant always separates what has been collected from what is still owed."
+      }
+    },
+    "chat_aria": "Preview of a conversation with SunuVet Assistant",
+    "chat_status": "Answers your questions about your clinic",
+    "live": "Live",
+    "chat_question": "How much did we collect today?",
+    "chat_loading": "The assistant is getting ready…",
+    "answer_1_before": "Today you collected",
+    "answer_1_after": "across 14 sales and consultations.",
+    "answer_2_before": "There is still",
+    "answer_2_after": "in outstanding balances to collect."
+  },
+  "pricing": {
+    "title": "Pricing that fits your clinic",
+    "lead": "Simple pricing, no hidden fees. Start with 30 days free.",
+    "load_error": "Unable to load pricing. The plans shown are indicative only.",
+    "popular": "Most popular",
+    "free": "Free",
+    "monthly_equivalent": "That’s {{amount}} F CFA per month",
+    "questions": "Questions about pricing?",
+    "contact_us": "Contact us",
+    "no_plans": "No plans available right now.",
+    "contact_for_pricing": "Request a quote",
+    "features_empty": "Features coming soon",
+    "plans": {
+      "trial": {
+        "name": "Free trial",
+        "description": "30 days to explore SunuVet, no card required."
+      },
+      "monthly": {
+        "name": "Monthly",
+        "description": "Every feature, billed each month."
+      },
+      "yearly": {
+        "name": "Yearly",
+        "description": "Two months free compared with monthly."
+      }
+    },
+    "features": {
+      "trial_full": "Full access for 30 days",
+      "all_features": "All features",
+      "priority_support": "Priority support",
+      "free_training": "Free onboarding"
+    },
+    "cta_free": "Get started",
+    "cta_trial": "Start free trial",
+    "suffix_trial": "for 30 days",
+    "suffix_month": "per month",
+    "suffix_year": "per year"
+  },
+  "testimonials": {
+    "title": "Trusted by clinics",
+    "lead": "They chose SunuVet so they can focus on their patients.",
+    "stars_aria": "Rated 5 out of 5 stars",
+    "disclaimer": "Testimonials from partner clinics. Names and practices used with permission.",
+    "items": {
+      "t1": {
+        "comment": "Since SunuVet, we no longer miss a vaccination reminder and closing the register takes five minutes.",
+        "role": "Director",
+        "business": "Veterinary clinic, Dakar"
+      },
+      "t2": {
+        "comment": "The assistant answers my questions about collections without making me open ten screens.",
+        "role": "Veterinarian",
+        "business": "LAMP-FALL-VET"
+      },
+      "t3": {
+        "comment": "Stock and expiry dates are finally under control. The whole team picked it up in a week.",
+        "role": "Practice manager",
+        "business": "Touba Fall Vet"
+      }
+    }
+  },
+  "contact": {
+    "eyebrow": "Let’s talk about your clinic",
+    "title": "Questions? Get in touch",
+    "lead": "Our team replies within one business day to help you set up SunuVet.",
+    "name": "Full name",
+    "name_placeholder": "Dr. Aminata Diop",
+    "name_required": "Please enter your name.",
+    "email": "Email address",
+    "email_placeholder": "you@clinic.com",
+    "email_invalid": "Invalid email address.",
+    "phone": "Phone",
+    "phone_placeholder": "77 123 45 67",
+    "clinic": "Clinic",
+    "clinic_placeholder": "Your clinic name",
+    "message": "Message",
+    "message_placeholder": "Tell us what you need, how many users you have and your priorities…",
+    "message_required": "Please enter your message.",
+    "honeypot": "Website",
+    "send": "Send message",
+    "sending": "Sending…",
+    "send_another": "Send another message",
+    "sent_title": "Message sent",
+    "sent_text": "Thank you! Our team will get back to you shortly.",
+    "error_generic": "Your message couldn’t be sent. Please try again or reach us on WhatsApp.",
+    "error_rate_limit": "Too many messages sent. Please wait a few minutes and try again.",
+    "whatsapp_text": "Hello SunuVet, I’d like to learn more about managing my clinic."
+  },
+  "contact_modal": {
+    "aria": "Contact us",
+    "title": "Let’s talk about your project",
+    "text": "Leave us your details or contact us directly — we’ll get back to you quickly.",
+    "close": "Close"
+  },
+  "cta": {
+    "title": "Ready to simplify your clinic?",
+    "lead": "Join the veterinary clinics managing consultations, stock and cash flow in one place.",
+    "start": "Start your free trial",
+    "contact": "Talk to our team",
+    "check_trial": "30 days free",
+    "check_support": "Support in French",
+    "check_assistant": "AI assistant included",
+    "footer_blurb": "Practice management software built for veterinary clinics in West Africa.",
+    "col_product": "Product",
+    "col_support": "Support",
+    "col_legal": "Legal",
+    "link_features": "Features",
+    "link_pricing": "Pricing",
+    "link_demo": "Demo",
+    "link_contact": "Contact us",
+    "link_privacy": "Privacy",
+    "link_terms": "Terms of use",
+    "linkedin_aria": "SunuVet on LinkedIn",
+    "rights": "All rights reserved."
+  },
+  "legal": {
+    "back_home": "Back to home",
+    "create_account": "Create an account",
+    "faq": {
+      "title": "Frequently asked questions",
+      "intro": "Everything you need to know before getting started with SunuVet.",
+      "sections": {
+        "start": {
+          "title": "How do I get started?",
+          "p_1": "Create your account with your clinic name, address and contact details. You’ll receive a verification code by email, then you can choose your password.",
+          "p_2": "Once signed in, add your first clients, animals and products. SunuVet is ready to use, with nothing to install."
+        },
+        "trial": {
+          "title": "How does the free trial work?",
+          "p_1": "The trial lasts 30 days and includes every feature, with no card required. At the end, you can choose the plan that suits you; your data is kept."
+        },
+        "users": {
+          "title": "How many users can I add?",
+          "p_1": "You can invite your whole team — veterinarians, assistants and cashiers — and set each person’s access according to their role."
+        },
+        "security": {
+          "title": "Is my data protected?",
+          "p_1": "Your data is hosted on secure servers, backed up regularly and available only to the people you authorise."
+        },
+        "support": {
+          "title": "How can I get help?",
+          "p_1": "Our team replies in French by email and WhatsApp from Monday to Saturday. Remote training is included to help your clinic get up and running."
+        }
+      }
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "intro": "We protect your clinic and client data with the utmost care.",
+      "sections": {
+        "collected": {
+          "title": "Data we collect",
+          "p_1": "We collect the information needed to manage your clinic: user account, clinic contact details, client and animal records, consultations, sales and stock movements."
+        },
+        "usage": {
+          "title": "How we use data",
+          "p_1": "This data is used only to run the service, produce your reports and support you. We never sell it to third parties."
+        },
+        "retention": {
+          "title": "Retention",
+          "p_1": "Your data is kept for the duration of your subscription and then for the legally required period. You can request an export at any time."
+        },
+        "rights": {
+          "title": "Your rights",
+          "p_1": "You can access, correct or delete your data and withdraw your consent. Email contact@sunuvet.com for any request."
+        }
+      }
+    },
+    "terms": {
+      "title": "Terms of use",
+      "intro": "The simple rules that govern the use of SunuVet.",
+      "sections": {
+        "purpose": {
+          "title": "Purpose of the service",
+          "p_1": "SunuVet is practice management software for veterinary clinics. It lets you manage clients, animals, consultations, stock, sales and the cash register."
+        },
+        "account": {
+          "title": "Account and access",
+          "p_1": "You are responsible for keeping your credentials confidential and for actions taken from your account. Tell us immediately if you notice unauthorised access."
+        },
+        "liability": {
+          "title": "Liability",
+          "p_1": "SunuVet makes every effort to keep the service available and secure. Medical decisions and the data entered remain the clinic’s responsibility."
+        },
+        "termination": {
+          "title": "Cancellation",
+          "p_1": "You can cancel your subscription at any time from your workspace or by contacting us. Your data can be exported before the account is closed."
+        }
+      }
+    }
+  },
+  "dash": {
+    "dashboard": "Dashboard",
+    "active": "Live",
+    "greeting": "Hello,",
+    "subtitle": "Here’s what’s happening at your clinic today.",
+    "chart_title": "Collections this week",
+    "recent": "Recent activity",
+    "paid_today": "Collected today",
+    "paid_month": "Collected this month",
+    "logout": "Sign out",
+    "groups": {
+      "sales": "Sales",
+      "care": "Care",
+      "stock": "Stock"
+    },
+    "nav": {
+      "dashboard": "Dashboard",
+      "pos": "Point of sale",
+      "sales_history": "Sales history",
+      "clients": "Clients",
+      "consultations": "Consultations",
+      "medicines": "Medicines"
+    },
+    "stats": {
+      "today_sales": {
+        "label": "Today’s sales",
+        "suffix": "sales"
+      },
+      "today_consultations": {
+        "label": "Today’s consultations",
+        "suffix": "today"
+      },
+      "total_clients": {
+        "label": "Registered clients",
+        "suffix": "in total"
+      },
+      "low_stock_items": {
+        "label": "Stock alerts",
+        "suffix": "items"
+      }
+    },
+    "days": {
+      "d_mon": "Mon",
+      "d_tue": "Tue",
+      "d_wed": "Wed",
+      "d_thu": "Thu",
+      "d_fri": "Fri",
+      "d_sat": "Sat",
+      "d_sun": "Sun"
+    },
+    "activity": {
+      "pos_sale": "Counter sale",
+      "consultation": "Consultation",
+      "stock_alert": "Stock alert",
+      "cart_1842": "Cart #1842",
+      "max_labrador": "Max, Labrador",
+      "amoxicillin": "Amoxicillin"
+    },
+    "time": {
+      "12m": "12 min ago",
+      "1h": "1 hr ago",
+      "2h": "2 hrs ago"
+    },
+    "actions": {
+      "new_sale": "New sale",
+      "consultation": "New consultation",
+      "pos": "Open register",
+      "low_stock": "Low stock"
+    }
+  },
+  "demo": {
+    "banner_badge": "Demo",
+    "banner_text": "Explore SunuVet with sample data. No sign-up required.",
+    "back_home": "Back to site",
+    "free_trial": "Free trial",
+    "interactive_demo": "Interactive demo — {{title}}",
+    "collapse": "Collapse",
+    "menu": "Menu",
+    "tab_dashboard": "Dashboard",
+    "tab_pos": "Sales",
+    "tab_care": "Care",
+    "tab_clients": "Clients",
+    "quick_access": "Quick actions",
+    "pos_eyebrow": "Sales",
+    "pos_title": "Point of sale",
+    "categories": {
+      "antiparasitics": "Antiparasitics",
+      "food": "Food",
+      "antibiotics": "Antibiotics",
+      "accessories": "Accessories",
+      "vaccines": "Vaccines",
+      "hygiene": "Hygiene"
+    },
+    "products": {
+      "antiparasitic": "Dog dewormer",
+      "premium_kibble": "Premium kibble 3 kg",
+      "amoxicillin": "Amoxicillin 250 mg",
+      "collar": "Flea collar",
+      "rabies": "Rabies vaccine",
+      "shampoo": "Dermatological shampoo"
+    },
+    "stock": "Stock: {{count}}",
+    "cart_title": "Cart",
+    "cart_client": "Client: Fatou Ndiaye",
+    "total": "Total",
+    "checkout": "Checkout",
+    "care_eyebrow": "Care",
+    "consultations_title": "Consultations",
+    "consultations_lead": "Today’s consultations, with payment status.",
+    "paid_today_short": "Collected today",
+    "consultations_count": "3 consultations today",
+    "col_client_animal": "Client / animal",
+    "col_reason": "Reason",
+    "col_amount": "Amount",
+    "col_status": "Status",
+    "consultation_rows": {
+      "c1": {
+        "animal": "Bella, dog",
+        "reason": "Annual vaccination",
+        "date": "Today, 9:15 am"
+      },
+      "c2": {
+        "animal": "Milo, cat",
+        "reason": "Limping",
+        "date": "Today, 10:40 am"
+      },
+      "c3": {
+        "animal": "Coco, parrot",
+        "reason": "Health check",
+        "date": "Today, 11:20 am"
+      }
+    },
+    "status": {
+      "paid": "Paid",
+      "partial": "Partial"
+    },
+    "clients_title": "Clients",
+    "clients_lead": "See owners, their animals and balances at a glance.",
+    "animals_one": "{{count}} animal",
+    "animals_other": "{{count}} animals",
+    "last_visit": "Last visit: {{when}}",
+    "balance": "Balance: {{amount}}",
+    "visit": {
+      "today": "today",
+      "yesterday": "yesterday",
+      "mar_12": "12 March"
+    }
   }
 }

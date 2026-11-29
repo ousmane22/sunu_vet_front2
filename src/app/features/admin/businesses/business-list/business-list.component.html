@@ -2,13 +2,13 @@
   <!-- En-tête -->
   <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-6 md:mb-8">
     <div>
-      <p class="text-sm font-medium text-black">Super Admin</p>
+      <p class="text-sm font-medium text-black">{{ 'admin.layout.title' | transloco }}</p>
       <h1 class="text-3xl md:text-4xl font-serif font-bold text-black tracking-tight mt-0.5">
-        Gestion des entreprises
+        {{ 'admin.business_list.title' | transloco }}
       </h1>
       <p class="text-sm text-black mt-2 max-w-xl">
-        Liste complète des entreprises partenaires SunuVet.
-        <span class="font-semibold text-primary-700">{{ totalCount() }}</span> au total.
+        {{ 'admin.business_list.description' | transloco }}
+        <span class="font-semibold text-primary-700">{{ totalCount() }}</span> {{ 'admin.business_list.total_suffix' | transloco }}
       </p>
     </div>
     <button type="button" (click)="openCreate()"
@@ -16,34 +16,34 @@
       <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
       </svg>
-      Ajouter une entreprise
+      {{ 'admin.business_list.add' | transloco }}
     </button>
   </div>
 
   <!-- Mini stats + recherche -->
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4 md:mb-6">
     <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-      <p class="text-[11px] font-bold uppercase tracking-wider text-black">Total</p>
+      <p class="text-[11px] font-bold uppercase tracking-wider text-black">{{ 'admin.business_list.stats.total' | transloco }}</p>
       <p class="text-2xl font-bold text-black tabular-nums mt-1">{{ totalCount() }}</p>
     </div>
     <div class="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 shadow-sm">
-      <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700/70">Actives (page)</p>
+      <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700/70">{{ 'admin.business_list.stats.active' | transloco }}</p>
       <p class="text-2xl font-bold text-emerald-800 tabular-nums mt-1">{{ activeOnPage() }}</p>
     </div>
     <div class="rounded-2xl border border-amber-100 bg-amber-50/50 p-4 shadow-sm">
-      <p class="text-[11px] font-bold uppercase tracking-wider text-amber-700/70">En attente (page)</p>
+      <p class="text-[11px] font-bold uppercase tracking-wider text-amber-700/70">{{ 'admin.business_list.stats.pending' | transloco }}</p>
       <p class="text-2xl font-bold text-amber-800 tabular-nums mt-1">{{ pendingOnPage() }}</p>
     </div>
   </div>
 
   <div class="mb-4">
-    <label class="sr-only" for="business-search">Rechercher</label>
+    <label class="sr-only" for="business-search">{{ 'admin.business_list.search.label' | transloco }}</label>
     <div class="relative max-w-md">
       <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
       </svg>
       <input id="business-search" type="search" [ngModel]="searchQuery()" (ngModelChange)="onSearchChange($event)"
-        placeholder="Rechercher par nom, email, ville…"
+        [placeholder]="'admin.business_list.search.placeholder' | transloco"
         class="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-10 pr-4 text-sm text-black placeholder:text-black focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-none" />
     </div>
   </div>
@@ -66,16 +66,16 @@
           d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
       </svg>
     </div>
-    <h2 class="text-lg font-bold text-black">Aucune entreprise pour le moment</h2>
+    <h2 class="text-lg font-bold text-black">{{ 'admin.business_list.empty.title' | transloco }}</h2>
     <p class="text-sm text-black mt-2 max-w-md mx-auto">
-      Commencez par ajouter votre première clinique ou pharmacie partenaire.
+      {{ 'admin.business_list.empty.text' | transloco }}
     </p>
     <button type="button" (click)="openCreate()"
       class="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-700 transition-colors">
       <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
       </svg>
-      Ajouter une entreprise
+      {{ 'admin.business_list.add' | transloco }}
     </button>
   </div>
   } @else {
@@ -84,12 +84,12 @@
       <table class="min-w-full">
         <thead>
           <tr class="bg-gray-50/80 border-b border-gray-100">
-            <th class="py-3.5 pl-5 pr-3 text-left text-[11px] font-bold uppercase tracking-wider text-black">Entreprise</th>
-            <th class="px-3 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-black hidden md:table-cell">Contact</th>
-            <th class="px-3 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-black hidden lg:table-cell">Type</th>
-            <th class="px-3 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-black hidden sm:table-cell">Ville</th>
-            <th class="px-3 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-black">Statut</th>
-            <th class="py-3.5 pl-3 pr-5 text-right text-[11px] font-bold uppercase tracking-wider text-black">Actions</th>
+            <th class="py-3.5 pl-5 pr-3 text-left text-[11px] font-bold uppercase tracking-wider text-black">{{ 'admin.business_list.table.business' | transloco }}</th>
+            <th class="px-3 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-black hidden md:table-cell">{{ 'admin.business_list.table.contact' | transloco }}</th>
+            <th class="px-3 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-black hidden lg:table-cell">{{ 'admin.business_list.table.type' | transloco }}</th>
+            <th class="px-3 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-black hidden sm:table-cell">{{ 'admin.business_list.table.city' | transloco }}</th>
+            <th class="px-3 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-black">{{ 'admin.business_list.table.status' | transloco }}</th>
+            <th class="py-3.5 pl-3 pr-5 text-right text-[11px] font-bold uppercase tracking-wider text-black">{{ 'admin.business_list.table.actions' | transloco }}</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-100">
@@ -115,7 +115,7 @@
             </td>
             <td class="px-3 py-4 hidden lg:table-cell">
               <span class="inline-flex px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-black">
-                {{ businessTypeLabel(business.business_type) }}
+                {{ businessTypeKey(business.business_type) | transloco }}
               </span>
             </td>
             <td class="px-3 py-4 hidden sm:table-cell">
@@ -125,12 +125,12 @@
               @if (business.is_active) {
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                Active
+                {{ 'admin.business_status.active' | transloco }}
               </span>
               } @else {
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700">
                 <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                En attente
+                {{ 'admin.business_status.pending' | transloco }}
               </span>
               }
             </td>
@@ -139,7 +139,7 @@
                 <button type="button" (click)="connectAsBusiness(business)"
                   [disabled]="!business.is_active || connectingId() === business.id"
                   class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-primary-600 hover:bg-primary-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                  title="Accéder à l'espace entreprise">
+                  [title]="'admin.business_list.action.access_title' | transloco">
                   @if (connectingId() === business.id) {
                   <span class="h-3.5 w-3.5 rounded-full border-2 border-white/40 border-t-white animate-spin"></span>
                   } @else {
@@ -148,11 +148,11 @@
                       d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
                   </svg>
                   }
-                  Accéder
+                  {{ 'admin.business_list.action.access' | transloco }}
                 </button>
                 <button type="button" (click)="toggleStatus(business)"
                   class="p-2 rounded-lg text-black hover:bg-white hover:text-primary-700 border border-transparent hover:border-gray-200 transition-colors"
-                  [title]="business.is_active ? 'Désactiver' : 'Activer'">
+                  [title]="(business.is_active ? 'admin.business_list.action.deactivate' : 'admin.business_list.action.activate') | transloco">
                   @if (business.is_active) {
                   <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -164,14 +164,14 @@
                   </svg>
                   }
                 </button>
-                <button type="button" (click)="openEdit(business)" title="Modifier"
+                <button type="button" (click)="openEdit(business)" [title]="'admin.business_list.action.edit' | transloco"
                   class="p-2 rounded-lg text-black hover:bg-white hover:text-primary-700 border border-transparent hover:border-gray-200 transition-colors">
                   <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round"
                       d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                   </svg>
                 </button>
-                <button type="button" (click)="askDelete(business)" title="Supprimer l'entreprise" aria-label="Supprimer l'entreprise"
+                <button type="button" (click)="askDelete(business)" [title]="'admin.business_list.action.delete' | transloco" [attr.aria-label]="'admin.business_list.action.delete' | transloco"
                   class="p-2 rounded-lg text-black hover:bg-red-50 hover:text-red-600 border border-transparent hover:border-red-100 transition-colors">
                   <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -180,7 +180,7 @@
                 </button>
                 <a [routerLink]="['/super-admin/businesses', business.id]"
                   class="p-2 rounded-lg text-primary-600 hover:bg-primary-50 border border-transparent hover:border-primary-100 transition-colors"
-                  title="Voir détails">
+                  [title]="'admin.business_list.action.details' | transloco">
                   <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                   </svg>
@@ -191,7 +191,7 @@
           } @empty {
           <tr>
             <td colspan="6" class="px-5 py-12 text-center text-sm text-black">
-              Aucun résultat pour « {{ searchQuery() }} ».
+              {{ 'admin.business_list.no_results' | transloco: { query: searchQuery() } }}
             </td>
           </tr>
           }
@@ -203,20 +203,20 @@
     @if (paginator.last_page > 1) {
     <div class="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-gray-100 px-5 py-4 bg-gray-50/50">
       <p class="text-sm text-black">
-        Page <span class="font-semibold text-black">{{ paginator.current_page }}</span>
-        sur <span class="font-semibold text-black">{{ paginator.last_page }}</span>
-        · {{ paginator.total }} entreprise{{ paginator.total > 1 ? 's' : '' }}
+        {{ 'admin.business_list.pagination.page' | transloco }} <span class="font-semibold text-black">{{ paginator.current_page }}</span>
+        {{ 'admin.business_list.pagination.of' | transloco }} <span class="font-semibold text-black">{{ paginator.last_page }}</span>
+        · {{ paginator.total }} {{ (paginator.total > 1 ? 'admin.business_list.pagination.businesses_other' : 'admin.business_list.pagination.businesses_one') | transloco }}
       </p>
       <nav class="inline-flex rounded-xl border border-gray-200 overflow-hidden bg-white shadow-sm">
         <button type="button" [disabled]="paginator.current_page === 1"
           (click)="loadBusinesses(paginator.current_page - 1)"
           class="px-3 py-2 text-sm font-medium text-black hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed">
-          Précédent
+          {{ 'admin.business_list.pagination.previous' | transloco }}
         </button>
         <button type="button" [disabled]="paginator.current_page === paginator.last_page"
           (click)="loadBusinesses(paginator.current_page + 1)"
           class="px-3 py-2 text-sm font-medium text-black hover:bg-gray-50 border-l border-gray-200 disabled:opacity-40 disabled:cursor-not-allowed">
-          Suivant
+          {{ 'admin.business_list.pagination.next' | transloco }}
         </button>
       </nav>
     </div>

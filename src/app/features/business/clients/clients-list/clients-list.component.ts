@@ -2,6 +2,7 @@ import { Component, inject, signal, OnInit, computed } from '@angular/core';
 import { persistSignal, persistControl } from '../../../../core/utils/view-state.util';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormControl } from '@angular/forms';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { FormatPricePipe } from '../../../../core/pipes';
 import { ClientService } from '../../services/client.service';
@@ -23,12 +24,14 @@ import { PaginationComponent } from '../../../../shared/components';
     ClientFormModalComponent,
     ClientDetailSlideComponent,
     PaginationComponent,
+    TranslocoPipe,
   ],
   templateUrl: './clients-list.component.html',
 })
 export class ClientsListComponent implements OnInit {
   private clientService = inject(ClientService);
   private dialog = inject(SunuDialogService);
+  private t = inject(TranslocoService);
 
   clients = signal<Client[]>([]);
   isLoading = signal(true);
@@ -121,9 +124,9 @@ export class ClientsListComponent implements OnInit {
 
   async deleteClient(c: Client): Promise<void> {
     const confirmed = await this.dialog.confirm(this.t.translate('clinic.clients.delete_confirm', { name: c.name }), {
-      title: 'Supprimer le client',
+      title: this.t.translate('ops.clients.delete_title'),
       destructive: true,
-      confirmText: 'Supprimer',
+      confirmText: this.t.translate('common.delete'),
     });
     if (!confirmed) return;
 
@@ -133,9 +136,9 @@ export class ClientsListComponent implements OnInit {
         if (this.detailsClientId() === c.id) this.closeDetails();
       },
       error: async (err) => {
-        await this.dialog.alert(err.error?.message ?? 'Erreur lors de la suppression.', {
+        await this.dialog.alert(err.error?.message ?? this.t.translate('ops.clients.delete_error'), {
           type: 'danger',
-          title: 'Erreur',
+          title: this.t.translate('ops.clients.error_title'),
         });
       },
     });
@@ -186,9 +189,9 @@ export class ClientsListComponent implements OnInit {
         this.loadClients();
       },
       error: async (err) => {
-        await this.dialog.alert(err.error?.message ?? 'Erreur paiement.', {
+        await this.dialog.alert(err.error?.message ?? this.t.translate('ops.clients.payment_error'), {
           type: 'danger',
-          title: 'Erreur',
+          title: this.t.translate('ops.clients.error_title'),
         });
         this.isSubmittingPayment.set(false);
       },

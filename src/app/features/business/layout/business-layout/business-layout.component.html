@@ -16,7 +16,7 @@
       sidebarOpen() ? 'w-64 translate-x-0' : 'w-20 -translate-x-full md:translate-x-0'
     ]">
     <div class="h-14 flex items-center justify-center border-b border-primary-800 px-4 shrink-0 relative flex-col">
-      <img src="assets/images/logo_vet.png" alt="SunuVet Logo"
+      <img src="assets/images/logo_vet.png" [alt]="'shell.layout.logo_alt' | transloco"
         class="h-10 object-contain brightness-0 invert opacity-90 transition-all duration-300 transform"
         [ngClass]="sidebarOpen() ? 'scale-100 opacity-100' : 'scale-0 opacity-0 absolute'">
       <svg *ngIf="!sidebarOpen()" class="w-8 h-8 absolute text-primary-200 transition-opacity duration-300" fill="none"

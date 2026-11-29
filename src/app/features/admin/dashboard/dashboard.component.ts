@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 import { AuthService } from '../../auth/services/auth.service';
 import { DashboardService } from '../services/dashboard.service';
@@ -16,6 +17,7 @@ import { FormatPricePipe } from '../../../core/pipes';
   imports: [
     CommonModule,
     RouterLink,
+    TranslocoPipe,
     StatCardComponent,
     SuperAdminRevenueChartComponent,
     SuperAdminBusinessesChartComponent,
@@ -33,15 +35,15 @@ export class DashboardComponent {
   stats = toSignal(this.dashboardService.getStats());
 
   readonly quickActions = [
-    { label: 'Entreprises', route: '/super-admin/businesses' },
-    { label: 'Revenus', route: '/super-admin/revenue' },
-    { label: 'Paramètres', route: '/super-admin/settings' },
+    { labelKey: 'admin.layout.nav.businesses', route: '/super-admin/businesses' },
+    { labelKey: 'admin.layout.nav.revenue', route: '/super-admin/revenue' },
+    { labelKey: 'admin.layout.nav.settings', route: '/super-admin/settings' },
   ];
 
-  getGreeting(): string {
+  greetingKey(): string {
     const hour = new Date().getHours();
-    if (hour < 12) return 'Bonjour';
-    if (hour < 18) return 'Bon après-midi';
-    return 'Bonsoir';
+    if (hour < 12) return 'admin.dashboard.greeting.morning';
+    if (hour < 18) return 'admin.dashboard.greeting.afternoon';
+    return 'admin.dashboard.greeting.evening';
   }
 }

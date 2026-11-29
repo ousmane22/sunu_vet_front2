@@ -4,8 +4,8 @@
 
         <div class="bg-gradient-to-r from-primary-600 to-primary-800 px-8 py-5 flex items-center justify-between">
             <div>
-                <h2 class="text-lg font-bold text-white">{{ isEditMode ? 'Modifier le Paiement' : 'Enregistrer un Paiement' }}</h2>
-                <p class="text-primary-200 text-sm">{{ isEditMode ? 'Modifiez les détails de la transaction' : 'Saisissez les détails de la transaction' }}</p>
+                <h2 class="text-lg font-bold text-white">{{ (isEditMode ? 'admin.payment_modal.title.edit' : 'admin.payment_modal.title.create') | transloco }}</h2>
+                <p class="text-primary-200 text-sm">{{ (isEditMode ? 'admin.payment_modal.subtitle.edit' : 'admin.payment_modal.subtitle.create') | transloco }}</p>
             </div>
             <button (click)="cancel()" class="text-white/70 hover:text-white p-1 rounded-lg transition-colors">
                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -18,40 +18,40 @@
 
             <!-- Subscription select -->
             <div>
-                <label class="block text-sm font-semibold text-black mb-1.5">Abonnement concerné <span
+                <label class="block text-sm font-semibold text-black mb-1.5">{{ 'admin.payment_modal.subscription' | transloco }} <span
                         class="text-red-500">*</span></label>
                 <select formControlName="subscription_id"
                     [disabled]="isEditMode"
                     class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
                     [class.border-red-400]="f.subscription_id.invalid && f.subscription_id.touched">
-                    <option [value]="null">— Choisir un abonnement —</option>
+                    <option [value]="null">{{ 'admin.payment_modal.subscription_placeholder' | transloco }}</option>
                     <option *ngFor="let sub of subscriptions()" [value]="sub.id">
                         {{ sub.plan?.name }} ({{ sub.starts_at | date:'dd/MM/yy' }} → {{ sub.ends_at | date:'dd/MM/yy'
                         }})
                     </option>
                 </select>
                 <p *ngIf="f.subscription_id.invalid && f.subscription_id.touched" class="mt-1 text-xs text-red-500">
-                    Sélectionnez un abonnement.</p>
+                    {{ 'admin.payment_modal.subscription_required' | transloco }}</p>
             </div>
 
             <!-- Amount + Method -->
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-sm font-semibold text-black mb-1.5">Montant (XOF) <span
+                    <label class="block text-sm font-semibold text-black mb-1.5">{{ 'admin.payment_modal.amount' | transloco }} <span
                             class="text-red-500">*</span></label>
-                    <input formControlName="amount" type="number" placeholder="15000"
+                    <input formControlName="amount" type="number" [placeholder]="'admin.payment_modal.amount_placeholder' | transloco"
                         class="w-full px-4 py-2.5 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 transition"
                         [class.border-red-400]="f.amount.invalid && f.amount.touched"
                         [class.border-gray-300]="!(f.amount.invalid && f.amount.touched)">
                 </div>
                 <div>
-                    <label class="block text-sm font-semibold text-black mb-1.5">Méthode <span
+                    <label class="block text-sm font-semibold text-black mb-1.5">{{ 'admin.payment_modal.method' | transloco }} <span
                             class="text-red-500">*</span></label>
                     <select formControlName="payment_method"
                         class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                         [class.border-red-400]="f.payment_method.invalid && f.payment_method.touched">
-                        <option value="">— Choisir —</option>
-                        <option *ngFor="let m of paymentMethods" [value]="m">{{ m }}</option>
+                        <option value="">{{ 'admin.payment_modal.method_placeholder' | transloco }}</option>
+                        <option *ngFor="let m of paymentMethods" [value]="m.value">{{ m.key ? (m.key | transloco) : m.value }}</option>
                     </select>
                 </div>
             </div>
@@ -59,27 +59,27 @@
             <!-- Date + Status -->
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-sm font-semibold text-black mb-1.5">Date du paiement <span
+                    <label class="block text-sm font-semibold text-black mb-1.5">{{ 'admin.payment_modal.date' | transloco }} <span
                             class="text-red-500">*</span></label>
                     <input formControlName="paid_at" type="date"
                         class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
                 </div>
                 <div>
-                    <label class="block text-sm font-semibold text-black mb-1.5">Statut</label>
+                    <label class="block text-sm font-semibold text-black mb-1.5">{{ 'admin.payment_modal.status' | transloco }}</label>
                     <select formControlName="status"
                         class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
-                        <option value="completed">Complété</option>
-                        <option value="pending">En attente</option>
-                        <option value="failed">Échoué</option>
+                        <option value="completed">{{ 'admin.payment_status.completed' | transloco }}</option>
+                        <option value="pending">{{ 'admin.payment_status.pending' | transloco }}</option>
+                        <option value="failed">{{ 'admin.payment_status.failed' | transloco }}</option>
                     </select>
                 </div>
             </div>
 
             <!-- Transaction ID -->
             <div>
-                <label class="block text-sm font-semibold text-black mb-1.5">ID Transaction (optionnel)</label>
+                <label class="block text-sm font-semibold text-black mb-1.5">{{ 'admin.payment_modal.transaction_id' | transloco }}</label>
                 <input formControlName="transaction_id" type="text"
-                    placeholder="Laissez vide pour générer automatiquement"
+                    [placeholder]="'admin.payment_modal.transaction_placeholder' | transloco"
                     class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
             </div>
 
@@ -90,7 +90,7 @@
             <!-- Actions -->
             <div class="flex justify-between pt-2">
                 <button type="button" (click)="cancel()"
-                    class="border border-gray-300 text-black px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition">Annuler</button>
+                    class="border border-gray-300 text-black px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition">{{ 'admin.payment_modal.actions.cancel' | transloco }}</button>
                 <button type="submit" [disabled]="isSubmitting"
                     class="bg-primary-600 hover:bg-primary-700 disabled:opacity-60 text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center space-x-2">
                     <svg *ngIf="isSubmitting" class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
@@ -99,7 +99,9 @@
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z">
                         </path>
                     </svg>
-                    <span>{{ isSubmitting ? (isEditMode ? 'Modification...' : 'Enregistrement...') : (isEditMode ? 'Modifier le paiement' : 'Enregistrer le paiement') }}</span>
+                    <span>{{ (isSubmitting
+                        ? (isEditMode ? 'admin.payment_modal.actions.saving_edit' : 'admin.payment_modal.actions.saving_create')
+                        : (isEditMode ? 'admin.payment_modal.actions.edit' : 'admin.payment_modal.actions.create')) | transloco }}</span>
                 </button>
             </div>
         </form>

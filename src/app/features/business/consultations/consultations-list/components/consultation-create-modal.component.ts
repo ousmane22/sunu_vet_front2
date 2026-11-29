@@ -2,12 +2,14 @@ import { Component, inject, signal, OnInit, computed, OnDestroy, output, input, 
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators, FormControl } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { LanguageService } from '../../../../../core/i18n/language.service';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 import { ConsultationService } from '../../../services/consultation.service';
 import { ClientService } from '../../../services/client.service';
 import { AnimalService } from '../../../services/animal.service';
 import { AnimalSpeciesService } from '../../../services/animal-species.service';
-import { FormatPricePipe } from '../../../../../core/pipes';
+import { FormatPricePipe, RefLabelPipe } from '../../../../../core/pipes';
 import type { Animal, AnimalDetail, Client, AnimalSpecies, Consultation } from '../../../models';
 import { AiTextAssistBtnComponent } from '../../../shared/components/ai-text-assist-btn/ai-text-assist-btn.component';
 import type { ConsultationAiContext, ConsultationAiField } from '../../../models/consultation-ai.types';
@@ -20,7 +22,7 @@ import { CurrencySymbolPipe } from '../../../../../core/pipes/currency-symbol.pi
 @Component({
   selector: 'app-consultation-create-modal',
   standalone: true,
-  imports: [CurrencySymbolPipe, PaymentMethodRadiosComponent, CommonModule, ReactiveFormsModule, FormatPricePipe, AiTextAssistBtnComponent],
+  imports: [CurrencySymbolPipe, PaymentMethodRadiosComponent, CommonModule, ReactiveFormsModule, FormatPricePipe, RefLabelPipe, AiTextAssistBtnComponent, TranslocoPipe],
   templateUrl: './consultation-create-modal.component.html',
 })
 export class ConsultationCreateModalComponent implements OnInit, OnDestroy {
@@ -35,6 +37,8 @@ export class ConsultationCreateModalComponent implements OnInit, OnDestroy {
   private animalSpeciesService = inject(AnimalSpeciesService);
   private fb       = inject(FormBuilder);
   private destroy$ = new Subject<void>();
+  private t = inject(TranslocoService);
+  private i18n = inject(LanguageService);
 
   /** Null = création / objet = édition (nom distinct de l’output pour le typage strict du template). */
   editingConsultation = input<Consultation | null>(null);
@@ -46,9 +50,12 @@ export class ConsultationCreateModalComponent implements OnInit, OnDestroy {
   saved = output<Consultation>();
 
   isEditMode = computed(() => !!this.editingConsultation());
-  modalTitle = computed(() =>
-    this.isEditMode() ? `Modifier consultation #${this.editingConsultation()!.id}` : 'Nouvelle consultation'
-  );
+  modalTitle = computed(() => {
+    this.i18n.lang();
+    return this.isEditMode()
+      ? this.t.translate('clinic.consultations.form.title_edit', { id: this.editingConsultation()!.id })
+      : this.t.translate('clinic.consultations.form.title_new');
+  });
 
   isSubmitting  = signal(false);
   errorMessage  = signal<string | null>(null);
@@ -241,7 +248,7 @@ export class ConsultationCreateModalComponent implements OnInit, OnDestroy {
 
   applyAiText(field: ConsultationAiField, text: string): void {
     this.form.patchValue({ [field]: text });
-    this.aiNotice.set({ type: 'success', text: 'Texte proposé — vérifiez avant enregistrement.' });
+    this.aiNotice.set({ type: 'success', text: this.t.translate('clinic.consultations.form.ai_suggestion') });
   }
 
   onAiFailed(message: string): void {
@@ -249,7 +256,7 @@ export class ConsultationCreateModalComponent implements OnInit, OnDestroy {
   }
 
   displayAnimalName(a: Animal): string {
-    return animalDisplayName(a);
+    return animalDisplayName(a, this.t.translate.bind(this.t));
   }
 
   openCreateClient(): void {
@@ -273,7 +280,7 @@ export class ConsultationCreateModalComponent implements OnInit, OnDestroy {
     const val = this.createClientForm.value;
     this.clientService.create({ name: val.name ?? '', phone: val.phone || undefined, email: val.email || undefined }).subscribe({
       next:  res => { this.selectClient(res.data); this.isCreatingClient.set(false); this.showCreateClient.set(false); this.createClientForm.reset(); },
-      error: err => { this.createClientError.set(err.error?.message ?? err.error?.errors?.name?.[0] ?? 'Erreur lors de la création.'); this.isCreatingClient.set(false); },
+      error: err => { this.createClientError.set(err.error?.message ?? err.error?.errors?.name?.[0] ?? this.t.translate('clinic.common.error_creation')); this.isCreatingClient.set(false); },
     });
   }
 
@@ -303,7 +310,7 @@ export class ConsultationCreateModalComponent implements OnInit, OnDestroy {
 
   private submitCreate(): void {
     if (this.amountDue() > 0 && !this.selectedClient()) {
-      this.errorMessage.set('Sélectionnez ou créez un client pour enregistrer un crédit partiel ou différé.');
+      this.errorMessage.set(this.t.translate('clinic.consultations.form.client_required_credit'));
       return;
     }
     const v = this.form.getRawValue();
@@ -316,7 +323,7 @@ export class ConsultationCreateModalComponent implements OnInit, OnDestroy {
       ...this.buildMedicalPayload(v),
     }).subscribe({
       next:  (res) => { this.isSubmitting.set(false); this.saved.emit(res.data); },
-      error: err => { this.isSubmitting.set(false); this.errorMessage.set(err.error?.message ?? 'Erreur lors de l\'enregistrement.'); },
+      error: err => { this.isSubmitting.set(false); this.errorMessage.set(err.error?.message ?? this.t.translate('clinic.common.error_save')); },
     });
   }
 
@@ -340,7 +347,7 @@ export class ConsultationCreateModalComponent implements OnInit, OnDestroy {
     this.isSubmitting.set(true);
     this.consultationService.update(c.id, payload).subscribe({
       next:  res => { this.isSubmitting.set(false); this.saved.emit(res.data); },
-      error: err => { this.isSubmitting.set(false); this.errorMessage.set(err.error?.message ?? 'Erreur lors de la mise à jour.'); },
+      error: err => { this.isSubmitting.set(false); this.errorMessage.set(err.error?.message ?? this.t.translate('clinic.consultations.form.update_error')); },
     });
   }
 }

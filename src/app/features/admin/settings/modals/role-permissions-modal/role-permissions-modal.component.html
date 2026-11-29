@@ -12,10 +12,10 @@
       <div class="flex items-start justify-between mb-6">
         <div>
           <h3 class="text-xl font-bold text-black">
-            Gérer les permissions
+            {{ 'admin.permissions_modal.title' | transloco }}
           </h3>
           <p class="mt-1 text-sm text-black">
-            Rôle : <span class="font-semibold text-black">{{ role().name }}</span>
+            {{ 'admin.permissions_modal.role' | transloco }} <span class="font-semibold text-black">{{ role().name }}</span>
           </p>
         </div>
         <button
@@ -34,7 +34,7 @@
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <span>{{ selectedPermissionNames().length }} permission(s) sélectionnée(s)</span>
+          <span>{{ (selectedPermissionNames().length > 1 ? 'admin.permissions_modal.selected_other' : 'admin.permissions_modal.selected_one') | transloco: { count: selectedPermissionNames().length } }}</span>
         </div>
       </div>
 
@@ -61,7 +61,7 @@
         }
         @if (allPermissions().length === 0) {
           <div class="px-4 py-8 text-center text-sm text-black">
-            Aucune permission disponible
+            {{ 'admin.permissions_modal.empty' | transloco }}
           </div>
         }
       </div>
@@ -73,7 +73,7 @@
           (click)="close()"
           [disabled]="isSaving()"
           class="px-5 py-2.5 text-sm font-medium text-black bg-white border border-gray-300 rounded-xl hover:bg-gray-50 transition-colors disabled:opacity-50">
-          Annuler
+          {{ 'admin.permissions_modal.actions.cancel' | transloco }}
         </button>
         <button
           type="button"
@@ -85,9 +85,9 @@
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
             </svg>
-            <span>Enregistrement...</span>
+            <span>{{ 'admin.permissions_modal.actions.saving' | transloco }}</span>
           } @else {
-            <span>Enregistrer</span>
+            <span>{{ 'admin.permissions_modal.actions.save' | transloco }}</span>
           }
         </button>
       </div>

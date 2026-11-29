@@ -1,7 +1,9 @@
-import { Component, input, output, computed } from '@angular/core';
+import { Component, inject, input, output, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { FormatPricePipe, FormatDatePipe } from '../../../../../core/pipes';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { LanguageService } from '../../../../../core/i18n/language.service';
+import { FormatPricePipe, FormatDatePipe, RefLabelPipe } from '../../../../../core/pipes';
 import { DetailSlideOverComponent } from '../../../../../shared/components/detail-slide-over/detail-slide-over.component';
 import type { Consultation } from '../../../models';
 import { animalDisplayName } from '../../../utils/animal-display.util';
@@ -9,7 +11,7 @@ import { animalDisplayName } from '../../../utils/animal-display.util';
 @Component({
   selector: 'app-consultation-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormatPricePipe, FormatDatePipe, DetailSlideOverComponent],
+  imports: [CommonModule, RouterLink, FormatPricePipe, FormatDatePipe, RefLabelPipe, DetailSlideOverComponent, TranslocoPipe],
   templateUrl: './consultation-detail.component.html',
 })
 export class ConsultationDetailComponent {
@@ -24,14 +26,22 @@ export class ConsultationDetailComponent {
   addPayment = output<Consultation>();
   cancel     = output<Consultation>();
 
+  private t = inject(TranslocoService);
+  private i18n = inject(LanguageService);
+
   open = computed(() => !!this.consultation() || this.loading());
-  detailTitle = computed(() => this.consultation() ? `Consultation #${this.consultation()!.id}` : '');
+  detailTitle = computed(() => {
+    this.i18n.lang();
+    return this.consultation()
+      ? this.t.translate('clinic.consultations.detail.title', { id: this.consultation()!.id })
+      : '';
+  });
 
   getStatusLabel(status: string): string {
     switch (status) {
-      case 'completed': return 'Réglée';
-      case 'partial': return 'Partiel';
-      case 'cancelled': return 'Annulée';
+      case 'completed': return 'clinic.common.status_completed';
+      case 'partial': return 'clinic.common.status_partial';
+      case 'cancelled': return 'clinic.common.status_cancelled';
       default: return status;
     }
   }
@@ -46,6 +56,6 @@ export class ConsultationDetailComponent {
   }
 
   displayAnimalName(animal: NonNullable<Consultation['animal']>): string {
-    return animalDisplayName(animal);
+    return animalDisplayName(animal, this.t.translate.bind(this.t));
   }
 }

@@ -1,11 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { OnboardingService } from '../../../core/services/onboarding.service';
 
 @Component({
   selector: 'app-welcome-onboarding-modal',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   templateUrl: './welcome-onboarding-modal.component.html',
 })
 export class WelcomeOnboardingModalComponent {

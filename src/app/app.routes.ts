@@ -151,6 +151,8 @@ export const routes: Routes = [
     path: 'super-admin',
     canActivate: [authGuard, superAdminGuard],
     canActivateChild: [authGuard, superAdminGuard],
+    // Textes du super-admin : public/i18n/admin/{fr,en}.json
+    providers: [provideTranslocoScope('admin')],
     loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES),
   },
   {

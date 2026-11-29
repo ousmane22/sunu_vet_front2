@@ -1,12 +1,16 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
+import { getActiveLocale } from '../utils/format.util';
 
 export interface PhoneCountry {
     code: string;
     dialCode: string;
     flag: string;
     flagUrl: string;
+    /** Nom localisé affiché dans la langue active. */
     name: string;
+    /** Nom d'origine (français), utilisé comme valeur stable enregistrée. */
+    rawName?: string;
 }
 
 const DEFAULT_COUNTRY_CODE = 'SN';
@@ -109,22 +113,33 @@ function cca2ToFlagEmoji(cca2: string): string {
     return String.fromCodePoint(a, b);
 }
 
-const ALL_COUNTRIES: PhoneCountry[] = RAW_COUNTRIES.map((c) => ({
-    code: c.code,
-    dialCode: c.dialCode,
-    flag: cca2ToFlagEmoji(c.code),
-    flagUrl: `${FLAG_CDN}/${c.code.toLowerCase()}.png`,
-    name: c.name,
-}));
-
 @Injectable({ providedIn: 'root' })
 export class RestCountriesService {
     getPhoneCountries(defaultFirstCode: string = DEFAULT_COUNTRY_CODE): Observable<PhoneCountry[]> {
-        const countries = [...ALL_COUNTRIES].sort((a, b) => {
+        const locale = getActiveLocale();
+        const display = (() => {
+            try {
+                return new Intl.DisplayNames([locale], { type: 'region' });
+            } catch {
+                return null;
+            }
+        })();
+
+        const countries = RAW_COUNTRIES.map((c) => ({
+            code: c.code,
+            dialCode: c.dialCode,
+            flag: cca2ToFlagEmoji(c.code),
+            flagUrl: `${FLAG_CDN}/${c.code.toLowerCase()}.png`,
+            name: display?.of(c.code) ?? c.name,
+            rawName: c.name,
+        }));
+
+        countries.sort((a, b) => {
             if (a.code === defaultFirstCode) return -1;
             if (b.code === defaultFirstCode) return 1;
-            return a.name.localeCompare(b.name);
+            return a.name.localeCompare(b.name, locale);
         });
+
         return of(countries);
     }
 }

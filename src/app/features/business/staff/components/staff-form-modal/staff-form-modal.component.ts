@@ -1,12 +1,13 @@
 import { Component, input, output, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import type { StaffMember, StaffRoleOption } from '../../../models';
 
 @Component({
   selector: 'app-staff-form-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslocoPipe],
   templateUrl: './staff-form-modal.component.html',
 })
 export class StaffFormModalComponent {

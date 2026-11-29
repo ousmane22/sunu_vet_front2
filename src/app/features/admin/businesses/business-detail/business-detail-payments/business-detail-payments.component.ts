@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BusinessService } from '../../../services/business.service';
 import { ModalService } from '../../../../../core/services/modal.service';
 import { Business, SubscriptionPayment } from '../../../models';
@@ -13,14 +14,14 @@ const M_PAY_EDIT = 'business-pay-edit';
 @Component({
   selector: 'app-business-detail-payments',
   standalone: true,
-  imports: [CommonModule, PaymentModalComponent],
+  imports: [CommonModule, TranslocoPipe, PaymentModalComponent],
   templateUrl: './business-detail-payments.component.html',
 })
 export class BusinessDetailPaymentsComponent {
-  methodLabel = subscriptionPaymentLabel;
   private businessService = inject(BusinessService);
   modalService = inject(ModalService);
   private dialog = inject(SunuDialogService);
+  private t = inject(TranslocoService);
 
   business = input.required<Business>();
   refreshed = output<void>();
@@ -52,17 +53,34 @@ export class BusinessDetailPaymentsComponent {
   }
 
   async deletePayment(payment: SubscriptionPayment) {
-    const confirmed = await this.dialog.confirm('Supprimer ce paiement définitivement ?', {
-      title: 'Supprimer le paiement',
-      destructive: true,
-      confirmText: 'Supprimer',
-    });
+    const confirmed = await this.dialog.confirm(
+      this.t.translate('admin.payments.delete_confirm'),
+      {
+        title: this.t.translate('admin.payments.delete_title'),
+        destructive: true,
+        confirmText: this.t.translate('admin.payments.delete'),
+      },
+    );
     if (!confirmed) return;
 
     const business = this.business();
     this.businessService.deletePayment(business.id, payment.subscription_id, payment.id).subscribe({
       next: () => this.refreshed.emit(),
     });
+  }
+
+  /** Libellé lisible du mode de paiement : les moyens génériques sont traduits, les marques restent telles quelles. */
+  methodLabel(code: string | null | undefined): string {
+    const generic = ['card', 'cash', 'bank_transfer'];
+    if (code && generic.includes(code.toLowerCase())) {
+      return this.t.translate(`admin.payment_methods.${code.toLowerCase()}`);
+    }
+    return subscriptionPaymentLabel(code, this.t.translate.bind(this.t));
+  }
+
+  /** Clé de libellé d'un statut de paiement (valeur technique inchangée côté API). */
+  paymentStatusKey(status: string): string {
+    return ['completed', 'pending', 'failed'].includes(status) ? `admin.payment_status.${status}` : status;
   }
 }
 

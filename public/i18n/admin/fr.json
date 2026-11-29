@@ -1,0 +1,539 @@
+{
+  "layout": {
+    "title": "Super Admin",
+    "platform": "Super Admin · Plateforme SunuVet",
+    "toggle_nav": "Afficher ou masquer le menu",
+    "profile": "Profil",
+    "logout": "Déconnexion",
+    "nav": {
+      "dashboard": "Vue d'ensemble",
+      "businesses": "Entreprises",
+      "revenue": "Revenu",
+      "settings": "Paramètres"
+    }
+  },
+  "dashboard": {
+    "greeting": {
+      "morning": "Bonjour",
+      "afternoon": "Bon après-midi",
+      "evening": "Bonsoir"
+    },
+    "stats": {
+      "active_businesses": "Entreprises actives",
+      "users": "Utilisateurs",
+      "pending": "En attente",
+      "pending_suffix": "validation",
+      "total": "Actives + en attente"
+    },
+    "revenue": {
+      "month": "Revenu ce mois",
+      "year": "Revenu cette année"
+    },
+    "chart": {
+      "revenue": {
+        "title": "Revenus plateforme",
+        "subtitle": "7 derniers jours",
+        "note": "Abonnements encaissés",
+        "dataset": "Revenu"
+      },
+      "businesses": {
+        "title": "Croissance",
+        "subtitle": "Nouvelles entreprises",
+        "note": "6 derniers mois",
+        "dataset": "Entreprises"
+      }
+    },
+    "recent": {
+      "title": "Dernières entreprises",
+      "subtitle": "Inscriptions récentes",
+      "view_all": "Voir tout →",
+      "empty": "Aucune entreprise enregistrée."
+    },
+    "quick_access": "Accès rapide"
+  },
+  "business_status": {
+    "active": "Active",
+    "pending": "En attente"
+  },
+  "user_status": {
+    "active": "Actif",
+    "inactive": "Inactif"
+  },
+  "plan_status": {
+    "active": "Actif",
+    "inactive": "Inactif"
+  },
+  "subscription_status": {
+    "active": "Actif",
+    "trial": "Essai (statut technique)",
+    "past_due": "Impayé / en retard",
+    "cancelled": "Annulé",
+    "expired": "Expiré"
+  },
+  "payment_status": {
+    "completed": "Complété",
+    "pending": "En attente",
+    "failed": "Échoué"
+  },
+  "payment_source": {
+    "online": "En ligne",
+    "manual": "Manuel"
+  },
+  "business_type": {
+    "vet_clinic": "Clinique vétérinaire"
+  },
+  "countries": {
+    "senegal": "Sénégal",
+    "cote_divoire": "Côte d'Ivoire",
+    "mali": "Mali",
+    "guinea": "Guinée",
+    "mauritania": "Mauritanie",
+    "gambia": "Gambie"
+  },
+  "business_list": {
+    "title": "Gestion des entreprises",
+    "description": "Liste complète des entreprises partenaires SunuVet.",
+    "total_suffix": "au total.",
+    "add": "Ajouter une entreprise",
+    "stats": {
+      "total": "Total",
+      "active": "Actives (page)",
+      "pending": "En attente (page)"
+    },
+    "search": {
+      "label": "Rechercher",
+      "placeholder": "Rechercher par nom, email, ville…"
+    },
+    "empty": {
+      "title": "Aucune entreprise pour le moment",
+      "text": "Commencez par ajouter votre première clinique ou pharmacie partenaire."
+    },
+    "table": {
+      "business": "Entreprise",
+      "contact": "Contact",
+      "type": "Type",
+      "city": "Ville",
+      "status": "Statut",
+      "actions": "Actions"
+    },
+    "action": {
+      "access": "Accéder",
+      "access_title": "Accéder à l'espace entreprise",
+      "activate": "Activer",
+      "deactivate": "Désactiver",
+      "edit": "Modifier",
+      "delete": "Supprimer l'entreprise",
+      "details": "Voir détails"
+    },
+    "no_results": "Aucun résultat pour « {{query}} ».",
+    "pagination": {
+      "page": "Page",
+      "of": "sur",
+      "businesses_one": "entreprise",
+      "businesses_other": "entreprises",
+      "previous": "Précédent",
+      "next": "Suivant"
+    },
+    "confirm": {
+      "deactivate": "Voulez-vous vraiment désactiver l'entreprise {{name}} ?",
+      "activate": "Voulez-vous vraiment activer l'entreprise {{name}} ?",
+      "deactivate_title": "Désactiver l'entreprise",
+      "activate_title": "Activer l'entreprise"
+    },
+    "connect_error": "Impossible d'accéder à cette entreprise.",
+    "access_denied": "Accès refusé"
+  },
+  "business_detail": {
+    "access_space": "Accéder à l'espace",
+    "edit": "Modifier",
+    "stats": {
+      "subscriptions": "Abonnements",
+      "payments": "Paiements",
+      "revenue": "Revenu encaissé",
+      "admins": "Administrateurs"
+    },
+    "tabs": {
+      "info": "Informations",
+      "subscriptions": "Abonnements",
+      "payments": "Paiements",
+      "admins": "Administrateurs"
+    },
+    "connect_error": "Impossible d'accéder à cette entreprise."
+  },
+  "detail_info": {
+    "contact": "Coordonnées",
+    "general": "Informations générales",
+    "fields": {
+      "name": "Nom",
+      "email": "Email",
+      "phone": "Téléphone",
+      "type": "Type",
+      "address": "Adresse"
+    },
+    "platform_status": "Statut plateforme",
+    "active": {
+      "title": "Entreprise active",
+      "text": "Accès autorisé à l'espace métier."
+    },
+    "pending": {
+      "title": "En attente de validation",
+      "text": "Activez l'entreprise depuis la liste."
+    },
+    "history": "Historique",
+    "registered": "Inscription",
+    "trial_remaining": "Essai restant",
+    "days_one": "jour",
+    "days_other": "jours"
+  },
+  "subscriptions": {
+    "title": "Abonnements ({{count}})",
+    "new": "Nouvel abonnement",
+    "plan": "Plan",
+    "per_period": "/ {{count}} jours",
+    "started": "Début",
+    "ended": "Fin",
+    "auto_renew": "Renouvellement auto",
+    "enabled": "Activé",
+    "disabled": "Désactivé",
+    "transactions": "Transactions",
+    "empty": "Aucun abonnement",
+    "create_first": "+ Créer le premier abonnement",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "delete_confirm": "Supprimer cet abonnement définitivement ?",
+    "delete_title": "Supprimer l'abonnement"
+  },
+  "payments": {
+    "title": "Paiements",
+    "record": "Enregistrer un paiement",
+    "total_transactions": "Total transactions",
+    "revenue": "Revenu généré",
+    "last_payment": "Dernier paiement",
+    "table": {
+      "date": "Date",
+      "plan": "Plan",
+      "amount": "Montant",
+      "method": "Méthode",
+      "status": "Statut",
+      "transaction_id": "ID Transaction",
+      "actions": "Actions"
+    },
+    "charged": "Débité : {{amount}} {{currency}}",
+    "empty": "Aucun paiement enregistré.",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "delete_confirm": "Supprimer ce paiement définitivement ?",
+    "delete_title": "Supprimer le paiement"
+  },
+  "detail_admins": {
+    "title": "Administrateurs ({{count}})",
+    "add": "Ajouter un admin",
+    "since": "Depuis le {{date}}",
+    "empty": "Aucun administrateur",
+    "add_first": "+ Ajouter le premier administrateur",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "activate": "Activer",
+    "deactivate": "Désactiver",
+    "delete_confirm": "Supprimer cet administrateur ?",
+    "delete_title": "Supprimer l'administrateur"
+  },
+  "business_modal": {
+    "title": {
+      "create": "Nouvelle Entreprise",
+      "edit": "Modifier la Entreprise"
+    },
+    "step": "Étape {{step}} sur 2",
+    "step1": "① Infos Entreprise",
+    "step2": "② Compte Admin",
+    "fields": {
+      "name": "Nom de la Entreprise",
+      "email": "Email Entreprise",
+      "phone": "Téléphone",
+      "address": "Adresse",
+      "city": "Ville",
+      "country": "Pays",
+      "admin_email": "Email Administrateur",
+      "admin_password": "Mot de passe"
+    },
+    "placeholders": {
+      "name": "Ex: Entreprise Vétérinaire Dakar",
+      "email": "contact@entreprise.sn",
+      "phone": "77 000 00 00",
+      "address": "Rue 10, Cité Keur Gorgui",
+      "city": "Dakar",
+      "admin_email": "admin@entreprise.sn",
+      "admin_password": "Min. 8 caractères"
+    },
+    "validation": {
+      "name": "Requis, min. 3 caractères.",
+      "email": "Email valide requis.",
+      "phone": "Téléphone requis.",
+      "address": "Adresse requise.",
+      "city": "Ville requise.",
+      "admin_email": "Email valide requis.",
+      "admin_password": "Min. 8 caractères requis."
+    },
+    "admin_info": "Un compte administrateur sera créé pour gérer",
+    "summary": {
+      "title": "Récapitulatif entreprise",
+      "name": "Nom :",
+      "email": "Email :",
+      "address": "Adresse :"
+    },
+    "actions": {
+      "cancel": "Annuler",
+      "next": "Suivant",
+      "back": "Retour",
+      "save": "Enregistrer les modifications",
+      "saving": "Sauvegarde...",
+      "creating": "Création...",
+      "create": "Créer la Entreprise"
+    },
+    "error": "Une erreur est survenue."
+  },
+  "admin_modal": {
+    "title": {
+      "create": "Ajouter un Administrateur",
+      "edit": "Modifier l'administrateur"
+    },
+    "subtitle": {
+      "create": "Créer un compte admin pour cette entreprise",
+      "edit": "Mettez à jour les informations"
+    },
+    "fields": {
+      "name": "Nom complet",
+      "email": "Email",
+      "password": "Mot de passe"
+    },
+    "placeholders": {
+      "name": "Ex: Mamadou Diallo",
+      "email": "admin@entreprise.sn",
+      "password": "Min. 8 caractères"
+    },
+    "validation": {
+      "name": "Nom requis (min. 2 caractères).",
+      "email": "Email valide requis.",
+      "password": "Minimum 8 caractères requis."
+    },
+    "actions": {
+      "cancel": "Annuler",
+      "creating": "Création...",
+      "create": "Ajouter l'administrateur"
+    },
+    "error": "Erreur inattendue."
+  },
+  "payment_modal": {
+    "title": {
+      "create": "Enregistrer un Paiement",
+      "edit": "Modifier le Paiement"
+    },
+    "subtitle": {
+      "create": "Saisissez les détails de la transaction",
+      "edit": "Modifiez les détails de la transaction"
+    },
+    "subscription": "Abonnement concerné",
+    "subscription_placeholder": "— Choisir un abonnement —",
+    "subscription_required": "Sélectionnez un abonnement.",
+    "amount": "Montant (XOF)",
+    "amount_placeholder": "15000",
+    "method": "Méthode",
+    "method_placeholder": "— Choisir —",
+    "date": "Date du paiement",
+    "status": "Statut",
+    "transaction_id": "ID Transaction (optionnel)",
+    "transaction_placeholder": "Laissez vide pour générer automatiquement",
+    "actions": {
+      "cancel": "Annuler",
+      "saving_create": "Enregistrement...",
+      "saving_edit": "Modification...",
+      "create": "Enregistrer le paiement",
+      "edit": "Modifier le paiement"
+    },
+    "error": "Erreur inattendue."
+  },
+  "payment_methods": {
+    "card": "Carte bancaire",
+    "cash": "Cash",
+    "bank_transfer": "Virement bancaire"
+  },
+  "subscription_modal": {
+    "title": {
+      "create": "Nouvel Abonnement",
+      "edit": "Modifier l'abonnement"
+    },
+    "subtitle": {
+      "create": "Choisissez un plan et définissez les dates",
+      "edit": "Mettez à jour les dates et le statut"
+    },
+    "plan": "Plan d'abonnement",
+    "plan_required": "Sélectionnez un plan.",
+    "duration": "{{count}} jours",
+    "started": "Début",
+    "ended": "Fin",
+    "end_computed": "Calculé automatiquement",
+    "auto_renew": "Renouvellement automatique",
+    "status": "Statut de l’abonnement",
+    "status_note_before": "La suspension de la clinique est le statut ",
+    "status_note_strong": "entreprise",
+    "status_note_after": ", pas celui de la ligne abonnement.",
+    "actions": {
+      "cancel": "Annuler",
+      "saving": "Enregistrement...",
+      "save_edit": "Enregistrer les modifications",
+      "save_create": "Créer l'abonnement"
+    },
+    "error": "Erreur inattendue."
+  },
+  "delete_business": {
+    "title": "Supprimer cette entreprise ?",
+    "users_before": "Tous ses utilisateurs sont ",
+    "users_strong": "déconnectés et désactivés",
+    "subscriptions_before": "Ses abonnements sont ",
+    "subscriptions_strong": "annulés",
+    "data": "L'entreprise disparaît de la liste. Ses données sont conservées en base (suppression douce).",
+    "confirm_before": "Pour confirmer, saisissez",
+    "actions": {
+      "cancel": "Annuler",
+      "deleting": "Suppression…",
+      "delete": "Supprimer définitivement"
+    },
+    "error": "La suppression a échoué. Réessayez."
+  },
+  "business_admins": {
+    "title": "Admin entreprise",
+    "subtitle": "Liste des administrateurs des entreprises avec leurs informations et coordonnées.",
+    "table": {
+      "admin": "Admin",
+      "contact": "Contact",
+      "business": "Entreprise",
+      "status": "Statut",
+      "action": "Action"
+    },
+    "view": "Voir la entreprise",
+    "empty": "Aucun administrateur entreprise."
+  },
+  "revenue": {
+    "title": "Revenus",
+    "subtitle": "Tous les paiements et abonnements avec filtres avancés",
+    "summary": {
+      "transactions": "Transactions",
+      "payments_recorded": "Paiements enregistrés",
+      "total": "Revenu Total",
+      "total_note": "XOF (paiements complétés)",
+      "average": "Montant Moyen",
+      "average_note": "XOF par transaction"
+    },
+    "filters": {
+      "title": "Filtres de recherche",
+      "year": "Année",
+      "all_years": "Toutes les années",
+      "month": "Mois",
+      "all_months": "Tous les mois",
+      "date_from": "Date début",
+      "date_to": "Date fin",
+      "apply": "Appliquer les filtres",
+      "reset": "Réinitialiser"
+    },
+    "list": {
+      "title": "Liste des transactions",
+      "results_one": "{{count}} résultat",
+      "results_other": "{{count}} résultats"
+    },
+    "table": {
+      "date": "Date",
+      "business": "Entreprise",
+      "plan": "Plan",
+      "amount": "Montant",
+      "method": "Méthode",
+      "status": "Statut",
+      "transaction": "Transaction"
+    },
+    "unknown": "Inconnu",
+    "empty": {
+      "title": "Aucun paiement trouvé",
+      "text": "Essayez de modifier les critères de filtrage"
+    },
+    "months": {
+      "january": "Janvier",
+      "february": "Février",
+      "march": "Mars",
+      "april": "Avril",
+      "may": "Mai",
+      "june": "Juin",
+      "july": "Juillet",
+      "august": "Août",
+      "september": "Septembre",
+      "october": "Octobre",
+      "november": "Novembre",
+      "december": "Décembre"
+    }
+  },
+  "settings": {
+    "title": "Paramètres",
+    "subtitle": "Configuration globale de la plateforme",
+    "tabs": {
+      "plans": "Plans d'abonnement",
+      "roles": "Rôles & Permissions",
+      "general": "Général"
+    },
+    "general_placeholder": "Paramètres généraux (à implémenter)"
+  },
+  "plans": {
+    "title": "Plans d'abonnement",
+    "subtitle": "Gérez les plans disponibles pour les entreprises",
+    "new": "Nouveau plan",
+    "popular": "★ Populaire",
+    "duration": "{{count}} jours",
+    "users_one": "{{count}} utilisateur",
+    "users_other": "{{count}} utilisateurs",
+    "subscriptions_one": "{{count}} abonnement",
+    "subscriptions_other": "{{count}} abonnements",
+    "actions": {
+      "activate": "Activer",
+      "deactivate": "Désactiver",
+      "edit": "Modifier",
+      "delete": "Supprimer"
+    },
+    "empty": "Aucun plan configuré. Créez-en un pour commencer.",
+    "delete_confirm": "Supprimer le plan « {{name}} » définitivement ?",
+    "delete_title": "Supprimer le plan",
+    "delete_error": "Erreur lors de la suppression.",
+    "error_title": "Erreur"
+  },
+  "roles": {
+    "title": "Rôles et Permissions",
+    "roles": "Rôles",
+    "permissions": "Permissions",
+    "permissions_one": "{{count}} permission",
+    "permissions_other": "{{count}} permissions",
+    "users_one": "{{count}} utilisateur",
+    "users_other": "{{count}} utilisateurs",
+    "manage": "Gérer les permissions",
+    "delete_title": "Supprimer",
+    "delete_role_confirm": "Supprimer le rôle « {{name}} » ?",
+    "delete_role_title": "Supprimer le rôle",
+    "delete_permission_confirm": "Supprimer la permission « {{name}} » ?",
+    "delete_permission_title": "Supprimer la permission",
+    "error_title": "Erreur"
+  },
+  "permissions_modal": {
+    "title": "Gérer les permissions",
+    "role": "Rôle :",
+    "selected_one": "{{count}} permission sélectionnée",
+    "selected_other": "{{count}} permissions sélectionnées",
+    "empty": "Aucune permission disponible",
+    "actions": {
+      "cancel": "Annuler",
+      "saving": "Enregistrement...",
+      "save": "Enregistrer"
+    },
+    "update_error": "Erreur lors de la mise à jour",
+    "error_title": "Erreur"
+  },
+  "not_found": {
+    "title": "Page introuvable",
+    "text": "Cette page n’existe pas dans l’administration.",
+    "back": "Retour au tableau de bord"
+  }
+}

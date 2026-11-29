@@ -1,6 +1,8 @@
 import { Component, inject, input, output, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { RefLabelPipe } from '../../../../core/pipes';
 import { BusinessService } from '../../services/business.service';
 import { Subscription, SubscriptionPlan, SubscriptionStatusDb } from '../../models/business.model';
 
@@ -13,23 +15,24 @@ type SubscriptionWritePayload = {
 };
 
 /** Libellés super-admin — valeurs = API Laravel. */
-export const SUBSCRIPTION_STATUS_OPTIONS: { value: SubscriptionStatusDb; label: string }[] = [
-  { value: 'active', label: 'Actif' },
-  { value: 'trial', label: 'Essai (statut technique)' },
-  { value: 'past_due', label: 'Impayé / en retard' },
-  { value: 'cancelled', label: 'Annulé' },
-  { value: 'expired', label: 'Expiré' },
+export const SUBSCRIPTION_STATUS_OPTIONS: { value: SubscriptionStatusDb; labelKey: string }[] = [
+  { value: 'active', labelKey: 'admin.subscription_status.active' },
+  { value: 'trial', labelKey: 'admin.subscription_status.trial' },
+  { value: 'past_due', labelKey: 'admin.subscription_status.past_due' },
+  { value: 'cancelled', labelKey: 'admin.subscription_status.cancelled' },
+  { value: 'expired', labelKey: 'admin.subscription_status.expired' },
 ];
 
 @Component({
   selector: 'app-subscription-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslocoPipe, RefLabelPipe],
   templateUrl: './subscription-modal.component.html',
 })
 export class SubscriptionModalComponent implements OnInit {
   private fb = inject(FormBuilder);
   private businessService = inject(BusinessService);
+  private t = inject(TranslocoService);
 
   businessId = input.required<number>();
   subscription = input<Subscription | null>(null);
@@ -163,7 +166,7 @@ export class SubscriptionModalComponent implements OnInit {
             .flat()
             .join(' ');
         } else {
-          this.serverError = err.error?.message ?? 'Erreur inattendue.';
+          this.serverError = err.error?.message ?? this.t.translate('admin.subscription_modal.error');
         }
       },
     });

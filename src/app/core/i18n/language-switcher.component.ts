@@ -1,12 +1,14 @@
 import { Component, inject, input } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { LanguageService } from './language.service';
 
 /** Sélecteur FR | EN. `tone="dark"` pour un fond sombre (hero, pied de page). */
 @Component({
   selector: 'app-language-switcher',
   standalone: true,
+  imports: [TranslocoPipe],
   template: `
-    <div class="inline-flex rounded-lg p-0.5 text-xs font-bold" role="group" aria-label="Language / Langue"
+    <div class="inline-flex rounded-lg p-0.5 text-xs font-bold" role="group" [attr.aria-label]="'shared.language.aria' | transloco"
       [class]="tone() === 'dark' ? 'bg-white/15' : 'bg-gray-100'">
       @for (l of i18n.langs; track l) {
         <button type="button" (click)="i18n.set(l)" [attr.aria-pressed]="i18n.lang() === l"

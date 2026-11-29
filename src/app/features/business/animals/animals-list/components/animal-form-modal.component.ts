@@ -1,6 +1,7 @@
 import { Component, inject, signal, input, output, effect, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 import { AnimalService } from '../../../services/animal.service';
 import { AnimalSpeciesService } from '../../../services/animal-species.service';
@@ -12,7 +13,7 @@ import { formatAgeFromBirthDate } from '../../../../../core/utils/format.util';
 @Component({
   selector: 'app-animal-form-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslocoPipe],
   templateUrl: './animal-form-modal.component.html',
 })
 export class AnimalFormModalComponent implements OnDestroy {
@@ -21,6 +22,7 @@ export class AnimalFormModalComponent implements OnDestroy {
   private breedService = inject(BreedService);
   private clientService = inject(ClientService);
   private fb = inject(FormBuilder);
+  private t = inject(TranslocoService);
   private destroy$ = new Subject<void>();
 
   open = input<boolean>(false);
@@ -49,14 +51,14 @@ export class AnimalFormModalComponent implements OnDestroy {
   readonly steps = [
     {
       num: 1,
-      label: 'Identité & propriétaire',
-      shortLabel: 'Identité',
+      label: 'clinic.animals.form.step_identity',
+      shortLabel: 'clinic.animals.form.step_identity_short',
       icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z',
     },
     {
       num: 2,
-      label: 'Médical & suivi',
-      shortLabel: 'Médical',
+      label: 'clinic.animals.form.step_medical',
+      shortLabel: 'clinic.animals.form.step_medical_short',
       icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
     },
   ] as const;
@@ -245,7 +247,7 @@ export class AnimalFormModalComponent implements OnDestroy {
       },
       error: () => {
         this.referenceLoading.set(false);
-        this.errorMessage.set('Impossible de charger les espèces.');
+        this.errorMessage.set(this.t.translate('clinic.animals.form.load_species_error'));
       },
     });
   }
@@ -339,7 +341,7 @@ export class AnimalFormModalComponent implements OnDestroy {
       },
       error: (err) => {
         this.createClientError.set(
-          err.error?.message ?? err.error?.errors?.name?.[0] ?? 'Erreur lors de la création.',
+          err.error?.message ?? err.error?.errors?.name?.[0] ?? this.t.translate('clinic.common.error_creation'),
         );
         this.isCreatingClient.set(false);
       },
@@ -411,7 +413,7 @@ export class AnimalFormModalComponent implements OnDestroy {
           errors?.name?.[0]
             ?? errors?.animal_species_id?.[0]
             ?? err.error?.message
-            ?? 'Erreur lors de l\'enregistrement.',
+            ?? this.t.translate('clinic.common.error_save'),
         );
       },
     });
@@ -428,12 +430,12 @@ export class AnimalFormModalComponent implements OnDestroy {
     if (!file || !animalId) return;
 
     if (!this.acceptedPhotoTypes.includes(file.type)) {
-      this.photoError.set('Format accepté : JPEG, PNG, GIF ou WebP.');
+      this.photoError.set(this.t.translate('clinic.animals.form.photo_format_error'));
       input.value = '';
       return;
     }
     if (file.size > this.maxPhotoSizeBytes) {
-      this.photoError.set("L'image ne doit pas dépasser 2 Mo.");
+      this.photoError.set(this.t.translate('clinic.animals.form.photo_size_error'));
       input.value = '';
       return;
     }
@@ -448,7 +450,7 @@ export class AnimalFormModalComponent implements OnDestroy {
         input.value = '';
       },
       error: (err) => {
-        this.photoError.set(err.error?.message ?? err.error?.errors?.photo?.[0] ?? 'Erreur lors de l\'envoi.');
+        this.photoError.set(err.error?.message ?? err.error?.errors?.photo?.[0] ?? this.t.translate('clinic.animals.form.photo_upload_error'));
         this.isUploadingPhoto.set(false);
         input.value = '';
       },

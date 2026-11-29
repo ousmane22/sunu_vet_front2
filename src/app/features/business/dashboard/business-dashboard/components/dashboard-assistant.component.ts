@@ -57,7 +57,7 @@ export class DashboardAssistantComponent implements OnDestroy {
   isVet = input(true);
   showSubscriptionAlert = input(false);
   daysRemaining = input(-1);
-  subscriptionEndLabel = input('abonnement'); // non affiché
+  subscriptionEndLabel = input(''); // non affiché
 
   isOpen = signal(false);
   isSending = signal(false);

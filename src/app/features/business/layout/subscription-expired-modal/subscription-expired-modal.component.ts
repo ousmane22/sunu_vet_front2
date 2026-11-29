@@ -2,6 +2,7 @@ import { AfterViewInit, Component, ElementRef, computed, inject, signal, viewChi
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { RefLabelPipe } from '../../../../core/pipes';
 import { environment } from '../../../../../environments/environment';
 import { SubscriptionGateService } from '../../../../core/services/subscription-gate.service';
 import { BusinessProfileService } from '../../services/business-profile.service';
@@ -18,7 +19,7 @@ import type { SubscriptionPlanProfile } from '../../models/business.model';
 @Component({
   selector: 'app-subscription-expired-modal',
   standalone: true,
-  imports: [CommonModule, FormatDatePipe, SubscriptionPaymentComponent, TranslocoPipe],
+  imports: [CommonModule, FormatDatePipe, SubscriptionPaymentComponent, TranslocoPipe, RefLabelPipe],
   templateUrl: './subscription-expired-modal.component.html',
 })
 export class SubscriptionExpiredModalComponent implements AfterViewInit {

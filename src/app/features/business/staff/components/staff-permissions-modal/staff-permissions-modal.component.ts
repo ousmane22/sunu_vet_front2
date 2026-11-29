@@ -1,11 +1,12 @@
 import { Component, input, output, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe } from '@jsverse/transloco';
 import type { StaffMember } from '../../../models';
 
 @Component({
   selector: 'app-staff-permissions-modal',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   templateUrl: './staff-permissions-modal.component.html',
 })
 export class StaffPermissionsModalComponent {

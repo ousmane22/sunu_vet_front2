@@ -1,8 +1,11 @@
-import { Component, input, output, viewChild, contentChild, TemplateRef, signal } from '@angular/core';
+import { Component, computed, inject, input, output, viewChild, contentChild, TemplateRef, signal } from '@angular/core';
 import { CommonModule, NgTemplateOutlet } from '@angular/common';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { FullCalendarModule, FullCalendarComponent, CalendarOptions, EventInput, EventClickInfo, DatesSetInfo } from '@fullcalendar/angular';
 import dayGridPlugin from '@fullcalendar/angular/daygrid';
 import frLocale from 'fullcalendar/locales/fr';
+import enGbLocale from 'fullcalendar/locales/en-gb';
+import { LanguageService } from '../../../../../core/i18n/language.service';
 
 export type CalendarEvent = EventInput;
 
@@ -10,10 +13,12 @@ export type CalendarEvent = EventInput;
 @Component({
   selector: 'app-event-calendar',
   standalone: true,
-  imports: [CommonModule, NgTemplateOutlet, FullCalendarModule],
+  imports: [CommonModule, NgTemplateOutlet, FullCalendarModule, TranslocoPipe],
   templateUrl: './event-calendar.component.html',
 })
 export class EventCalendarComponent {
+  private readonly i18n = inject(LanguageService);
+
   events = input<CalendarEvent[]>([]);
 
   eventClick = output<CalendarEvent>();
@@ -26,10 +31,10 @@ export class EventCalendarComponent {
 
   monthLabel = signal('');
 
-  calendarOptions: CalendarOptions = {
+  calendarOptions = computed<CalendarOptions>(() => ({
     plugins: [dayGridPlugin],
     initialView: 'dayGridMonth',
-    locale: frLocale,
+    locale: this.i18n.lang() === 'en' ? enGbLocale : frLocale,
     headerToolbar: false,
     height: 'auto',
     eventClick: (arg) => {
@@ -40,7 +45,7 @@ export class EventCalendarComponent {
       this.monthLabel.set(arg.view.title);
       this.rangeChange.emit({ start: arg.view.currentStart, end: arg.view.currentEnd });
     },
-  };
+  }));
 
   previousMonth(): void {
     this.fullCalendar()?.getApi().prev();

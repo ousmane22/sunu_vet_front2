@@ -3,7 +3,10 @@ import { CommonModule } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { BaseChartDirective } from 'ng2-charts';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { FormatDatePipe, FormatPricePipe } from '../../../../core/pipes';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { LanguageService } from '../../../../core/i18n/language.service';
+import { ReferenceLabelsService } from '../../../../core/i18n/reference-labels.service';
+import { FormatDatePipe, FormatPricePipe, RefLabelPipe } from '../../../../core/pipes';
 import { formatAgeFromBirthDate } from '../../../../core/utils/format.util';
 import { animalDisplayName } from '../../utils/animal-display.util';
 import { AnimalService } from '../../services/animal.service';
@@ -37,6 +40,8 @@ interface AnimalTab {
     RouterLink,
     FormatDatePipe,
     FormatPricePipe,
+    RefLabelPipe,
+    TranslocoPipe,
     AnimalFormModalComponent,
     VaccinationFormModalComponent,
     HospitalizationFormModalComponent,
@@ -49,12 +54,15 @@ interface AnimalTab {
 })
 export class AnimalDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
+  private refs = inject(ReferenceLabelsService);
   private router = inject(Router);
   private animalService = inject(AnimalService);
   private hospitalizationService = inject(HospitalizationService);
   private vaccinationService = inject(VaccinationService);
   private printService = inject(PrintService);
   private dialog = inject(SunuDialogService);
+  private t = inject(TranslocoService);
+  private i18n = inject(LanguageService);
 
   animal = signal<AnimalDetail | null>(null);
   isLoading = signal(true);
@@ -88,7 +96,7 @@ export class AnimalDetailComponent implements OnInit {
   vaccinationCalendarEvents = computed<CalendarEvent[]>(() =>
     this.vaccinations().map((v) => ({
       id: String(v.id),
-      title: v.vaccine_type_name || v.vaccine_name || 'Vaccin',
+      title: this.refs.label('vaccine_types', v.vaccine_type_name, v.vaccine_name || this.t.translate('clinic.animals.detail.vaccine_fallback')),
       date: v.administered_at,
     }))
   );
@@ -108,9 +116,14 @@ export class AnimalDetailComponent implements OnInit {
   });
 
   vaccinationStatusChartData = computed(() => {
+    this.i18n.lang();
     const s = this.vaccinationStats();
     return {
-      labels: ['À jour', 'Échéance proche', 'En retard'],
+      labels: [
+        this.t.translate('clinic.vaccinations.up_to_date'),
+        this.t.translate('clinic.vaccinations.due_soon'),
+        this.t.translate('clinic.vaccinations.overdue'),
+      ],
       datasets: [{
         data: [s.upToDate, s.dueSoon, s.overdue],
         backgroundColor: ['#059669', '#d97706', '#dc2626'],
@@ -138,13 +151,13 @@ export class AnimalDetailComponent implements OnInit {
   });
 
   tabs = computed<AnimalTab[]>(() => [
-    { id: 'identite', label: 'Identité', icon: 'id' },
-    { id: 'medical', label: 'Médical', icon: 'medical' },
-    { id: 'consultations', label: 'Consultations', count: this.consultations().length, icon: 'consultation' },
-    { id: 'vaccinations', label: 'Vaccinations', count: this.vaccinations().length, icon: 'vaccine' },
-    { id: 'hospitalisations', label: 'Hospitalisations', count: this.hospitalizations().length, icon: 'hospital' },
-    { id: 'facturation', label: 'Facturation', icon: 'billing' },
-    { id: 'notes', label: 'Notes', icon: 'notes' },
+    { id: 'identite', label: 'clinic.animals.detail.tab_identity', icon: 'id' },
+    { id: 'medical', label: 'clinic.animals.detail.tab_medical', icon: 'medical' },
+    { id: 'consultations', label: 'clinic.animals.detail.tab_consultations', count: this.consultations().length, icon: 'consultation' },
+    { id: 'vaccinations', label: 'clinic.animals.detail.tab_vaccinations', count: this.vaccinations().length, icon: 'vaccine' },
+    { id: 'hospitalisations', label: 'clinic.animals.detail.tab_hospitalizations', count: this.hospitalizations().length, icon: 'hospital' },
+    { id: 'facturation', label: 'clinic.animals.detail.tab_billing', icon: 'billing' },
+    { id: 'notes', label: 'clinic.animals.detail.tab_notes', icon: 'notes' },
   ]);
 
   getSpeciesEmoji(speciesName?: string | null): string {
@@ -245,12 +258,15 @@ export class AnimalDetailComponent implements OnInit {
   }
 
   async deleteVaccination(v: Vaccination): Promise<void> {
-    const label = v.vaccine_type_name || v.vaccine_name || 'ce vaccin';
-    const confirmed = await this.dialog.confirm(`Supprimer ${label} du dossier ?`, {
-      title: 'Supprimer ce vaccin ?',
-      destructive: true,
-      confirmText: 'Supprimer',
-    });
+    const label = this.refs.label('vaccine_types', v.vaccine_type_name, v.vaccine_name || this.t.translate('clinic.animals.detail.vaccine_this'));
+    const confirmed = await this.dialog.confirm(
+      this.t.translate('clinic.animals.detail.delete_vaccine_confirm', { name: label }),
+      {
+        title: this.t.translate('clinic.animals.detail.delete_vaccine_title'),
+        destructive: true,
+        confirmText: this.t.translate('clinic.common.delete'),
+      },
+    );
     if (!confirmed) return;
     this.vaccinationService.delete(v.id).subscribe({
       next: () => this.loadAnimal(this.animal()!.id),
@@ -312,11 +328,14 @@ export class AnimalDetailComponent implements OnInit {
   async deleteAnimal(): Promise<void> {
     const a = this.animal();
     if (!a) return;
-    const confirmed = await this.dialog.confirm(`Supprimer le dossier « ${animalDisplayName(a)} » ?`, {
-      title: 'Supprimer ce dossier ?',
-      destructive: true,
-      confirmText: 'Supprimer',
-    });
+    const confirmed = await this.dialog.confirm(
+      this.t.translate('clinic.animals.detail.delete_confirm', { name: animalDisplayName(a, this.t.translate.bind(this.t)) }),
+      {
+        title: this.t.translate('clinic.animals.detail.delete_confirm_title'),
+        destructive: true,
+        confirmText: this.t.translate('clinic.common.delete'),
+      },
+    );
     if (!confirmed) return;
     this.animalService.delete(a.id).subscribe({
       next: () => this.router.navigate(['/business/clinique']),
@@ -325,25 +344,25 @@ export class AnimalDetailComponent implements OnInit {
 
   genderLabel(g: string): string {
     const map: Record<string, string> = {
-      male: 'Mâle',
-      female: 'Femelle',
-      neutered_male: 'Mâle stérilisé',
-      spayed_female: 'Femelle stérilisée',
-      unknown: 'Non précisé',
+      male: 'clinic.common.gender_male',
+      female: 'clinic.common.gender_female',
+      neutered_male: 'clinic.common.gender_neutered_male',
+      spayed_female: 'clinic.common.gender_spayed_female',
+      unknown: 'clinic.common.gender_unknown',
     };
     return map[g] ?? g;
   }
 
   statusLabel(status: string): string {
     const map: Record<string, string> = {
-      active: 'Actif',
-      deceased: 'Décédé',
-      transferred: 'Transféré',
-      completed: 'Réglée',
-      partial: 'Partiel',
-      pending: 'En attente',
-      cancelled: 'Annulée',
-      discharged: 'Sortie',
+      active: 'clinic.common.status_active',
+      deceased: 'clinic.common.status_deceased',
+      transferred: 'clinic.common.status_transferred',
+      completed: 'clinic.common.status_completed',
+      partial: 'clinic.common.status_partial',
+      pending: 'clinic.common.status_pending',
+      cancelled: 'clinic.common.status_cancelled',
+      discharged: 'clinic.common.status_discharged',
     };
     return map[status] ?? status;
   }
@@ -372,7 +391,7 @@ export class AnimalDetailComponent implements OnInit {
       name: a.name,
       species_name: a.animal_species?.name || a.species_name,
       id: a.id,
-    });
+    }, this.t.translate.bind(this.t));
   }
 
   birthDisplay(a: AnimalDetail): string {
@@ -388,7 +407,9 @@ export class AnimalDetailComponent implements OnInit {
   }
 
   entryLabel(entry: Consultation | Hospitalization): string {
-    return this.isConsultation(entry) ? (entry.reason_visit || 'Consultation') : `Hospitalisation${entry.location ? ' — ' + entry.location : ''}`;
+    return this.isConsultation(entry)
+      ? (entry.reason_visit || this.t.translate('clinic.animals.detail.consultation_entry'))
+      : this.t.translate('clinic.hospitalizations.fallback_title') + (entry.location ? ' — ' + entry.location : '');
   }
 
   entryDate(entry: Consultation | Hospitalization): string {

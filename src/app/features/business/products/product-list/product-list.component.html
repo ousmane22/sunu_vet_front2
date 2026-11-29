@@ -1,7 +1,7 @@
 <div class="p-4 md:p-8 w-full max-w-[1600px] mx-auto">
   <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 md:mb-8">
     <div>
-      <h1 class="text-2xl font-bold text-gray-900">{{ strategyService.getLabel('products') }} & Stock</h1>
+      <h1 class="text-2xl font-bold text-gray-900">{{ strategyService.getLabel('products') }} & {{ 'stock.products.list.stock' | transloco }}</h1>
       <p class="text-sm text-gray-500 mt-1">{{ 'stock.products.list.subtitle' | transloco }}</p>
     </div>
     <div class="flex flex-wrap gap-2">
@@ -332,7 +332,7 @@
                 <td class="px-6 py-4 whitespace-nowrap">
                   <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 capitalize">
                     @if (strategyService.isVet()) {
-                      {{ item.type_label || item.type }}
+                      {{ item.type | refLabel:'product_types':item.type_label }}
                     } @else {
                       {{ getCategoryName(item) }}
                     }

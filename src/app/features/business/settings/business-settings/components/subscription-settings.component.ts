@@ -1,5 +1,7 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { RefLabelPipe } from '../../../../../core/pipes';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../../../environments/environment';
 import { BusinessProfileService } from '../../../services/business-profile.service';
@@ -10,13 +12,14 @@ import type { BusinessProfile, ActiveSubscriptionProfile, SubscriptionPlanProfil
 @Component({
     selector: 'app-business-subscription-settings',
     standalone: true,
-    imports: [CommonModule, SubscriptionPaymentComponent],
+    imports: [CommonModule, SubscriptionPaymentComponent, TranslocoPipe, RefLabelPipe],
     templateUrl: './subscription-settings.component.html',
 })
 export class SubscriptionSettingsComponent implements OnInit {
     private profileService = inject(BusinessProfileService);
     private http = inject(HttpClient);
     private checkoutService = inject(SubscriptionCheckoutService);
+    private t = inject(TranslocoService);
 
     online = signal<CheckoutMethods>({ enabled: false, countries: [] });
     paying = signal(false);
@@ -44,7 +47,7 @@ export class SubscriptionSettingsComponent implements OnInit {
                 this.isLoading.set(false);
             },
             error: () => {
-                this.errorMessage.set('Impossible de charger le profil.');
+                this.errorMessage.set(this.t.translate('ops.settings.load_profile_error'));
                 this.isLoading.set(false);
             },
         });
@@ -57,7 +60,7 @@ export class SubscriptionSettingsComponent implements OnInit {
     loadProfile(): void {
         this.profileService.getProfile(true).subscribe({
             next: (res) => this.profile.set(res.data),
-            error: () => this.errorMessage.set('Impossible de recharger le profil.'),
+            error: () => this.errorMessage.set(this.t.translate('ops.settings.reload_profile_error')),
         });
     }
 
@@ -78,7 +81,7 @@ export class SubscriptionSettingsComponent implements OnInit {
             },
             error: (err) => {
                 this.isSubscribing.set(false);
-                this.errorMessage.set(err.error?.message ?? 'Erreur lors de l\'activation de l\'abonnement.');
+                this.errorMessage.set(err.error?.message ?? this.t.translate('ops.settings.activate_error'));
             },
         });
     }

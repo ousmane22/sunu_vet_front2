@@ -2,6 +2,8 @@ import { Component, inject, signal, OnInit, OnDestroy, computed } from '@angular
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { NavigationEnd, Router } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { LanguageService } from '../../../../core/i18n/language.service';
 import { Subject } from 'rxjs';
 import { debounceTime, filter, finalize, map, skip, takeUntil } from 'rxjs/operators';
 import { ConsultationService } from '../../services/consultation.service';
@@ -31,6 +33,7 @@ type ConsultPeriod = 'today' | 'all' | 'custom';
     ConsultationCreateModalComponent,
     ConsultationDetailComponent,
     FormatPricePipe,
+    TranslocoPipe,
     OpenRegisterPromptComponent,
     PaginationComponent,
   ],
@@ -43,6 +46,8 @@ export class ConsultationsListComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private dialog = inject(SunuDialogService);
   private registerPrompt = inject(OpenRegisterPromptService);
+  private t = inject(TranslocoService);
+  private i18n = inject(LanguageService);
   private destroy$ = new Subject<void>();
 
   private static readonly listPath = '/business/consultations';
@@ -73,10 +78,11 @@ export class ConsultationsListComponent implements OnInit, OnDestroy {
   });
 
   periodLabel = computed(() => {
+    this.i18n.lang();
     switch (this.selectedPeriod()) {
-      case 'today': return "Aujourd'hui";
-      case 'all': return 'Toutes';
-      case 'custom': return this.filterForm.value.date || 'Par date';
+      case 'today': return this.t.translate('clinic.consultations.list.filter_today');
+      case 'all': return this.t.translate('clinic.consultations.list.filter_all');
+      case 'custom': return this.filterForm.value.date || this.t.translate('clinic.consultations.list.filter_custom');
     }
   });
 
@@ -240,10 +246,13 @@ export class ConsultationsListComponent implements OnInit, OnDestroy {
 
   async cancelConsultation(c: Consultation): Promise<void> {
     if (c.status === 'cancelled') return;
-    const confirmed = await this.dialog.confirm('Annuler cette consultation ?', {
-      title: 'Annuler la consultation',
-      destructive: true,
-    });
+    const confirmed = await this.dialog.confirm(
+      this.t.translate('clinic.consultations.list.cancel_confirm'),
+      {
+        title: this.t.translate('clinic.consultations.list.cancel_title'),
+        destructive: true,
+      },
+    );
     if (!confirmed) return;
     this.consultationService.cancel(c.id).subscribe({
       next: () => {
@@ -253,10 +262,10 @@ export class ConsultationsListComponent implements OnInit, OnDestroy {
         this.closeDetails();
       },
       error: async (err) => {
-        await this.dialog.alert(err.error?.message ?? "Erreur lors de l'annulation", {
-          type: 'danger',
-          title: 'Erreur',
-        });
+        await this.dialog.alert(
+          err.error?.message ?? this.t.translate('clinic.consultations.list.cancel_error'),
+          { type: 'danger', title: this.t.translate('clinic.common.error') },
+        );
       },
     });
   }
@@ -287,10 +296,10 @@ export class ConsultationsListComponent implements OnInit, OnDestroy {
         this.closePaymentModal();
       },
       error: async (err) => {
-        await this.dialog.alert(err.error?.message ?? 'Erreur paiement', {
-          type: 'danger',
-          title: 'Erreur',
-        });
+        await this.dialog.alert(
+          err.error?.message ?? this.t.translate('clinic.consultations.list.payment_error'),
+          { type: 'danger', title: this.t.translate('clinic.common.error') },
+        );
         this.isSubmittingPayment.set(false);
       },
     });

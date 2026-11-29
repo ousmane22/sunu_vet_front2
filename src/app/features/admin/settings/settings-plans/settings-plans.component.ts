@@ -1,5 +1,7 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { RefLabelPipe } from '../../../../core/pipes';
 import { SettingsService, SubscriptionPlanDetail } from '../../services/settings.service';
 import { ModalService } from '../../../../core/services/modal.service';
 import { SunuDialogService } from '../../../../shared/services/sunu-dialog.service';
@@ -10,13 +12,14 @@ const M_PLAN_EDIT = 'plan-edit';
 @Component({
   selector: 'app-settings-plans',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe, RefLabelPipe],
   templateUrl: './settings-plans.component.html',
 })
 export class SettingsPlansComponent implements OnInit {
   private settingsService = inject(SettingsService);
   modalService = inject(ModalService);
   private dialog = inject(SunuDialogService);
+  private t = inject(TranslocoService);
 
   readonly M_PLAN_CREATE = M_PLAN_CREATE;
   readonly M_PLAN_EDIT = M_PLAN_EDIT;
@@ -57,19 +60,22 @@ export class SettingsPlansComponent implements OnInit {
   }
 
   async deletePlan(plan: SubscriptionPlanDetail) {
-    const confirmed = await this.dialog.confirm(`Supprimer le plan « ${plan.name} » définitivement ?`, {
-      title: 'Supprimer le plan',
-      destructive: true,
-      confirmText: 'Supprimer',
-    });
+    const confirmed = await this.dialog.confirm(
+      this.t.translate('admin.plans.delete_confirm', { name: plan.name }),
+      {
+        title: this.t.translate('admin.plans.delete_title'),
+        destructive: true,
+        confirmText: this.t.translate('admin.plans.actions.delete'),
+      },
+    );
     if (!confirmed) return;
 
     this.settingsService.deletePlan(plan.id).subscribe({
       next: () => this.load(),
       error: async (err: any) => {
-        await this.dialog.alert(err.error?.message || 'Erreur lors de la suppression.', {
+        await this.dialog.alert(err.error?.message || this.t.translate('admin.plans.delete_error'), {
           type: 'danger',
-          title: 'Erreur',
+          title: this.t.translate('admin.plans.error_title'),
         });
       },
     });

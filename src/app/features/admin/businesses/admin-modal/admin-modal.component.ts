@@ -1,18 +1,20 @@
 import { Component, inject, input, output, OnInit, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BusinessService } from '../../services/business.service';
 import { User } from '../../models';
 
 @Component({
   selector: 'app-admin-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslocoPipe],
   templateUrl: './admin-modal.component.html',
 })
 export class AdminModalComponent implements OnInit {
   private fb = inject(FormBuilder);
   private businessService = inject(BusinessService);
+  private t = inject(TranslocoService);
 
   businessId = input.required<number>();
   admin = input<User | null>(null);     // null → create mode
@@ -63,7 +65,7 @@ export class AdminModalComponent implements OnInit {
         const errors = err.error?.errors;
         this.serverError = errors
           ? (Object.values(errors).flat()[0] as string)
-          : (err.error?.message ?? 'Erreur inattendue.');
+          : (err.error?.message ?? this.t.translate('admin.admin_modal.error'));
       }
     });
   }

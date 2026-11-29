@@ -49,8 +49,8 @@
           @if (selectedPlanId() === plan.id) { <span class="w-2.5 h-2.5 rounded-full bg-primary-600"></span> }
         </span>
         <span class="flex-1 min-w-0">
-          <span class="block text-lg font-bold text-gray-900">{{ planLabelKey(plan) ? (planLabelKey(plan)! | transloco) : plan.name }}</span>
-          @if (plan.description) { <span class="block text-xs text-gray-500 truncate">{{ plan.description }}</span> }
+          <span class="block text-lg font-bold text-gray-900">{{ plan.slug | refLabel:'plans':plan.name }}</span>
+          @if (plan.description) { <span class="block text-xs text-gray-500 truncate">{{ plan.slug | refLabel:'plan_descriptions':plan.description }}</span> }
         </span>
         <span class="text-right shrink-0">
           <span class="block text-xl font-bold text-gray-900 tabular-nums">{{ priceOf(plan) }}</span>

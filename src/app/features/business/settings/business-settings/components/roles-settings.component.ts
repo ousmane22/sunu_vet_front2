@@ -1,5 +1,6 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { BusinessRolesService } from '../../../services/business-roles.service';
 import type { BusinessRole, PermissionGroup } from '../../../models';
@@ -8,7 +9,7 @@ import { SunuDialogService } from '../../../../../shared/services/sunu-dialog.se
 @Component({
     selector: 'app-business-roles-settings',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule],
+    imports: [CommonModule, ReactiveFormsModule, TranslocoPipe],
     template: `
     @if (errorMessage()) {
     <div class="mb-6 p-4 rounded-xl bg-red-50 border border-red-100 text-red-800 text-sm">
@@ -22,10 +23,10 @@ import { SunuDialogService } from '../../../../../shared/services/sunu-dialog.se
     }
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-100 bg-gray-50/60 flex items-center justify-between">
-            <h2 class="text-base font-bold text-gray-900">Rôles personnalisés</h2>
+            <h2 class="text-base font-bold text-gray-900">{{ 'ops.settings.roles_title' | transloco }}</h2>
             <button type="button" (click)="openCreateRole()"
                 class="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-xl hover:bg-primary-700">
-                Créer un rôle
+                {{ 'ops.settings.create_role' | transloco }}
             </button>
         </div>
         @if (rolesLoading()) {
@@ -38,15 +39,14 @@ import { SunuDialogService } from '../../../../../shared/services/sunu-dialog.se
         } @else {
         <div class="overflow-x-auto">
             @if (roles().length === 0) {
-            <p class="p-6 text-gray-500 text-sm">Aucun rôle personnalisé. Créez-en un pour attribuer des permissions à
-                votre personnel.</p>
+            <p class="p-6 text-gray-500 text-sm">{{ 'ops.settings.roles_empty' | transloco }}</p>
             } @else {
             <table class="w-full text-left">
                 <thead class="bg-gray-50 text-gray-600 text-xs font-medium uppercase tracking-wider">
                     <tr>
-                        <th class="px-6 py-3">Nom</th>
-                        <th class="px-6 py-3">Permissions</th>
-                        <th class="px-6 py-3 w-28">Actions</th>
+                        <th class="px-6 py-3">{{ 'ops.settings.col_role_name' | transloco }}</th>
+                        <th class="px-6 py-3">{{ 'ops.settings.col_permissions' | transloco }}</th>
+                        <th class="px-6 py-3 w-28">{{ 'ops.settings.col_actions' | transloco }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -66,9 +66,9 @@ import { SunuDialogService } from '../../../../../shared/services/sunu-dialog.se
                         </td>
                         <td class="px-6 py-4 flex gap-2">
                             <button type="button" (click)="openEditRole(r)"
-                                class="text-primary-600 hover:text-primary-700 text-sm font-medium">Modifier</button>
+                                class="text-primary-600 hover:text-primary-700 text-sm font-medium">{{ 'common.edit' | transloco }}</button>
                             <button type="button" (click)="deleteRole(r)"
-                                class="text-red-600 hover:text-red-700 text-sm font-medium">Supprimer</button>
+                                class="text-red-600 hover:text-red-700 text-sm font-medium">{{ 'common.delete' | transloco }}</button>
                         </td>
                     </tr>
                     }
@@ -84,22 +84,22 @@ import { SunuDialogService } from '../../../../../shared/services/sunu-dialog.se
     <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" role="dialog" aria-modal="true">
         <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
             <div class="p-6 border-b border-gray-100">
-                <h3 class="text-lg font-bold text-gray-900">{{ editingRoleId() ? 'Modifier le rôle' : 'Nouveau rôle' }}
+                <h3 class="text-lg font-bold text-gray-900">{{ (editingRoleId() ? 'ops.settings.edit_role' : 'ops.settings.new_role') | transloco }}
                 </h3>
             </div>
             <form [formGroup]="roleForm" (ngSubmit)="saveRole()" class="p-6 space-y-4">
                 <div>
-                    <label for="role-name" class="block text-sm font-medium text-gray-700 mb-1">Nom du rôle</label>
+                    <label for="role-name" class="block text-sm font-medium text-gray-700 mb-1">{{ 'ops.settings.role_name' | transloco }}</label>
                     <input id="role-name" type="text" formControlName="name"
                         class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-gray-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20"
-                        placeholder="Ex. Réceptionniste" />
+                        [placeholder]="'ops.settings.role_name_ph' | transloco" />
                     @if (roleForm.get('name')?.invalid && roleForm.get('name')?.touched) {
-                    <p class="mt-1 text-xs text-red-600">Requis.</p>
+                    <p class="mt-1 text-xs text-red-600">{{ 'ops.settings.role_name_required' | transloco }}</p>
                     }
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Permissions</label>
-                    <p class="text-xs text-gray-500 mb-3">Cochez les permissions à attribuer à ce rôle.</p>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">{{ 'ops.settings.col_permissions' | transloco }}</label>
+                    <p class="text-xs text-gray-500 mb-3">{{ 'ops.settings.role_permissions_hint' | transloco }}</p>
                     <div class="space-y-4 max-h-64 overflow-y-auto pr-2">
                         @for (group of availablePermissionsGrouped(); track group.group_key) {
                         <div class="border border-gray-100 rounded-xl overflow-hidden">
@@ -123,11 +123,11 @@ import { SunuDialogService } from '../../../../../shared/services/sunu-dialog.se
                 <div class="flex justify-end gap-3 pt-2">
                     <button type="button" (click)="closeRoleForm()"
                         class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-xl hover:bg-gray-200">
-                        Annuler
+                        {{ 'common.cancel' | transloco }}
                     </button>
                     <button type="submit" [disabled]="roleForm.invalid || rolesSaving()"
                         class="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-xl hover:bg-primary-700 disabled:opacity-50">
-                        {{ editingRoleId() ? 'Enregistrer' : 'Créer' }}
+                        {{ (editingRoleId() ? 'common.save' : 'ops.settings.create') | transloco }}
                     </button>
                 </div>
             </form>
@@ -140,6 +140,7 @@ export class RolesSettingsComponent implements OnInit {
     private fb = inject(FormBuilder);
     private rolesService = inject(BusinessRolesService);
     private dialog = inject(SunuDialogService);
+    private t = inject(TranslocoService);
 
     roles = signal<BusinessRole[]>([]);
     availablePermissionsGrouped = signal<PermissionGroup[]>([]);
@@ -181,7 +182,7 @@ export class RolesSettingsComponent implements OnInit {
                     let group_permissions = g.permissions;
 
                     if (g.group_key === 'clients_animals') {
-                        group_label = 'Clients & Clinique';
+                        group_label = this.t.translate('ops.staff.group_clients_clinic');
                     }
 
                     group_permissions = group_permissions.map((p: any) => {
@@ -241,13 +242,13 @@ export class RolesSettingsComponent implements OnInit {
                 }
                 this.rolesSaving.set(false);
                 this.closeRoleForm();
-                this.successMessage.set(res.message ?? 'Rôle enregistré.');
+                this.successMessage.set(res.message ?? this.t.translate('ops.settings.role_saved'));
             },
             error: (err) => {
                 this.errorMessage.set(
                     err.error?.message ?? err.error?.errors
                         ? Object.values(err.error.errors).flat().join(' ')
-                        : 'Erreur.'
+                        : this.t.translate('ops.settings.error')
                 );
                 this.rolesSaving.set(false);
             },
@@ -255,20 +256,20 @@ export class RolesSettingsComponent implements OnInit {
     }
 
     async deleteRole(role: BusinessRole): Promise<void> {
-        const confirmed = await this.dialog.confirm(`Supprimer le rôle « ${role.name} » ?`, {
-            title: 'Supprimer le rôle',
+        const confirmed = await this.dialog.confirm(this.t.translate('ops.settings.delete_role_confirm', { name: role.name }), {
+            title: this.t.translate('ops.settings.delete_role_title'),
             destructive: true,
-            confirmText: 'Supprimer',
+            confirmText: this.t.translate('common.delete'),
         });
         if (!confirmed) return;
 
         this.rolesService.deleteRole(role.id).subscribe({
             next: () => {
                 this.roles.update((list) => list.filter((r) => r.id !== role.id));
-                this.successMessage.set('Rôle supprimé.');
+                this.successMessage.set(this.t.translate('ops.settings.role_deleted'));
             },
             error: (err) => {
-                this.errorMessage.set(err.error?.message ?? 'Impossible de supprimer.');
+                this.errorMessage.set(err.error?.message ?? this.t.translate('ops.settings.delete_failed'));
             },
         });
     }

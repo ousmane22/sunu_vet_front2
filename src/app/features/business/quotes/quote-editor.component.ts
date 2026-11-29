@@ -2,6 +2,7 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators, FormControl } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { QuoteService } from '../services/quote.service';
 import { ProductService } from '../services/product.service';
 import { ClientService } from '../services/client.service';
@@ -15,7 +16,7 @@ import { CurrencySymbolPipe } from '../../../core/pipes/currency-symbol.pipe';
 @Component({
     selector: 'app-quote-editor',
     standalone: true,
-    imports: [CurrencySymbolPipe, CommonModule, ReactiveFormsModule, RouterLink, FormatPricePipe],
+    imports: [CurrencySymbolPipe, CommonModule, ReactiveFormsModule, RouterLink, FormatPricePipe, TranslocoPipe],
     templateUrl: './quote-editor.component.html',
 })
 export class QuoteEditorComponent implements OnInit {
@@ -203,8 +204,8 @@ export class QuoteEditorComponent implements OnInit {
     }
 
     getCategoryName(p: Product): string {
-        if (!p.category) return 'Sans catégorie';
+        if (!p.category) return '';
         if (typeof p.category === 'string') return p.category;
-        return (p.category as any).name || 'Sans catégorie';
+        return (p.category as any).name || '';
     }
 }

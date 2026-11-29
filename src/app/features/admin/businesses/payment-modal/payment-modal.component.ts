@@ -1,18 +1,20 @@
 import { Component, inject, input, output, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BusinessService } from '../../services/business.service';
 import { Subscription, SubscriptionPayment } from '../../models';
 
 @Component({
   selector: 'app-payment-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslocoPipe],
   templateUrl: './payment-modal.component.html',
 })
 export class PaymentModalComponent {
   private fb = inject(FormBuilder);
   private businessService = inject(BusinessService);
+  private t = inject(TranslocoService);
 
   businessId = input.required<number>();
   subscriptions = input.required<Subscription[]>();
@@ -23,7 +25,14 @@ export class PaymentModalComponent {
   isSubmitting = false;
   serverError: string | null = null;
 
-  paymentMethods = ['Wave', 'Orange Money', 'Carte Bancaire', 'Cash', 'Virement bancaire'];
+  /** `value` reste la valeur envoyée à l'API ; `key` porte le libellé traduit. */
+  paymentMethods: { value: string; key?: string }[] = [
+    { value: 'Wave' },
+    { value: 'Orange Money' },
+    { value: 'Carte Bancaire', key: 'admin.payment_methods.card' },
+    { value: 'Cash', key: 'admin.payment_methods.cash' },
+    { value: 'Virement bancaire', key: 'admin.payment_methods.bank_transfer' },
+  ];
 
   form = this.fb.group({
     subscription_id: [null as number | null, [Validators.required]],
@@ -82,7 +91,7 @@ export class PaymentModalComponent {
     const errors = err.error?.errors;
     this.serverError = errors
       ? (Object.values(errors).flat()[0] as string)
-      : (err.error?.message ?? 'Erreur inattendue.');
+      : (err.error?.message ?? this.t.translate('admin.payment_modal.error'));
   }
 
   cancel() { this.cancelled.emit(); }

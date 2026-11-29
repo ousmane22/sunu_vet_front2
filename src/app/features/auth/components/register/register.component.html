@@ -77,7 +77,7 @@
                 <label for="business_country" class="block text-sm font-semibold text-slate-700 mb-1.5">{{ 'auth.register.country' | transloco }}</label>
                 <select id="business_country" formControlName="business_country" class="input-reg">
                   @for (c of countries; track c) {
-                    <option [value]="c">{{ c }}</option>
+                    <option [value]="c">{{ c | refLabel:'countries':c }}</option>
                   }
                 </select>
               </div>

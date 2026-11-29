@@ -1,18 +1,20 @@
 import { Component, inject, input, output, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { SettingsService, RoleDetail, PermissionDetail } from '../../../services/settings.service';
 import { SunuDialogService } from '../../../../../shared/services/sunu-dialog.service';
 
 @Component({
   selector: 'app-role-permissions-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslocoPipe],
   templateUrl: './role-permissions-modal.component.html',
 })
 export class RolePermissionsModalComponent implements OnInit {
   private settingsService = inject(SettingsService);
   private dialog = inject(SunuDialogService);
+  private t = inject(TranslocoService);
 
   role = input.required<RoleDetail>();
   allPermissions = input.required<PermissionDetail[]>();
@@ -55,9 +57,9 @@ export class RolePermissionsModalComponent implements OnInit {
       },
       error: async (err) => {
         this.isSaving.set(false);
-        await this.dialog.alert(err.error?.message || 'Erreur lors de la mise à jour', {
+        await this.dialog.alert(err.error?.message || this.t.translate('admin.permissions_modal.update_error'), {
           type: 'danger',
-          title: 'Erreur',
+          title: this.t.translate('admin.permissions_modal.error_title'),
         });
       },
     });

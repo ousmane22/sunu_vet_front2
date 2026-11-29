@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProductService } from '../services/product.service';
@@ -6,10 +7,10 @@ import { PAGINATION } from '../../../core/config/pagination.config';
 import type { StockMovement, Product } from '../models';
 
 const TYPE_OPTIONS: { value: '' | 'IN' | 'OUT' | 'ADJUSTMENT'; label: string }[] = [
-  { value: '', label: 'Tous les types' },
-  { value: 'IN', label: 'Entrée' },
-  { value: 'OUT', label: 'Sortie' },
-  { value: 'ADJUSTMENT', label: 'Ajustement' },
+  { value: '', label: 'stock.movements.type_all' },
+  { value: 'IN', label: 'stock.movements.type_in' },
+  { value: 'OUT', label: 'stock.movements.type_out' },
+  { value: 'ADJUSTMENT', label: 'stock.movements.type_adjustment' },
 ];
 
 function getWeekRange(): { from: string; to: string } {
@@ -31,12 +32,13 @@ import { BusinessStrategyService } from '../../../core/services/business-strateg
 @Component({
   selector: 'app-stock-movements-page',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslocoPipe],
   templateUrl: './stock-movements-page.component.html',
 })
 export class StockMovementsPageComponent implements OnInit {
   private productService = inject(ProductService);
   strategyService = inject(BusinessStrategyService);
+  private t = inject(TranslocoService);
 
   movements = signal<StockMovement[]>([]);
   isLoading = signal(true);
@@ -163,9 +165,9 @@ export class StockMovementsPageComponent implements OnInit {
 
   getTypeLabel(type: string): string {
     switch (type) {
-      case 'IN': return 'Entrée';
-      case 'OUT': return 'Sortie';
-      case 'ADJUSTMENT': return 'Ajustement';
+      case 'IN': return 'stock.movements.type_in';
+      case 'OUT': return 'stock.movements.type_out';
+      case 'ADJUSTMENT': return 'stock.movements.type_adjustment';
       default: return type;
     }
   }

@@ -11,11 +11,12 @@ import type { Product, Category, ProductType } from '../../models';
 export type ProductFormResult = Product | null;
 
 import { CurrencySymbolPipe } from '../../../../core/pipes/currency-symbol.pipe';
+import { RefLabelPipe } from '../../../../core/pipes/ref-label.pipe';
 
 @Component({
   selector: 'app-product-form',
   standalone: true,
-  imports: [TranslocoPipe, CurrencySymbolPipe, CommonModule, ReactiveFormsModule],
+  imports: [TranslocoPipe, CurrencySymbolPipe, CommonModule, ReactiveFormsModule, RefLabelPipe],
   templateUrl: './product-form.component.html',
 })
 export class ProductFormComponent {

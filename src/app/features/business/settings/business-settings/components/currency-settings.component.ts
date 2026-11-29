@@ -1,10 +1,13 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../../../environments/environment';
 import { BusinessProfileService } from '../../../services/business-profile.service';
 import { CurrencyService } from '../../../../../core/services/currency.service';
+import { RefLabelPipe } from '../../../../../core/pipes';
+import { ReferenceLabelsService } from '../../../../../core/i18n/reference-labels.service';
 import { SunuDialogService } from '../../../../../shared/services/sunu-dialog.service';
 import type { Currency } from '../../../../../core/utils/format.util';
 
@@ -12,12 +15,12 @@ import type { Currency } from '../../../../../core/utils/format.util';
 @Component({
   selector: 'app-business-currency-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslocoPipe, RefLabelPipe],
   template: `
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
       <div class="px-6 py-4 border-b border-gray-100 bg-gray-50/60">
-        <h2 class="text-lg font-bold text-gray-900">Devise de la clinique</h2>
-        <p class="text-base text-gray-900 mt-1">Tous les montants (ventes, caisse, rapports, tickets) s'affichent dans cette devise.</p>
+        <h2 class="text-lg font-bold text-gray-900">{{ 'ops.settings.currency_title' | transloco }}</h2>
+        <p class="text-base text-gray-900 mt-1">{{ 'ops.settings.currency_subtitle' | transloco }}</p>
       </div>
 
       <div class="p-6 space-y-4">
@@ -33,30 +36,29 @@ import type { Currency } from '../../../../../core/utils/format.util';
             {{ current().symbol }}
           </span>
           <div>
-            <p class="text-base font-semibold text-gray-900">{{ current().name }}</p>
-            <p class="text-sm text-gray-900">Devise actuelle · {{ current().code }}</p>
+            <p class="text-base font-semibold text-gray-900">{{ current().code | refLabel:'currencies':current().name }}</p>
+            <p class="text-sm text-gray-900">{{ 'ops.settings.currency_current' | transloco: { code: current().code } }}</p>
           </div>
         </div>
 
         <div>
-          <label for="currency-select" class="block text-base font-semibold text-gray-900 mb-1.5">Changer de devise</label>
+          <label for="currency-select" class="block text-base font-semibold text-gray-900 mb-1.5">{{ 'ops.settings.currency_change' | transloco }}</label>
           <select id="currency-select" [ngModel]="selected()" (ngModelChange)="selected.set($event)"
             class="w-full rounded-xl border border-gray-200 px-4 py-3 text-base text-gray-900 bg-white focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20">
             @for (c of currencies(); track c.code) {
-            <option [value]="c.code">{{ c.name }} ({{ c.code }} · {{ c.symbol }})</option>
+            <option [value]="c.code">{{ c.code | refLabel:'currencies':c.name }} ({{ c.code }} · {{ c.symbol }})</option>
             }
           </select>
-          <p class="mt-2 text-base text-gray-900">Aperçu : <strong>{{ preview() }}</strong></p>
+          <p class="mt-2 text-base text-gray-900">{{ 'ops.settings.currency_preview' | transloco }}<strong>{{ preview() }}</strong></p>
         </div>
 
         <p class="text-sm text-gray-900 border-l-4 border-amber-300 pl-3">
-          Changer de devise <strong>ne convertit pas</strong> vos montants existants (prix des produits, ventes passées…) : seul l'affichage change.
-          Choisissez-la avant de commencer à encaisser.
+          {{ 'ops.settings.currency_warning_before' | transloco }}<strong>{{ 'ops.settings.currency_warning_strong' | transloco }}</strong>{{ 'ops.settings.currency_warning_after' | transloco }}
         </p>
 
         <button type="button" (click)="save()" [disabled]="isSaving() || selected() === current().code"
           class="px-6 py-3 text-base font-semibold text-white bg-primary-600 rounded-xl hover:bg-primary-700 disabled:opacity-50">
-          {{ isSaving() ? 'Enregistrement…' : 'Enregistrer la devise' }}
+          {{ (isSaving() ? 'ops.settings.currency_saving' : 'ops.settings.currency_save') | transloco }}
         </button>
       </div>
     </div>
@@ -66,7 +68,9 @@ export class CurrencySettingsComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly profileService = inject(BusinessProfileService);
   private readonly currencyService = inject(CurrencyService);
+  private readonly refs = inject(ReferenceLabelsService);
   private readonly dialog = inject(SunuDialogService);
+  private readonly t = inject(TranslocoService);
 
   currencies = signal<Currency[]>([]);
   selected = signal<string>(this.currencyService.currency().code);
@@ -85,7 +89,7 @@ export class CurrencySettingsComponent implements OnInit {
   ngOnInit(): void {
     this.http.get<{ data: Currency[] }>(`${environment.apiUrl}/business/currencies`).subscribe({
       next: (res) => this.currencies.set(res.data ?? []),
-      error: () => this.errorMessage.set('Impossible de charger la liste des devises.'),
+      error: () => this.errorMessage.set(this.t.translate('ops.settings.currency_load_error')),
     });
     this.profileService.getProfile(true).subscribe({
       next: (res) => this.selected.set(res.data.currency?.code ?? this.currencyService.currency().code),
@@ -97,8 +101,8 @@ export class CurrencySettingsComponent implements OnInit {
     if (!target || target.code === this.current().code || this.isSaving()) return;
 
     const confirmed = await this.dialog.confirm(
-      `Passer de ${this.current().code} à ${target.code} ne convertit pas vos montants existants : un prix de 10 000 restera 10 000, mais en ${target.symbol}. Continuer ?`,
-      { title: 'Changer la devise', destructive: true, confirmText: 'Changer la devise' },
+      this.t.translate('ops.settings.currency_confirm', { from: this.current().code, to: target.code, symbol: target.symbol }),
+      { title: this.t.translate('ops.settings.currency_change_title'), destructive: true, confirmText: this.t.translate('ops.settings.currency_change_title') },
     );
     if (!confirmed) {
       this.selected.set(this.current().code);
@@ -112,11 +116,11 @@ export class CurrencySettingsComponent implements OnInit {
     this.profileService.updateProfile({ settings: { currency: target.code } } as never).subscribe({
       next: () => {
         this.isSaving.set(false);
-        this.successMessage.set(`Devise enregistrée : ${target.name} (${target.symbol}).`);
+        this.successMessage.set(this.t.translate('ops.settings.currency_changed', { name: this.refs.label('currencies', target.code, target.name), symbol: target.symbol }));
       },
       error: (err) => {
         this.isSaving.set(false);
-        this.errorMessage.set(err?.error?.errors?.['settings.currency']?.[0] ?? err?.error?.message ?? 'Impossible de changer la devise.');
+        this.errorMessage.set(err?.error?.errors?.['settings.currency']?.[0] ?? err?.error?.message ?? this.t.translate('ops.settings.currency_change_error'));
       },
     });
   }

@@ -2,7 +2,8 @@ import { Component, inject, input, output, signal, computed, effect } from '@ang
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { DetailSlideOverComponent } from '../../../../shared/components/detail-slide-over/detail-slide-over.component';
-import { FormatPricePipe, FormatDatePipe } from '../../../../core/pipes';
+import { FormatPricePipe, FormatDatePipe, RefLabelPipe } from '../../../../core/pipes';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ClientService } from '../../services/client.service';
 import { AnimalService } from '../../services/animal.service';
 import type { Animal, Client, ClientDetail } from '../../models';
@@ -20,6 +21,8 @@ type TabId = 'ventes' | 'consultations' | 'clinique' | 'montant';
     DetailSlideOverComponent,
     FormatPricePipe,
     FormatDatePipe,
+    RefLabelPipe,
+    TranslocoPipe,
   ],
   templateUrl: './client-detail-slide.component.html',
 })
@@ -27,6 +30,7 @@ export class ClientDetailSlideComponent {
   private clientService = inject(ClientService);
   private animalService = inject(AnimalService);
   private dialog = inject(SunuDialogService);
+  private t = inject(TranslocoService);
 
   /** ID du client à afficher ; null = slide fermé. */
   clientId = input<number | null>(null);
@@ -125,9 +129,9 @@ export class ClientDetailSlideComponent {
     if (!c) return;
 
     const confirmed = await this.dialog.confirm(this.t.translate('clinic.clients.delete_confirm', { name: c.name }), {
-      title: 'Supprimer le client',
+      title: this.t.translate('ops.clients.delete_title'),
       destructive: true,
-      confirmText: 'Supprimer',
+      confirmText: this.t.translate('common.delete'),
     });
     if (!confirmed) return;
 
@@ -137,18 +141,18 @@ export class ClientDetailSlideComponent {
         this.close();
       },
       error: async (err) => {
-        await this.dialog.alert(err.error?.message ?? 'Erreur lors de la suppression.', {
+        await this.dialog.alert(err.error?.message ?? this.t.translate('ops.clients.delete_error'), {
           type: 'danger',
-          title: 'Erreur',
+          title: this.t.translate('ops.clients.error_title'),
         });
       },
     });
   }
 
   statusLabel(status: string): string {
-    if (status === 'completed') return 'Réglée';
-    if (status === 'partial') return 'Partiel';
-    return 'Annulée';
+    if (status === 'completed') return 'ops.clients.status_completed';
+    if (status === 'partial') return 'ops.clients.status_partial';
+    return 'ops.clients.status_cancelled';
   }
 
   statusClass(status: string): string {
@@ -158,6 +162,6 @@ export class ClientDetailSlideComponent {
   }
 
   displayAnimalName(a: Animal): string {
-    return animalDisplayName(a);
+    return animalDisplayName(a, this.t.translate.bind(this.t));
   }
 }

@@ -8,8 +8,8 @@
                 </svg>
             </div>
             <div>
-                <h1 class="text-2xl font-extrabold text-black">Paramètres</h1>
-                <p class="text-sm text-black">Configuration globale de la plateforme</p>
+                <h1 class="text-2xl font-extrabold text-black">{{ 'admin.settings.title' | transloco }}</h1>
+                <p class="text-sm text-black">{{ 'admin.settings.subtitle' | transloco }}</p>
             </div>
         </div>
     </div>
@@ -26,7 +26,7 @@
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="tab.icon" />
                     </svg>
-                    {{ tab.label }}
+                    {{ tab.labelKey | transloco }}
                 </button>
             }
         </nav>
@@ -42,7 +42,7 @@
         }
         @case ('general') {
             <div class="bg-white rounded-2xl shadow-sm border p-6">
-                <p class="text-black">Paramètres généraux (à implémenter)</p>
+                <p class="text-black">{{ 'admin.settings.general_placeholder' | transloco }}</p>
             </div>
         }
     }

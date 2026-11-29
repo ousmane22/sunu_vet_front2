@@ -1,16 +1,18 @@
 import { Component, inject, input, output, signal } from '@angular/core';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ConsultationAiService } from '../../../services/consultation-ai.service';
 import type { ConsultationAiContext, ConsultationAiField } from '../../../models/consultation-ai.types';
 
 @Component({
   selector: 'app-ai-text-assist-btn',
   standalone: true,
+  imports: [TranslocoPipe],
   template: `
     <button
       type="button"
       class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-primary-200 bg-primary-50 px-2.5 py-1 text-[11px] font-bold text-primary-800 transition hover:border-primary-300 hover:bg-primary-100 disabled:cursor-not-allowed disabled:opacity-45"
       [disabled]="disabled() || busy()"
-      title="Proposer un texte avec l'IA (brouillon à valider)"
+      [title]="'shared.ai_assist.title' | transloco"
       (click)="generate()"
     >
       @if (busy()) {
@@ -21,12 +23,13 @@ import type { ConsultationAiContext, ConsultationAiField } from '../../../models
       } @else {
         <i class="fa-solid fa-wand-magic-sparkles text-[10px]" aria-hidden="true"></i>
       }
-      Aider à rédiger
+      {{ 'shared.ai_assist.button' | transloco }}
     </button>
   `,
 })
 export class AiTextAssistBtnComponent {
   private readonly ai = inject(ConsultationAiService);
+  private readonly t = inject(TranslocoService);
 
   readonly field = input.required<ConsultationAiField>();
   readonly context = input<ConsultationAiContext>({});
@@ -44,7 +47,7 @@ export class AiTextAssistBtnComponent {
     try {
       const text = await this.ai.generate(this.field(), this.context());
       if (!text) {
-        this.failed.emit('Aucun texte généré. Réessaie ou saisis-le manuellement.');
+        this.failed.emit(this.t.translate('shared.ai_assist.empty'));
         return;
       }
       this.generated.emit(text);
@@ -62,6 +65,6 @@ export class AiTextAssistBtnComponent {
       if (body?.errors?.['field']?.[0]) return body.errors['field'][0];
       if (body?.message) return body.message;
     }
-    return 'Génération impossible pour le moment.';
+    return this.t.translate('shared.ai_assist.failed');
   }
 }

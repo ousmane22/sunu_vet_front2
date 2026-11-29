@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, input, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { PaymentMethodsService } from '../../../features/business/services/payment-methods.service';
 
 interface RadioOption {
@@ -43,9 +44,9 @@ const ICONS: Record<string, string> = {
 @Component({
   selector: 'app-payment-method-radios',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslocoPipe],
   template: `
-    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" role="radiogroup" aria-label="Mode de paiement">
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" role="radiogroup" [attr.aria-label]="'shared.payment_methods.group_aria' | transloco">
       @for (m of options(); track m.code) {
       <label class="cursor-pointer">
         <input type="radio" [formControl]="control()" [value]="m.code" class="sr-only peer" />
@@ -55,7 +56,7 @@ const ICONS: Record<string, string> = {
             <path stroke-linecap="round" stroke-linejoin="round" [attr.d]="m.icon" />
           </svg>
           <span class="break-words max-w-full">{{ m.label }}</span>
-          @if (m.legacy) { <span class="text-[10px] font-semibold text-gray-600">(désactivé)</span> }
+          @if (m.legacy) { <span class="text-[10px] font-semibold text-gray-600">{{ 'shared.payment_methods.disabled' | transloco }}</span> }
         </div>
       </label>
       }

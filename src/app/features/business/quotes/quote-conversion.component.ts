@@ -2,6 +2,7 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { QuoteService } from '../services/quote.service';
 import { FormatPricePipe } from '../../../core/pipes';
 import type { Quote } from '../models';
@@ -13,7 +14,7 @@ import { CurrencySymbolPipe } from '../../../core/pipes/currency-symbol.pipe';
 @Component({
     selector: 'app-quote-conversion',
     standalone: true,
-    imports: [CurrencySymbolPipe, CommonModule, ReactiveFormsModule, RouterLink, FormatPricePipe],
+    imports: [CurrencySymbolPipe, CommonModule, ReactiveFormsModule, RouterLink, FormatPricePipe, TranslocoPipe],
     templateUrl: './quote-conversion.component.html',
 })
 export class QuoteConversionComponent implements OnInit {

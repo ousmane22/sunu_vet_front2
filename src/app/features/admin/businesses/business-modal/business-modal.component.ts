@@ -1,6 +1,7 @@
 import { Component, inject, input, output, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators, AbstractControl } from '@angular/forms';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Business } from '../../models';
 import { BusinessService } from '../../services/business.service';
 
@@ -12,12 +13,13 @@ import { BusinessService } from '../../services/business.service';
 @Component({
   selector: 'app-business-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslocoPipe],
   templateUrl: './business-modal.component.html',
 })
 export class BusinessModalComponent {
   private fb = inject(FormBuilder);
   private businessService = inject(BusinessService);
+  private t = inject(TranslocoService);
 
   // ---- Inputs ----
   /** Pass a business for edit mode, leave empty for create mode */
@@ -108,7 +110,7 @@ export class BusinessModalComponent {
         const errors = err.error?.errors;
         this.serverError = errors
           ? (Object.values(errors).flat()[0] as string)
-          : (err.error?.message ?? 'Une erreur est survenue.');
+          : (err.error?.message ?? this.t.translate('admin.business_modal.error'));
       }
     });
   }

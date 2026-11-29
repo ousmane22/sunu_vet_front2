@@ -1,5 +1,6 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { SettingsService, RoleDetail, PermissionDetail } from '../../services/settings.service';
 import { RolePermissionsModalComponent } from '../modals/role-permissions-modal/role-permissions-modal.component';
 import { SunuDialogService } from '../../../../shared/services/sunu-dialog.service';
@@ -7,12 +8,13 @@ import { SunuDialogService } from '../../../../shared/services/sunu-dialog.servi
 @Component({
   selector: 'app-settings-roles',
   standalone: true,
-  imports: [CommonModule, RolePermissionsModalComponent],
+  imports: [CommonModule, TranslocoPipe, RolePermissionsModalComponent],
   templateUrl: './settings-roles.component.html',
 })
 export class SettingsRolesComponent implements OnInit {
   private settingsService = inject(SettingsService);
   private dialog = inject(SunuDialogService);
+  private t = inject(TranslocoService);
 
   roles = signal<RoleDetail[]>([]);
   permissions = signal<PermissionDetail[]>([]);
@@ -48,27 +50,36 @@ export class SettingsRolesComponent implements OnInit {
   }
 
   async deleteRole(role: RoleDetail) {
-    const confirmed = await this.dialog.confirm(`Supprimer le rôle « ${role.name} » ?`, {
-      title: 'Supprimer le rôle',
-      destructive: true,
-      confirmText: 'Supprimer',
-    });
+    const confirmed = await this.dialog.confirm(
+      this.t.translate('admin.roles.delete_role_confirm', { name: role.name }),
+      {
+        title: this.t.translate('admin.roles.delete_role_title'),
+        destructive: true,
+        confirmText: this.t.translate('admin.roles.delete_title'),
+      },
+    );
     if (!confirmed) return;
 
     this.settingsService.deleteRole(role.id).subscribe({
       next: () => this.loadAll(),
       error: async (err: any) => {
-        await this.dialog.alert(err.error?.message || 'Erreur', { type: 'danger', title: 'Erreur' });
+        await this.dialog.alert(err.error?.message || this.t.translate('admin.roles.error_title'), {
+          type: 'danger',
+          title: this.t.translate('admin.roles.error_title'),
+        });
       },
     });
   }
 
   async deletePermission(perm: PermissionDetail) {
-    const confirmed = await this.dialog.confirm(`Supprimer la permission « ${perm.name} » ?`, {
-      title: 'Supprimer la permission',
-      destructive: true,
-      confirmText: 'Supprimer',
-    });
+    const confirmed = await this.dialog.confirm(
+      this.t.translate('admin.roles.delete_permission_confirm', { name: perm.name }),
+      {
+        title: this.t.translate('admin.roles.delete_permission_title'),
+        destructive: true,
+        confirmText: this.t.translate('admin.roles.delete_title'),
+      },
+    );
     if (!confirmed) return;
 
     this.settingsService.deletePermission(perm.id).subscribe({

@@ -1,0 +1,539 @@
+{
+  "layout": {
+    "title": "Super Admin",
+    "platform": "Super Admin · SunuVet platform",
+    "toggle_nav": "Show or hide the menu",
+    "profile": "Profile",
+    "logout": "Sign out",
+    "nav": {
+      "dashboard": "Overview",
+      "businesses": "Clinics",
+      "revenue": "Revenue",
+      "settings": "Settings"
+    }
+  },
+  "dashboard": {
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "stats": {
+      "active_businesses": "Active clinics",
+      "users": "Users",
+      "pending": "Pending",
+      "pending_suffix": "validation",
+      "total": "Active + pending"
+    },
+    "revenue": {
+      "month": "Revenue this month",
+      "year": "Revenue this year"
+    },
+    "chart": {
+      "revenue": {
+        "title": "Platform revenue",
+        "subtitle": "Last 7 days",
+        "note": "Subscriptions collected",
+        "dataset": "Revenue"
+      },
+      "businesses": {
+        "title": "Growth",
+        "subtitle": "New clinics",
+        "note": "Last 6 months",
+        "dataset": "Clinics"
+      }
+    },
+    "recent": {
+      "title": "Latest clinics",
+      "subtitle": "Recent sign-ups",
+      "view_all": "View all →",
+      "empty": "No clinics registered."
+    },
+    "quick_access": "Quick access"
+  },
+  "business_status": {
+    "active": "Active",
+    "pending": "Pending"
+  },
+  "user_status": {
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "plan_status": {
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "subscription_status": {
+    "active": "Active",
+    "trial": "Trial (technical status)",
+    "past_due": "Past due",
+    "cancelled": "Cancelled",
+    "expired": "Expired"
+  },
+  "payment_status": {
+    "completed": "Completed",
+    "pending": "Pending",
+    "failed": "Failed"
+  },
+  "payment_source": {
+    "online": "Online",
+    "manual": "Manual"
+  },
+  "business_type": {
+    "vet_clinic": "Veterinary clinic"
+  },
+  "countries": {
+    "senegal": "Senegal",
+    "cote_divoire": "Côte d'Ivoire",
+    "mali": "Mali",
+    "guinea": "Guinea",
+    "mauritania": "Mauritania",
+    "gambia": "Gambia"
+  },
+  "business_list": {
+    "title": "Clinic management",
+    "description": "Complete list of SunuVet partner clinics.",
+    "total_suffix": "in total.",
+    "add": "Add a clinic",
+    "stats": {
+      "total": "Total",
+      "active": "Active (page)",
+      "pending": "Pending (page)"
+    },
+    "search": {
+      "label": "Search",
+      "placeholder": "Search by name, email, city…"
+    },
+    "empty": {
+      "title": "No clinics yet",
+      "text": "Start by adding your first partner clinic or pharmacy."
+    },
+    "table": {
+      "business": "Clinic",
+      "contact": "Contact",
+      "type": "Type",
+      "city": "City",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "action": {
+      "access": "Open",
+      "access_title": "Open the clinic workspace",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "edit": "Edit",
+      "delete": "Delete clinic",
+      "details": "View details"
+    },
+    "no_results": "No results for “{{query}}”.",
+    "pagination": {
+      "page": "Page",
+      "of": "of",
+      "businesses_one": "clinic",
+      "businesses_other": "clinics",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "confirm": {
+      "deactivate": "Do you really want to deactivate {{name}}?",
+      "activate": "Do you really want to activate {{name}}?",
+      "deactivate_title": "Deactivate clinic",
+      "activate_title": "Activate clinic"
+    },
+    "connect_error": "Unable to open this clinic.",
+    "access_denied": "Access denied"
+  },
+  "business_detail": {
+    "access_space": "Open workspace",
+    "edit": "Edit",
+    "stats": {
+      "subscriptions": "Subscriptions",
+      "payments": "Payments",
+      "revenue": "Revenue collected",
+      "admins": "Administrators"
+    },
+    "tabs": {
+      "info": "Information",
+      "subscriptions": "Subscriptions",
+      "payments": "Payments",
+      "admins": "Administrators"
+    },
+    "connect_error": "Unable to open this clinic."
+  },
+  "detail_info": {
+    "contact": "Contact details",
+    "general": "General information",
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "type": "Type",
+      "address": "Address"
+    },
+    "platform_status": "Platform status",
+    "active": {
+      "title": "Clinic active",
+      "text": "Access to the business workspace is allowed."
+    },
+    "pending": {
+      "title": "Pending validation",
+      "text": "Activate the clinic from the list."
+    },
+    "history": "History",
+    "registered": "Signed up",
+    "trial_remaining": "Trial remaining",
+    "days_one": "day",
+    "days_other": "days"
+  },
+  "subscriptions": {
+    "title": "Subscriptions ({{count}})",
+    "new": "New subscription",
+    "plan": "Plan",
+    "per_period": "/ {{count}} days",
+    "started": "Start",
+    "ended": "End",
+    "auto_renew": "Auto-renewal",
+    "enabled": "On",
+    "disabled": "Off",
+    "transactions": "Transactions",
+    "empty": "No subscriptions",
+    "create_first": "+ Create the first subscription",
+    "edit": "Edit",
+    "delete": "Delete",
+    "delete_confirm": "Delete this subscription permanently?",
+    "delete_title": "Delete subscription"
+  },
+  "payments": {
+    "title": "Payments",
+    "record": "Record a payment",
+    "total_transactions": "Total transactions",
+    "revenue": "Revenue generated",
+    "last_payment": "Last payment",
+    "table": {
+      "date": "Date",
+      "plan": "Plan",
+      "amount": "Amount",
+      "method": "Method",
+      "status": "Status",
+      "transaction_id": "Transaction ID",
+      "actions": "Actions"
+    },
+    "charged": "Charged: {{amount}} {{currency}}",
+    "empty": "No payments recorded.",
+    "edit": "Edit",
+    "delete": "Delete",
+    "delete_confirm": "Delete this payment permanently?",
+    "delete_title": "Delete payment"
+  },
+  "detail_admins": {
+    "title": "Administrators ({{count}})",
+    "add": "Add an admin",
+    "since": "Since {{date}}",
+    "empty": "No administrators",
+    "add_first": "+ Add the first administrator",
+    "edit": "Edit",
+    "delete": "Delete",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "delete_confirm": "Delete this administrator?",
+    "delete_title": "Delete administrator"
+  },
+  "business_modal": {
+    "title": {
+      "create": "New clinic",
+      "edit": "Edit clinic"
+    },
+    "step": "Step {{step}} of 2",
+    "step1": "① Clinic details",
+    "step2": "② Admin account",
+    "fields": {
+      "name": "Clinic name",
+      "email": "Clinic email",
+      "phone": "Phone",
+      "address": "Address",
+      "city": "City",
+      "country": "Country",
+      "admin_email": "Administrator email",
+      "admin_password": "Password"
+    },
+    "placeholders": {
+      "name": "e.g. Dakar Veterinary Clinic",
+      "email": "contact@clinic.sn",
+      "phone": "77 000 00 00",
+      "address": "Rue 10, Cité Keur Gorgui",
+      "city": "Dakar",
+      "admin_email": "admin@clinic.sn",
+      "admin_password": "Min. 8 characters"
+    },
+    "validation": {
+      "name": "Required, min. 3 characters.",
+      "email": "A valid email is required.",
+      "phone": "Phone is required.",
+      "address": "Address is required.",
+      "city": "City is required.",
+      "admin_email": "A valid email is required.",
+      "admin_password": "Minimum 8 characters required."
+    },
+    "admin_info": "An administrator account will be created to manage",
+    "summary": {
+      "title": "Clinic summary",
+      "name": "Name:",
+      "email": "Email:",
+      "address": "Address:"
+    },
+    "actions": {
+      "cancel": "Cancel",
+      "next": "Next",
+      "back": "Back",
+      "save": "Save changes",
+      "saving": "Saving...",
+      "creating": "Creating...",
+      "create": "Create clinic"
+    },
+    "error": "Something went wrong."
+  },
+  "admin_modal": {
+    "title": {
+      "create": "Add an administrator",
+      "edit": "Edit administrator"
+    },
+    "subtitle": {
+      "create": "Create an admin account for this clinic",
+      "edit": "Update the information"
+    },
+    "fields": {
+      "name": "Full name",
+      "email": "Email",
+      "password": "Password"
+    },
+    "placeholders": {
+      "name": "e.g. Mamadou Diallo",
+      "email": "admin@clinic.sn",
+      "password": "Min. 8 characters"
+    },
+    "validation": {
+      "name": "Name required (min. 2 characters).",
+      "email": "A valid email is required.",
+      "password": "Minimum 8 characters required."
+    },
+    "actions": {
+      "cancel": "Cancel",
+      "creating": "Creating...",
+      "create": "Add administrator"
+    },
+    "error": "Something went wrong."
+  },
+  "payment_modal": {
+    "title": {
+      "create": "Record a payment",
+      "edit": "Edit payment"
+    },
+    "subtitle": {
+      "create": "Enter the transaction details",
+      "edit": "Edit the transaction details"
+    },
+    "subscription": "Related subscription",
+    "subscription_placeholder": "— Choose a subscription —",
+    "subscription_required": "Select a subscription.",
+    "amount": "Amount (XOF)",
+    "amount_placeholder": "15000",
+    "method": "Method",
+    "method_placeholder": "— Choose —",
+    "date": "Payment date",
+    "status": "Status",
+    "transaction_id": "Transaction ID (optional)",
+    "transaction_placeholder": "Leave blank to generate automatically",
+    "actions": {
+      "cancel": "Cancel",
+      "saving_create": "Saving...",
+      "saving_edit": "Saving...",
+      "create": "Record payment",
+      "edit": "Edit payment"
+    },
+    "error": "Something went wrong."
+  },
+  "payment_methods": {
+    "card": "Bank card",
+    "cash": "Cash",
+    "bank_transfer": "Bank transfer"
+  },
+  "subscription_modal": {
+    "title": {
+      "create": "New subscription",
+      "edit": "Edit subscription"
+    },
+    "subtitle": {
+      "create": "Choose a plan and set the dates",
+      "edit": "Update the dates and status"
+    },
+    "plan": "Subscription plan",
+    "plan_required": "Select a plan.",
+    "duration": "{{count}} days",
+    "started": "Start",
+    "ended": "End",
+    "end_computed": "Calculated automatically",
+    "auto_renew": "Automatic renewal",
+    "status": "Subscription status",
+    "status_note_before": "Suspending the clinic is the ",
+    "status_note_strong": "clinic",
+    "status_note_after": " status, not the subscription line's.",
+    "actions": {
+      "cancel": "Cancel",
+      "saving": "Saving...",
+      "save_edit": "Save changes",
+      "save_create": "Create subscription"
+    },
+    "error": "Something went wrong."
+  },
+  "delete_business": {
+    "title": "Delete this clinic?",
+    "users_before": "All its users will be ",
+    "users_strong": "signed out and deactivated",
+    "subscriptions_before": "Its subscriptions will be ",
+    "subscriptions_strong": "cancelled",
+    "data": "The clinic disappears from the list. Its data is kept in the database (soft delete).",
+    "confirm_before": "To confirm, type",
+    "actions": {
+      "cancel": "Cancel",
+      "deleting": "Deleting…",
+      "delete": "Delete permanently"
+    },
+    "error": "Deletion failed. Please try again."
+  },
+  "business_admins": {
+    "title": "Clinic admins",
+    "subtitle": "List of clinic administrators with their details and contact information.",
+    "table": {
+      "admin": "Admin",
+      "contact": "Contact",
+      "business": "Clinic",
+      "status": "Status",
+      "action": "Action"
+    },
+    "view": "View clinic",
+    "empty": "No clinic administrators."
+  },
+  "revenue": {
+    "title": "Revenue",
+    "subtitle": "All payments and subscriptions with advanced filters",
+    "summary": {
+      "transactions": "Transactions",
+      "payments_recorded": "Recorded payments",
+      "total": "Total revenue",
+      "total_note": "XOF (completed payments)",
+      "average": "Average amount",
+      "average_note": "XOF per transaction"
+    },
+    "filters": {
+      "title": "Search filters",
+      "year": "Year",
+      "all_years": "All years",
+      "month": "Month",
+      "all_months": "All months",
+      "date_from": "Start date",
+      "date_to": "End date",
+      "apply": "Apply filters",
+      "reset": "Reset"
+    },
+    "list": {
+      "title": "Transaction list",
+      "results_one": "{{count}} result",
+      "results_other": "{{count}} results"
+    },
+    "table": {
+      "date": "Date",
+      "business": "Clinic",
+      "plan": "Plan",
+      "amount": "Amount",
+      "method": "Method",
+      "status": "Status",
+      "transaction": "Transaction"
+    },
+    "unknown": "Unknown",
+    "empty": {
+      "title": "No payments found",
+      "text": "Try adjusting the filter criteria"
+    },
+    "months": {
+      "january": "January",
+      "february": "February",
+      "march": "March",
+      "april": "April",
+      "may": "May",
+      "june": "June",
+      "july": "July",
+      "august": "August",
+      "september": "September",
+      "october": "October",
+      "november": "November",
+      "december": "December"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Global platform configuration",
+    "tabs": {
+      "plans": "Subscription plans",
+      "roles": "Roles & permissions",
+      "general": "General"
+    },
+    "general_placeholder": "General settings (to be implemented)"
+  },
+  "plans": {
+    "title": "Subscription plans",
+    "subtitle": "Manage the plans available to clinics",
+    "new": "New plan",
+    "popular": "★ Popular",
+    "duration": "{{count}} days",
+    "users_one": "{{count}} user",
+    "users_other": "{{count}} users",
+    "subscriptions_one": "{{count}} subscription",
+    "subscriptions_other": "{{count}} subscriptions",
+    "actions": {
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "empty": "No plans configured. Create one to get started.",
+    "delete_confirm": "Delete the “{{name}}” plan permanently?",
+    "delete_title": "Delete plan",
+    "delete_error": "Error while deleting.",
+    "error_title": "Error"
+  },
+  "roles": {
+    "title": "Roles and permissions",
+    "roles": "Roles",
+    "permissions": "Permissions",
+    "permissions_one": "{{count}} permission",
+    "permissions_other": "{{count}} permissions",
+    "users_one": "{{count}} user",
+    "users_other": "{{count}} users",
+    "manage": "Manage permissions",
+    "delete_title": "Delete",
+    "delete_role_confirm": "Delete the “{{name}}” role?",
+    "delete_role_title": "Delete role",
+    "delete_permission_confirm": "Delete the “{{name}}” permission?",
+    "delete_permission_title": "Delete permission",
+    "error_title": "Error"
+  },
+  "permissions_modal": {
+    "title": "Manage permissions",
+    "role": "Role:",
+    "selected_one": "{{count}} permission selected",
+    "selected_other": "{{count}} permissions selected",
+    "empty": "No permissions available",
+    "actions": {
+      "cancel": "Cancel",
+      "saving": "Saving...",
+      "save": "Save"
+    },
+    "update_error": "Error while updating",
+    "error_title": "Error"
+  },
+  "not_found": {
+    "title": "Page not found",
+    "text": "This page does not exist in the administration.",
+    "back": "Back to dashboard"
+  }
+}

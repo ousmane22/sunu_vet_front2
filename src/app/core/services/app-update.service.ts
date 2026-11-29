@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
 import { SunuDialogService } from '../../shared/services/sunu-dialog.service';
 import { concat, filter, first, interval } from 'rxjs';
+import { TranslocoService } from '@jsverse/transloco';
 
 /**
  * Détecte les nouvelles versions PWA de manière non-intrusive.
@@ -14,6 +15,7 @@ export class AppUpdateService {
   private readonly swUpdate = inject(SwUpdate, { optional: true });
   private readonly dialog = inject(SunuDialogService);
   private readonly router = inject(Router);
+  private readonly t = inject(TranslocoService);
 
   readonly isUpdateAvailable = signal(false);
   readonly isUpdating = signal(false);
@@ -51,11 +53,11 @@ export class AppUpdateService {
     // Protection des opérations sensibles en cours (ex: caisse POS)
     if (this.router.url.includes('/business/pos')) {
       const ok = await this.dialog.confirm(
-        'Vous êtes actuellement sur la caisse. Assurez-vous d\'avoir finalisé ou mis en attente votre ticket avant de mettre à jour.',
+        this.t.translate('shared.update.pos_confirm'),
         {
-          title: 'Mise à jour SunuVet',
-          confirmText: 'Mettre à jour maintenant',
-          cancelText: 'Attendre la fin de la vente',
+          title: this.t.translate('shared.update.title'),
+          confirmText: this.t.translate('shared.update.confirm'),
+          cancelText: this.t.translate('shared.update.wait'),
           type: 'warning',
         }
       );

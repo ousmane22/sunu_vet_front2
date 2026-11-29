@@ -1,5 +1,6 @@
 import { Component, inject, signal, input, output, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ClientService } from '../../../services/client.service';
 import type { Client } from '../../../models';
@@ -7,12 +8,13 @@ import type { Client } from '../../../models';
 @Component({
   selector: 'app-client-form-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslocoPipe],
   templateUrl: './client-form-modal.component.html',
 })
 export class ClientFormModalComponent {
   private clientService = inject(ClientService);
   private fb = inject(FormBuilder);
+  private t = inject(TranslocoService);
 
   open   = input<boolean>(false);
   /** Null = création, Client = édition. */
@@ -86,7 +88,7 @@ export class ClientFormModalComponent {
       error: (err) => {
         this.isSubmitting.set(false);
         this.errorMessage.set(
-          err.error?.message ?? 'Erreur lors de l\'enregistrement.'
+          err.error?.message ?? this.t.translate('ops.clients.save_failed')
         );
       },
     });

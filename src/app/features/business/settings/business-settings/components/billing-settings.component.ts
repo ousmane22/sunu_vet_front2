@@ -1,5 +1,6 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { BusinessProfileService } from '../../../services/business-profile.service';
 import type { BusinessProfile } from '../../../models';
@@ -7,7 +8,7 @@ import type { BusinessProfile } from '../../../models';
 @Component({
     selector: 'app-business-billing-settings',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule],
+    imports: [CommonModule, ReactiveFormsModule, TranslocoPipe],
     template: `
     @if (isLoading()) {
     <div class="flex justify-center py-12">
@@ -35,7 +36,7 @@ import type { BusinessProfile } from '../../../models';
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
                 </svg>
-                <h2 class="text-base font-bold text-gray-900">Paramètres de caisse</h2>
+                <h2 class="text-base font-bold text-gray-900">{{ 'ops.settings.billing_title' | transloco }}</h2>
             </div>
 
             <div class="p-6 space-y-8">
@@ -43,17 +44,13 @@ import type { BusinessProfile } from '../../../models';
                 <div class="flex items-start justify-between gap-6">
                     <div class="flex-1 min-w-0">
                         <label for="require_open_register" class="text-sm font-bold text-gray-900 cursor-pointer">
-                            Exiger l'ouverture d'une caisse
+                            {{ 'ops.settings.billing_require' | transloco }}
                         </label>
                         <p class="mt-1 text-sm text-gray-500">
-                            Si <strong>activé</strong>, le cabinet doit avoir une caisse ouverte avant toute vente ou
-                            consultation encaissée (popup au POS et aux consultations). Le mode ci-dessous précise
-                            <em>comment</em> cette caisse est gérée.
+                            {{ 'ops.settings.require_on_prefix' | transloco }}<strong>{{ 'ops.settings.require_on_enabled' | transloco }}</strong>{{ 'ops.settings.require_on_suffix' | transloco }}<em>{{ 'ops.settings.require_on_how' | transloco }}</em>{{ 'ops.settings.require_on_tail' | transloco }}
                         </p>
                         <p class="mt-2 text-sm text-gray-500">
-                            Si <strong>désactivé</strong>, l'équipe peut encaisser sans ouvrir de caisse. Les paiements
-                            restent dans l'historique global ; seuls ceux rattachés à une session caisse apparaissent
-                            dans le journal caisse.
+                            {{ 'ops.settings.require_off_prefix' | transloco }}<strong>{{ 'ops.settings.require_off_disabled' | transloco }}</strong>{{ 'ops.settings.require_off_suffix' | transloco }}
                         </p>
                     </div>
                     <div class="flex items-center h-5 mt-1 shrink-0">
@@ -68,9 +65,9 @@ import type { BusinessProfile } from '../../../models';
                 </div>
 
                 <div class="border-t border-gray-100 pt-6">
-                    <p class="text-sm font-bold text-gray-900">Mode de caisse du cabinet</p>
+                    <p class="text-sm font-bold text-gray-900">{{ 'ops.settings.billing_mode' | transloco }}</p>
                     <p class="mt-1 text-sm text-gray-500 mb-4">
-                        Choisissez comment votre clinique gère les sessions caisse au quotidien.
+                        {{ 'ops.settings.billing_mode_hint' | transloco }}
                     </p>
 
                     <div class="grid gap-3 sm:grid-cols-2">
@@ -85,12 +82,11 @@ import type { BusinessProfile } from '../../../models';
                                 class="sr-only" />
                             <div class="min-w-0">
                                 <p class="text-sm font-bold text-gray-900">
-                                    Caisse unique du cabinet
-                                    <span class="ml-1 text-[10px] font-bold uppercase tracking-wide text-primary-700 bg-primary-100 px-1.5 py-0.5 rounded">Recommandé</span>
+                                    {{ 'ops.settings.mode_shared' | transloco }}
+                                    <span class="ml-1 text-[10px] font-bold uppercase tracking-wide text-primary-700 bg-primary-100 px-1.5 py-0.5 rounded">{{ 'ops.settings.recommended' | transloco }}</span>
                                 </p>
                                 <p class="mt-1.5 text-xs text-gray-600 leading-relaxed">
-                                    Un seul tiroir, une session ouverte le matin par n'importe qui. Toute l'équipe
-                                    encaisse dessus. Une seule caisse ouverte à la fois.
+                                    {{ 'ops.settings.mode_shared_hint' | transloco }}
                                 </p>
                             </div>
                         </label>
@@ -105,10 +101,9 @@ import type { BusinessProfile } from '../../../models';
                             <input type="radio" formControlName="cash_register_mode" value="personal"
                                 class="sr-only" />
                             <div class="min-w-0">
-                                <p class="text-sm font-bold text-gray-900">Session personnelle</p>
+                                <p class="text-sm font-bold text-gray-900">{{ 'ops.settings.mode_personal' | transloco }}</p>
                                 <p class="mt-1.5 text-xs text-gray-600 leading-relaxed">
-                                    Chaque utilisateur ouvre et clôture sa propre caisse. La caisse d'un collègue ne
-                                    compte pas pour les autres — chacun doit ouvrir la sienne pour encaisser.
+                                    {{ 'ops.settings.mode_personal_hint' | transloco }}
                                 </p>
                             </div>
                         </label>
@@ -125,9 +120,9 @@ import type { BusinessProfile } from '../../../models';
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                 </svg>
-                <span>Enregistrement...</span>
+                <span>{{ 'ops.settings.saving' | transloco }}</span>
                 } @else {
-                <span>Enregistrer les modifications</span>
+                <span>{{ 'ops.settings.save_changes' | transloco }}</span>
                 }
             </button>
         </div>
@@ -138,6 +133,7 @@ import type { BusinessProfile } from '../../../models';
 export class BillingSettingsComponent implements OnInit {
     private fb = inject(FormBuilder);
     private profileService = inject(BusinessProfileService);
+    private t = inject(TranslocoService);
 
     profile = signal<BusinessProfile | null>(null);
     isLoading = signal(true);
@@ -167,7 +163,7 @@ export class BillingSettingsComponent implements OnInit {
                 this.isLoading.set(false);
             },
             error: (err) => {
-                this.errorMessage.set(err.error?.message ?? 'Impossible de charger la entreprise.');
+                this.errorMessage.set(err.error?.message ?? this.t.translate('ops.settings.load_error'));
                 this.isLoading.set(false);
             },
         });
@@ -192,14 +188,14 @@ export class BillingSettingsComponent implements OnInit {
         this.profileService.updateProfile(payload).subscribe({
             next: (res) => {
                 this.profile.set(res.data);
-                this.successMessage.set(res.message ?? 'Modifications enregistrées.');
+                this.successMessage.set(res.message ?? this.t.translate('ops.settings.saved'));
                 this.isSaving.set(false);
             },
             error: (err) => {
                 this.errorMessage.set(
                     err.error?.message ?? err.error?.errors
                         ? Object.values(err.error.errors).flat().join(' ')
-                        : 'Erreur.'
+                        : this.t.translate('ops.settings.error')
                 );
                 this.isSaving.set(false);
             },

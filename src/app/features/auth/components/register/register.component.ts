@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { RefLabelPipe } from '../../../../core/pipes';
 import { AuthService } from '../../services/auth.service';
 import { AlertComponent } from '../../../../shared/components/alert/alert/alert.component';
 import { PhoneCountryInputComponent } from '../../../../shared/components/phone-country-input/phone-country-input.component';
@@ -12,7 +13,7 @@ const RESEND_DELAY_SECONDS = 30;
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, AlertComponent, PhoneCountryInputComponent, TranslocoPipe],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, AlertComponent, PhoneCountryInputComponent, TranslocoPipe, RefLabelPipe],
   templateUrl: './register.component.html',
   styleUrl: './register.component.scss',
 })

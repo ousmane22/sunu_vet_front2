@@ -1,5 +1,6 @@
 import { Component, inject, signal, OnInit, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { FormatPricePipe } from '../../../../core/pipes';
 import { PaymentService, type PaymentStats } from '../../services/payment.service';
@@ -12,7 +13,7 @@ import { PaymentMethodsService } from '../../services/payment-methods.service';
 @Component({
     selector: 'app-payments-list',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, FormatPricePipe, PaginationComponent],
+    imports: [CommonModule, ReactiveFormsModule, FormatPricePipe, PaginationComponent, TranslocoPipe],
     templateUrl: './payments-list.component.html',
 })
 export class PaymentsListComponent implements OnInit {
@@ -27,6 +28,7 @@ export class PaymentsListComponent implements OnInit {
     private paymentService = inject(PaymentService);
     private clientService = inject(ClientService);
     private fb = inject(FormBuilder);
+    private t = inject(TranslocoService);
 
     payments = signal<Payment[]>([]);
     clients = signal<Client[]>([]);
@@ -47,8 +49,8 @@ export class PaymentsListComponent implements OnInit {
 
     periodLabel = computed(() => {
         const d = this.filterForm.value.date;
-        if (!d) return 'Toutes dates';
-        return d === this.today ? "Aujourd'hui" : d;
+        if (!d) return this.t.translate('ops.payments.all_dates');
+        return d === this.today ? this.t.translate('ops.payments.today') : d;
     });
 
     /** Total des paiements (depuis les stats backend ou la somme locale de repli). */
@@ -127,16 +129,15 @@ export class PaymentsListComponent implements OnInit {
         if (!payableType) return '—';
         const short = payableType.split('\\').pop() ?? payableType;
         switch (short) {
-            case 'Sale': return 'Vente';
-            case 'Consultation': return 'Consultation';
+            case 'Sale': return 'ops.payments.type_sale';
+            case 'Consultation': return 'ops.payments.type_consultation';
             default: return short;
         }
     }
 
     getPayableTypeClass(payableType: string | null | undefined): string {
-        const label = this.getPayableTypeLabel(payableType);
-        if (label === 'Vente') return 'bg-primary-100 text-primary-900 border-primary-300';
-        if (label === 'Consultation') return 'bg-teal-100 text-teal-900 border-teal-300';
+        if (payableType?.includes('Sale')) return 'bg-primary-100 text-primary-900 border-primary-300';
+        if (payableType?.includes('Consultation')) return 'bg-teal-100 text-teal-900 border-teal-300';
         return 'bg-gray-100 text-black border-gray-300';
     }
 }

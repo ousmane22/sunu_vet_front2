@@ -1,5 +1,6 @@
 import { Component, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BusinessService } from '../../../services/business.service';
 import { ModalService } from '../../../../../core/services/modal.service';
 import { Business, Subscription } from '../../../models';
@@ -12,13 +13,14 @@ const M_SUB_EDIT = 'business-sub-edit';
 @Component({
   selector: 'app-business-detail-subscriptions',
   standalone: true,
-  imports: [CommonModule, SubscriptionModalComponent],
+  imports: [CommonModule, TranslocoPipe, SubscriptionModalComponent],
   templateUrl: './business-detail-subscriptions.component.html',
 })
 export class BusinessDetailSubscriptionsComponent {
   private businessService = inject(BusinessService);
   modalService = inject(ModalService);
   private dialog = inject(SunuDialogService);
+  private t = inject(TranslocoService);
 
   business = input.required<Business>();
   refreshed = output<void>();
@@ -37,12 +39,21 @@ export class BusinessDetailSubscriptionsComponent {
     this.modalService.open(M_SUB_EDIT);
   }
 
+  /** Clé de libellé d'un statut d'abonnement (valeur technique inchangée côté API). */
+  statusLabelKey(status: string): string {
+    const known = ['active', 'trial', 'past_due', 'cancelled', 'expired'];
+    return known.includes(status) ? `admin.subscription_status.${status}` : status;
+  }
+
   async deleteSubscription(subId: number) {
-    const confirmed = await this.dialog.confirm('Supprimer cet abonnement définitivement ?', {
-      title: 'Supprimer l\'abonnement',
-      destructive: true,
-      confirmText: 'Supprimer',
-    });
+    const confirmed = await this.dialog.confirm(
+      this.t.translate('admin.subscriptions.delete_confirm'),
+      {
+        title: this.t.translate('admin.subscriptions.delete_title'),
+        destructive: true,
+        confirmText: this.t.translate('admin.subscriptions.delete'),
+      },
+    );
     if (!confirmed) return;
 
     const business = this.business();

@@ -72,7 +72,7 @@
               <option value="" disabled>{{ 'stock.products.form.types_error' | transloco }}</option>
               } @else {
               @for (pt of productTypes(); track pt.id) {
-              <option [value]="pt.slug">{{ pt.label }}</option>
+              <option [value]="pt.slug">{{ pt.slug | refLabel:'product_types':pt.label }}</option>
               }
               }
             </select>

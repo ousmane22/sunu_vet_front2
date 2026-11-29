@@ -1,5 +1,6 @@
 import { Component, input, output, effect, HostListener, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 /**
  * Panneau latéral réutilisable (slide-over) pour tout le projet.
@@ -22,7 +23,7 @@ import { CommonModule } from '@angular/common';
 @Component({
   selector: 'app-slide-panel, app-detail-slide-over',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   templateUrl: './detail-slide-over.component.html',
 })
 export class DetailSlideOverComponent implements OnDestroy {

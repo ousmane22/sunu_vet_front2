@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { RestCountriesService, type PhoneCountry } from '../../../core/services/rest-countries.service';
 
 const FLAG_CDN = 'https://flagcdn.com/w40';
@@ -32,7 +33,7 @@ const DEFAULT_COUNTRY = FALLBACK_COUNTRIES[0];
 @Component({
     selector: 'app-phone-country-input',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule],
+    imports: [CommonModule, ReactiveFormsModule, TranslocoPipe],
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,
@@ -57,7 +58,7 @@ const DEFAULT_COUNTRY = FALLBACK_COUNTRIES[0];
                             type="search"
                             [value]="search()"
                             (input)="onSearch($event)"
-                            placeholder="Rechercher un pays ou un indicatif"
+                            [placeholder]="'shared.phone_country.search_placeholder' | transloco"
                             autocomplete="off"
                             class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none focus:ring-2 focus:ring-primary-500" />
                     </div>
@@ -71,7 +72,7 @@ const DEFAULT_COUNTRY = FALLBACK_COUNTRIES[0];
                             <span class="text-slate-500 truncate">{{ c.name }}</span>
                         </button>
                     } @empty {
-                        <p class="px-3 py-3 text-sm text-slate-500">Aucun pays trouvé.</p>
+                        <p class="px-3 py-3 text-sm text-slate-500">{{ 'shared.phone_country.empty' | transloco }}</p>
                     }
                 </div>
             }

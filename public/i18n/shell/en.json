@@ -40,7 +40,8 @@
     "onboarding_guide": "Getting started guide",
     "help_badge": "Help",
     "updating": "Updating...",
-    "refresh_permissions": "Refresh permissions"
+    "refresh_permissions": "Refresh permissions",
+    "logo_alt": "SunuVet logo"
   },
   "notifications": {
     "title": "Notifications",

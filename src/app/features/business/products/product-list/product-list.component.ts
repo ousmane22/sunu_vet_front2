@@ -9,7 +9,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { ProductService } from '../../services/product.service';
 import { AuthService } from '../../../auth/services/auth.service';
 import { BusinessStrategyService } from '../../../../core/services/business-strategy.service';
-import { FormatPricePipe } from '../../../../core/pipes';
+import { FormatPricePipe, RefLabelPipe } from '../../../../core/pipes';
 import type { Product, ProductStats } from '../../models';
 import { ProductFormComponent, type ProductFormResult } from '../product-form/product-form.component';
 import { StockAdjustmentModalComponent } from '../stock-adjustment-modal/stock-adjustment-modal.component';
@@ -19,7 +19,7 @@ import { SunuDialogService } from '../../../../shared/services/sunu-dialog.servi
 @Component({
   selector: 'app-product-list',
   standalone: true,
-  imports: [CommonModule, TranslocoPipe, ReactiveFormsModule, FormatPricePipe, ProductFormComponent, StockAdjustmentModalComponent, AddFromCatalogueModalComponent],
+  imports: [CommonModule, TranslocoPipe, ReactiveFormsModule, FormatPricePipe, RefLabelPipe, ProductFormComponent, StockAdjustmentModalComponent, AddFromCatalogueModalComponent],
   templateUrl: './product-list.component.html',
 })
 export class ProductListComponent implements OnInit {

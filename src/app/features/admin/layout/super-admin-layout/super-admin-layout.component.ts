@@ -3,6 +3,7 @@ import { NotificationBellComponent } from '../../../business/layout/notification
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 import { AuthService } from '../../../auth/services/auth.service';
 
 import { CurrencyService } from '../../../../core/services/currency.service';
@@ -10,7 +11,9 @@ import { CurrencyService } from '../../../../core/services/currency.service';
 @Component({
   selector: 'app-super-admin-layout',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, NotificationBellComponent],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, NotificationBellComponent, TranslocoPipe],
+  // Le layout sert aussi à /profile (super admin) : la portée doit y être disponible.
+  providers: [provideTranslocoScope('admin')],
   templateUrl: './super-admin-layout.component.html',
 })
 export class SuperAdminLayoutComponent {
