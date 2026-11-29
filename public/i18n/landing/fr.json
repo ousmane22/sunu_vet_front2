@@ -123,7 +123,11 @@
       "trial_full": "Accès complet pendant 30 jours",
       "all_features": "Toutes les fonctionnalités",
       "priority_support": "Support prioritaire",
-      "free_training": "Formation offerte"
+      "free_training": "Formation offerte",
+      "Accès complet pendant 30 jours": "Accès complet pendant 30 jours",
+      "Toutes les fonctionnalités incluses": "Toutes les fonctionnalités incluses",
+      "Support technique prioritaire": "Support technique prioritaire",
+      "Formation offerte": "Formation offerte"
     },
     "cta_free": "Commencer",
     "cta_trial": "Démarrer l’essai",
