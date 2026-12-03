@@ -52,7 +52,7 @@ export class SubscriptionSettingsComponent implements OnInit {
                 this.isLoading.set(false);
             },
         });
-        this.http.get<{ data: SubscriptionPlanProfile[] }>(`${environment.apiUrl}/subscription-plans`).subscribe({
+        this.http.get<{ data: SubscriptionPlanProfile[] }>(`${environment.apiUrl}/business/subscription-plans`).subscribe({
             next: (res) => this.plans.set(res.data ?? []),
             error: () => this.plans.set([]),
         });

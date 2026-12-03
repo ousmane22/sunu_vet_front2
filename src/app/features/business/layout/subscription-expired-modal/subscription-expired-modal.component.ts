@@ -46,7 +46,7 @@ export class SubscriptionExpiredModalComponent implements AfterViewInit {
 
   constructor() {
     this.checkoutService.methods().subscribe({ next: (m) => this.online.set(m), error: () => undefined });
-    this.http.get<{ data: SubscriptionPlanProfile[] }>(`${environment.apiUrl}/subscription-plans`).subscribe({
+    this.http.get<{ data: SubscriptionPlanProfile[] }>(`${environment.apiUrl}/business/subscription-plans`).subscribe({
       next: (res) => {
         this.plans.set(res.data ?? []);
         const monthly = this.paidPlans().find((p) => p.slug === 'monthly') ?? this.paidPlans()[0];
