@@ -12,6 +12,6 @@ export class TranslocoHttpLoader implements TranslocoLoader {
 
   getTranslation(path: string) {
     // `path` vaut « fr », « en » ou, pour une portée, « landing/fr ».
-    return this.http.get<Translation>(`/i18n/${path}.json`);
+    return this.http.get<Translation>(`/i18n/${path}.json?v=20261229-2`);
   }
 }
