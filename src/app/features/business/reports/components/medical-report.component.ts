@@ -1,10 +1,11 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, Input, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BaseChartDirective } from 'ng2-charts';
-import { MedicalReport } from '../../models/report.model';
+import { MedicalReport, ConsultationMedicationDetail } from '../../models/report.model';
 import { BusinessStrategyService } from '../../../../core/services/business-strategy.service';
-import { FormatPricePipe } from '../../../../core/pipes';
+import { FormatPricePipe, FormatDatePipe } from '../../../../core/pipes';
 import { REPORT_TOOLTIP } from '../shared/report-chart.util';
 import { ReportKpiCardComponent } from '../shared/report-kpi-card.component';
 import { ReportPanelComponent } from '../shared/report-panel.component';
@@ -13,13 +14,90 @@ import { ReportEmptyStateComponent } from '../shared/report-empty-state.componen
 @Component({
     selector: 'app-medical-report',
     standalone: true,
-    imports: [CommonModule, TranslocoPipe, BaseChartDirective, FormatPricePipe, ReportKpiCardComponent, ReportPanelComponent, ReportEmptyStateComponent],
+    imports: [
+        CommonModule,
+        FormsModule,
+        TranslocoPipe,
+        BaseChartDirective,
+        FormatPricePipe,
+        FormatDatePipe,
+        ReportKpiCardComponent,
+        ReportPanelComponent,
+        ReportEmptyStateComponent,
+    ],
     templateUrl: './medical-report.component.html',
 })
 export class MedicalReportComponent {
     @Input({ required: true }) data!: MedicalReport;
     strategyService = inject(BusinessStrategyService);
     private t = inject(TranslocoService);
+
+    medicationSearch = signal('');
+
+    get medSummary() {
+        return this.data?.medications_summary ?? {
+            total_usages: 0,
+            unique_medications: 0,
+            total_quantity: 0,
+            total_value: 0,
+            consultations_with_medications: 0,
+        };
+    }
+
+    get medByProduct() {
+        return this.data?.medications_by_product ?? [];
+    }
+
+    get filteredMedDetails(): ConsultationMedicationDetail[] {
+        const list = this.data?.medications_details ?? [];
+        const q = this.medicationSearch().trim().toLowerCase();
+        if (!q) return list;
+        return list.filter(row =>
+            [
+                row.medication_name,
+                row.dci,
+                row.animal_name,
+                row.animal_species,
+                row.client_name,
+                row.veterinarian_name,
+                row.dosage,
+                row.route,
+                row.frequency,
+                row.duration,
+                row.notes,
+                `#${row.consultation_id}`,
+            ]
+                .filter(Boolean)
+                .some(val => String(val).toLowerCase().includes(q))
+        );
+    }
+
+    get topMedicationsChartData() {
+        const rows = this.medByProduct.slice(0, 10);
+        if (!rows.length) {
+            return { labels: [] as string[], datasets: [] };
+        }
+        return {
+            labels: rows.map(r => r.medication_name),
+            datasets: [{
+                label: this.t.translate('ops.reports.medical.med_col_qty'),
+                data: rows.map(r => r.total_quantity),
+                backgroundColor: '#006d77',
+                borderRadius: 6,
+                maxBarThickness: 42,
+            }],
+        };
+    }
+
+    topMedicationsChartOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: REPORT_TOOLTIP },
+        scales: {
+            y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,0.12)' } },
+            x: { grid: { display: false } },
+        },
+    };
 
     get speciesChartData() {
         const d = this.data;

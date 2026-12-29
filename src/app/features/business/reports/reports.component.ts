@@ -340,6 +340,63 @@ export class ReportsComponent implements OnInit {
                 theme: 'grid'
             });
 
+            if (data.medications_by_product?.length) {
+                doc.addPage();
+                doc.setFontSize(14);
+                doc.setFont('helvetica', 'bold');
+                doc.text(this.t.translate('ops.reports.medical.med_summary_title'), 14, 20);
+                autoTable(doc, {
+                    startY: 25,
+                    head: [[
+                        this.t.translate('ops.reports.medical.med_col_name'),
+                        this.t.translate('ops.reports.medical.med_col_usages'),
+                        this.t.translate('ops.reports.medical.med_col_consults'),
+                        this.t.translate('ops.reports.medical.med_col_qty'),
+                        this.t.translate('ops.reports.medical.med_col_value'),
+                    ]],
+                    body: data.medications_by_product.map(m => [
+                        m.medication_name,
+                        `${m.usages_count}`,
+                        `${m.consultations_count}`,
+                        `${m.total_quantity}${m.unit ? ' ' + m.unit : ''}`,
+                        formatPrice(m.total_value),
+                    ]),
+                    headStyles: { fillColor: [0, 109, 119] }
+                });
+            }
+
+            if (data.medications_details?.length) {
+                doc.addPage();
+                doc.setFontSize(14);
+                doc.setFont('helvetica', 'bold');
+                doc.text(this.t.translate('ops.reports.medical.med_detail_title'), 14, 20);
+                autoTable(doc, {
+                    startY: 25,
+                    styles: { fontSize: 7 },
+                    head: [[
+                        this.t.translate('ops.reports.medical.det_date'),
+                        '#',
+                        this.t.translate('ops.reports.medical.det_patient'),
+                        this.t.translate('ops.reports.medical.det_client'),
+                        this.t.translate('ops.reports.medical.med_col_name'),
+                        this.t.translate('ops.reports.medical.med_col_qty'),
+                        this.t.translate('ops.reports.medical.det_protocol'),
+                        this.t.translate('ops.reports.medical.med_col_value'),
+                    ]],
+                    body: data.medications_details.map(d => [
+                        d.date?.slice(0, 10) || '—',
+                        `${d.consultation_id}`,
+                        `${d.animal_name || '—'}${d.animal_species ? ' (' + d.animal_species + ')' : ''}`,
+                        d.client_name || '—',
+                        d.medication_name,
+                        `${d.quantity}${d.unit ? ' ' + d.unit : ''}`,
+                        [d.dosage, d.route, d.frequency, d.duration].filter(Boolean).join(' · ') || '—',
+                        formatPrice(d.total_price),
+                    ]),
+                    headStyles: { fillColor: [0, 109, 119] }
+                });
+            }
+
         } else if (tab === 'debts' && this.debtsData()) {
             const data = this.debtsData()!;
 
@@ -482,6 +539,42 @@ export class ReportsComponent implements OnInit {
 
             XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(species), this.t.translate('ops.reports.excel.sheet_by_species'));
             XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(volume), this.t.translate('ops.reports.excel.sheet_monthly'));
+
+            if (data.medications_by_product?.length) {
+                const medsSummary = data.medications_by_product.map(m => ({
+                    [this.t.translate('ops.reports.medical.med_col_name')]: m.medication_name,
+                    DCI: m.dci || '',
+                    [this.t.translate('ops.reports.medical.med_col_usages')]: m.usages_count,
+                    [this.t.translate('ops.reports.medical.med_col_consults')]: m.consultations_count,
+                    [this.t.translate('ops.reports.medical.med_col_qty')]: m.total_quantity,
+                    Unité: m.unit || '',
+                    [this.t.translate('ops.reports.medical.med_col_value')]: m.total_value,
+                }));
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(medsSummary), 'Synthèse médicaments');
+            }
+
+            if (data.medications_details?.length) {
+                const medsDetails = data.medications_details.map(d => ({
+                    [this.t.translate('ops.reports.medical.det_date')]: d.date?.slice(0, 10) || '',
+                    Consultation: d.consultation_id,
+                    Animal: d.animal_name || '',
+                    Espèce: d.animal_species || '',
+                    Client: d.client_name || '',
+                    Vétérinaire: d.veterinarian_name || '',
+                    Médicament: d.medication_name,
+                    DCI: d.dci || '',
+                    Quantité: d.quantity,
+                    Unité: d.unit || '',
+                    Dosage: d.dosage || '',
+                    Voie: d.route || '',
+                    Fréquence: d.frequency || '',
+                    Durée: d.duration || '',
+                    'Prix unitaire': d.unit_price,
+                    Total: d.total_price,
+                    Notes: d.notes || '',
+                }));
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(medsDetails), 'Détail médicaments');
+            }
 
         } else if (tab === 'debts' && this.debtsData()) {
             const data = this.debtsData()!;

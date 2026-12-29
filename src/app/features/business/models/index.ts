@@ -88,6 +88,7 @@ export type {
 
 export type {
   Consultation,
+  ConsultationMedication,
   ConsultationListResponse,
 } from './consultation.model';
 

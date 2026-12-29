@@ -21,6 +21,22 @@ export interface ConsultationPayment {
   user?: { id: number; name: string };
 }
 
+export interface ConsultationMedication {
+  id?: number;
+  product_id?: number | null;
+  medication_name: string;
+  dci?: string | null;
+  quantity: number;
+  unit?: string | null;
+  dosage?: string | null;
+  route?: string | null;
+  frequency?: string | null;
+  duration?: string | null;
+  unit_price?: number;
+  total_price?: number;
+  notes?: string | null;
+}
+
 export interface Consultation {
   id: number;
   status: 'completed' | 'partial' | 'pending' | 'cancelled';
@@ -44,6 +60,7 @@ export interface Consultation {
   clinical_exam?: string | null;
   diagnosis?: string | null;
   treatment_notes?: string | null;
+  medications?: ConsultationMedication[];
   next_visit_at?: string | null;
   /** Présent en détail (getOne) */
   payments?: ConsultationPayment[];

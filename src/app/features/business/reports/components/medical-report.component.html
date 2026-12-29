@@ -1,4 +1,5 @@
 <div class="space-y-8">
+    <!-- KPIs consultations -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <app-report-kpi-card
             accent="primary"
@@ -24,6 +25,181 @@
         />
     </div>
 
+    <!-- KPIs médicaments utilisés en consultation -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <app-report-kpi-card
+            accent="primary"
+            icon="fas fa-pills"
+            [label]="'ops.reports.medical.med_kpi_usages' | transloco"
+            [value]="'' + medSummary.total_usages"
+            [hint]="'ops.reports.medical.med_kpi_usages_hint' | transloco: { count: medSummary.consultations_with_medications }"
+        />
+        <app-report-kpi-card
+            accent="slate"
+            icon="fas fa-capsules"
+            [label]="'ops.reports.medical.med_kpi_unique' | transloco"
+            [value]="'' + medSummary.unique_medications"
+            [hint]="'ops.reports.medical.med_kpi_unique_hint' | transloco"
+        />
+        <app-report-kpi-card
+            accent="amber"
+            icon="fas fa-prescription-bottle-medical"
+            [label]="'ops.reports.medical.med_kpi_qty' | transloco"
+            [value]="(medSummary.total_quantity | number:'1.0-2') ?? '0'"
+            [hint]="'ops.reports.medical.med_kpi_qty_hint' | transloco"
+        />
+        <app-report-kpi-card
+            accent="emerald"
+            icon="fas fa-coins"
+            [label]="'ops.reports.medical.med_kpi_value' | transloco"
+            [value]="medSummary.total_value | formatPrice"
+            [hint]="'ops.reports.medical.med_kpi_value_hint' | transloco"
+        />
+    </div>
+
+    <!-- Synthèse par médicament -->
+    <app-report-panel
+        [title]="'ops.reports.medical.med_summary_title' | transloco"
+        [subtitle]="'ops.reports.medical.med_summary_subtitle' | transloco"
+        icon="fas fa-pills">
+        @if (medByProduct.length) {
+        <div class="h-64 mb-6">
+            <canvas baseChart [type]="'bar'" [data]="topMedicationsChartData" [options]="topMedicationsChartOptions"></canvas>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[640px] text-left">
+                <thead>
+                    <tr class="border-b border-slate-200">
+                        <th class="pb-3 pr-4 text-[10px] font-black uppercase tracking-wider text-black">{{ 'ops.reports.medical.med_col_rank' | transloco }}</th>
+                        <th class="pb-3 pr-4 text-[10px] font-black uppercase tracking-wider text-black">{{ 'ops.reports.medical.med_col_name' | transloco }}</th>
+                        <th class="pb-3 pr-4 text-[10px] font-black uppercase tracking-wider text-black text-right">{{ 'ops.reports.medical.med_col_usages' | transloco }}</th>
+                        <th class="pb-3 pr-4 text-[10px] font-black uppercase tracking-wider text-black text-right">{{ 'ops.reports.medical.med_col_consults' | transloco }}</th>
+                        <th class="pb-3 pr-4 text-[10px] font-black uppercase tracking-wider text-black text-right">{{ 'ops.reports.medical.med_col_qty' | transloco }}</th>
+                        <th class="pb-3 text-[10px] font-black uppercase tracking-wider text-black text-right">{{ 'ops.reports.medical.med_col_value' | transloco }}</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 [&>tr:nth-child(even)]:bg-slate-50/60">
+                    @for (row of medByProduct; track (row.product_id ?? row.medication_name); let i = $index) {
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 pr-4">
+                            <span class="inline-flex w-7 h-7 items-center justify-center rounded-lg text-xs font-black"
+                                [class.bg-amber-100]="i === 0"
+                                [class.text-amber-800]="i === 0"
+                                [class.bg-slate-100]="i !== 0"
+                                [class.text-black]="i !== 0">#{{ i + 1 }}</span>
+                        </td>
+                        <td class="py-3 pr-4">
+                            <p class="font-bold text-black text-sm">{{ row.medication_name }}</p>
+                            @if (row.dci) {
+                            <p class="text-[11px] text-slate-500">{{ row.dci }}</p>
+                            }
+                        </td>
+                        <td class="py-3 pr-4 text-right text-sm font-semibold text-black">{{ row.usages_count }}</td>
+                        <td class="py-3 pr-4 text-right text-sm font-semibold text-black">{{ row.consultations_count }}</td>
+                        <td class="py-3 pr-4 text-right text-sm font-black text-primary-700 whitespace-nowrap">
+                            {{ row.total_quantity | number:'1.0-2' }}
+                            @if (row.unit) { <span class="text-xs font-semibold text-slate-600">{{ row.unit }}</span> }
+                        </td>
+                        <td class="py-3 text-right text-sm font-bold text-emerald-700 whitespace-nowrap">{{ row.total_value | formatPrice }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        } @else {
+        <app-report-empty-state [message]="'ops.reports.medical.med_empty' | transloco" icon="fas fa-pills" />
+        }
+    </app-report-panel>
+
+    <!-- Détail complet par consultation -->
+    <app-report-panel
+        [title]="'ops.reports.medical.med_detail_title' | transloco"
+        [subtitle]="'ops.reports.medical.med_detail_subtitle' | transloco"
+        icon="fas fa-list-check">
+        @if ((data.medications_details ?? []).length) {
+        <div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="relative w-full sm:max-w-sm">
+                <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text"
+                    [ngModel]="medicationSearch()"
+                    (ngModelChange)="medicationSearch.set($event)"
+                    [placeholder]="'ops.reports.medical.med_search_placeholder' | transloco"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 py-2 text-xs font-medium text-black placeholder:text-slate-400 focus:border-primary-500 focus:bg-white focus:outline-none" />
+            </div>
+            <span class="text-xs font-bold text-slate-600">
+                {{ filteredMedDetails.length }} / {{ (data.medications_details ?? []).length }} {{ 'ops.reports.medical.med_lines' | transloco }}
+            </span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[960px] text-left text-xs">
+                <thead>
+                    <tr class="border-b border-slate-200">
+                        <th class="pb-3 pr-3 text-[10px] font-black uppercase tracking-wider text-black">{{ 'ops.reports.medical.det_date' | transloco }}</th>
+                        <th class="pb-3 pr-3 text-[10px] font-black uppercase tracking-wider text-black">{{ 'ops.reports.medical.det_consult' | transloco }}</th>
+                        <th class="pb-3 pr-3 text-[10px] font-black uppercase tracking-wider text-black">{{ 'ops.reports.medical.det_patient' | transloco }}</th>
+                        <th class="pb-3 pr-3 text-[10px] font-black uppercase tracking-wider text-black">{{ 'ops.reports.medical.det_client' | transloco }}</th>
+                        <th class="pb-3 pr-3 text-[10px] font-black uppercase tracking-wider text-black">{{ 'ops.reports.medical.det_vet' | transloco }}</th>
+                        <th class="pb-3 pr-3 text-[10px] font-black uppercase tracking-wider text-black">{{ 'ops.reports.medical.med_col_name' | transloco }}</th>
+                        <th class="pb-3 pr-3 text-[10px] font-black uppercase tracking-wider text-black text-right">{{ 'ops.reports.medical.med_col_qty' | transloco }}</th>
+                        <th class="pb-3 pr-3 text-[10px] font-black uppercase tracking-wider text-black">{{ 'ops.reports.medical.det_protocol' | transloco }}</th>
+                        <th class="pb-3 pr-3 text-[10px] font-black uppercase tracking-wider text-black text-right">{{ 'ops.reports.medical.med_col_value' | transloco }}</th>
+                        <th class="pb-3 text-[10px] font-black uppercase tracking-wider text-black">{{ 'ops.reports.medical.det_notes' | transloco }}</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 [&>tr:nth-child(even)]:bg-slate-50/50">
+                    @for (det of filteredMedDetails; track det.id) {
+                    <tr class="hover:bg-slate-50 align-top">
+                        <td class="py-3 pr-3 whitespace-nowrap text-black font-medium">{{ det.date | formatDate }}</td>
+                        <td class="py-3 pr-3 whitespace-nowrap">
+                            <span class="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 font-black text-slate-800">#{{ det.consultation_id }}</span>
+                        </td>
+                        <td class="py-3 pr-3">
+                            <p class="font-bold text-black">{{ det.animal_name || '—' }}</p>
+                            @if (det.animal_species) {
+                            <p class="text-[11px] text-slate-500 capitalize">{{ det.animal_species }}</p>
+                            }
+                        </td>
+                        <td class="py-3 pr-3 text-black font-medium">{{ det.client_name || '—' }}</td>
+                        <td class="py-3 pr-3 text-black font-medium">{{ det.veterinarian_name || '—' }}</td>
+                        <td class="py-3 pr-3">
+                            <p class="font-bold text-black">{{ det.medication_name }}</p>
+                            @if (det.dci) {
+                            <p class="text-[11px] text-slate-500">{{ det.dci }}</p>
+                            }
+                        </td>
+                        <td class="py-3 pr-3 text-right whitespace-nowrap font-black text-primary-700">
+                            {{ det.quantity | number:'1.0-2' }}
+                            @if (det.unit) { <span class="font-semibold text-slate-600">{{ det.unit }}</span> }
+                        </td>
+                        <td class="py-3 pr-3 text-slate-700 space-y-0.5">
+                            @if (det.dosage) { <div><span class="font-bold text-black">Dose :</span> {{ det.dosage }}</div> }
+                            @if (det.route) { <div><span class="font-bold text-black">Voie :</span> {{ det.route }}</div> }
+                            @if (det.frequency) { <div><span class="font-bold text-black">Fréq. :</span> {{ det.frequency }}</div> }
+                            @if (det.duration) { <div><span class="font-bold text-black">Durée :</span> {{ det.duration }}</div> }
+                            @if (!det.dosage && !det.route && !det.frequency && !det.duration) { <span>—</span> }
+                        </td>
+                        <td class="py-3 pr-3 text-right whitespace-nowrap font-bold text-emerald-700">
+                            {{ det.total_price | formatPrice }}
+                        </td>
+                        <td class="py-3 text-slate-600 max-w-[180px] whitespace-pre-line">{{ det.notes || '—' }}</td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="10" class="py-8 text-center text-slate-500 font-medium">
+                            {{ 'ops.reports.medical.med_no_match' | transloco }}
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        } @else {
+        <app-report-empty-state [message]="'ops.reports.medical.med_empty_hint' | transloco" icon="fas fa-prescription-bottle-medical" />
+        }
+    </app-report-panel>
+
+    <!-- Répartition par espèce & tendance mensuelle -->
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
         <app-report-panel [title]="'ops.reports.medical.species_title' | transloco" [subtitle]="'ops.reports.medical.species_subtitle' | transloco" icon="fas fa-paw">
             @if (data.by_species.length) {

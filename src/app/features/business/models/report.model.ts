@@ -53,6 +53,47 @@ export interface StockAnalyticalReportResponse {
     };
 }
 
+export interface ConsultationMedicationSummary {
+    total_usages: number;
+    unique_medications: number;
+    total_quantity: number;
+    total_value: number;
+    consultations_with_medications: number;
+}
+
+export interface ConsultationMedicationAggregated {
+    product_id: number | null;
+    medication_name: string;
+    dci?: string | null;
+    unit?: string | null;
+    total_quantity: number;
+    usages_count: number;
+    consultations_count: number;
+    total_value: number;
+}
+
+export interface ConsultationMedicationDetail {
+    id: number;
+    consultation_id: number;
+    date: string;
+    animal_name?: string | null;
+    animal_species?: string | null;
+    client_name?: string | null;
+    veterinarian_name?: string | null;
+    product_id: number | null;
+    medication_name: string;
+    dci?: string | null;
+    quantity: number;
+    unit?: string | null;
+    dosage?: string | null;
+    route?: string | null;
+    frequency?: string | null;
+    duration?: string | null;
+    unit_price: number;
+    total_price: number;
+    notes?: string | null;
+}
+
 export interface MedicalReport {
     start_date?: string;
     end_date?: string;
@@ -69,6 +110,9 @@ export interface MedicalReport {
         month: string;
         total: number;
     }[];
+    medications_summary?: ConsultationMedicationSummary;
+    medications_by_product?: ConsultationMedicationAggregated[];
+    medications_details?: ConsultationMedicationDetail[];
 }
 
 export interface DebtsReport {
